@@ -68,7 +68,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
   return (
     <div className="fixed inset-0 z-70 flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-sm sm:p-4">
-      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1} className={`modal-scroll-safe flex w-full flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl ${maxWidthClassName}`}>
+      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1} className={`modal-scroll-safe viewport-modal flex w-full flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl ${maxWidthClassName}`}>
         <header className="flex items-start justify-between gap-4 border-b border-slate-800 p-4 sm:p-5">
           <div><h2 id={labelledBy} className="font-semibold text-white">{title}</h2>{description && <p className="mt-1 text-xs text-slate-400">{description}</p>}</div>
           <button type="button" onClick={onClose} className="shrink-0 rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label={`Close ${title}`}><X className="h-5 w-5" /></button>

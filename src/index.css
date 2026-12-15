@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+/* Keep every layout surface inside the visual viewport on narrow devices. */
+html,
+body,
+#root {
+  min-width: 0;
+  width: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
+}
+
+/* Mobile browser chrome changes the usable viewport height; use dvh when it is available. */
+.viewport-modal {
+  max-height: calc(100vh - 1rem);
+  max-height: calc(100dvh - 1rem);
+}
+
 /*
  * KaTeX emits several nested HTML elements.  Giving the formula component an
  * explicit foreground prevents the dark app shell's `text-slate-100` from
