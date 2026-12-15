@@ -46,7 +46,29 @@ export class PersonaSessionProviderError extends Error {
   constructor(public readonly state: 'DENIED' | 'UNAVAILABLE', message: string) { super(message); }
 }
 
+const validatePersonaEndpoint = (endpoint: string): string => {
+  let parsed: URL;
+  try {
+    parsed = new URL(endpoint, window.location.origin);
+  } catch {
+    throw new PersonaSessionProviderError('UNAVAILABLE', 'The persona policy endpoint is invalid.');
+  }
+  const localDevelopment = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]';
+  if (parsed.protocol !== 'https:' && !(import.meta.env.DEV && localDevelopment)) {
+    throw new PersonaSessionProviderError('UNAVAILABLE', 'The persona policy endpoint must use HTTPS.');
+  }
+  return parsed.toString();
+};
+
 export const getPersonaSessionProvider = (): PersonaSessionProvider => {
   const endpoint = import.meta.env.VITE_PERSONA_SESSION_ENDPOINT as string | undefined;
-  return endpoint ? createHttpPersonaSessionProvider(endpoint) : demoPersonaSessionProvider;
+  if (!endpoint) return demoPersonaSessionProvider;
+  try {
+    return createHttpPersonaSessionProvider(validatePersonaEndpoint(endpoint));
+  } catch (error) {
+    const providerError = error instanceof PersonaSessionProviderError
+      ? error
+      : new PersonaSessionProviderError('UNAVAILABLE', 'The persona policy endpoint is invalid.');
+    return { resolve: async () => { throw providerError; } };
+  }
 };

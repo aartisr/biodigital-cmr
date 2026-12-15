@@ -20,7 +20,6 @@ import { ClinicalRole, ClinicalSnapshot, NetworkLatencyProfile, PatientProfile }
 import { DashboardOverlays } from './features/dashboard/DashboardOverlays';
 import { DashboardWorkspace } from './features/dashboard/DashboardWorkspace';
 import { useDashboardOverlays } from './features/dashboard/dashboardOverlayState';
-import { SimulationBoundaryNotice } from './components/ui/SimulationBoundaryNotice';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -221,6 +220,7 @@ function BdcmrDashboard() {
       <a href="#workspace-panel" className="sr-only z-[80] rounded-md bg-teal-400 px-4 py-2 text-sm font-semibold text-slate-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to active workspace</a>
       {/* Clinical Header */}
       <Header
+        onGoHome={() => { overlays.closeAll(); setActiveWorkspace('OVERVIEW'); }}
         currentPatient={currentPatient}
         patientList={patientList}
         onSelectPatient={switchPatient}
@@ -256,10 +256,6 @@ function BdcmrDashboard() {
 
       {personaSessionIsActive && <WorkspaceNavigation activeWorkspace={activeWorkspace} onChange={setActiveWorkspace} workspaces={personaExperience.availableWorkspaces} />}
 
-      <div className="mx-auto w-full max-w-[1600px] px-4 pt-4 sm:px-6">
-        <SimulationBoundaryNotice kind="PLATFORM" compact />
-      </div>
-
       {/* Floating Snapshot Captured Toast Notification */}
       {snapshotToast && (
         <div className="fixed right-4 top-16 z-50 flex items-center gap-2 rounded-lg border border-sky-500/50 bg-sky-950/90 px-4 py-2 text-xs font-semibold text-sky-200 shadow-2xl backdrop-blur-md sm:right-6" role="status" aria-live="polite">
@@ -277,7 +273,7 @@ function BdcmrDashboard() {
       <footer className="border-t border-slate-900 bg-slate-950 px-6 py-3 text-xs text-slate-500">
         <div className="flex flex-wrap items-center justify-between gap-3 max-w-[1600px] mx-auto">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <span>Bio-Digital Closed-Loop Myocardial Regeneration (BD-CMR)</span>
+            <span className="inline-flex items-center gap-2"><img src="/bdcmr-logo-32.png" alt="" className="h-5 w-5 object-contain" />Bio-Digital Closed-Loop Myocardial Regeneration (BD-CMR)</span>
             <span aria-hidden="true">·</span>
             <span>Research prototype</span>
             <span aria-hidden="true">·</span>

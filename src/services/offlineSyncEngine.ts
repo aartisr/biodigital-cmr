@@ -26,14 +26,12 @@ class OfflineSyncEngine {
   private lastSyncTimestamp: number = Date.now();
 
   constructor() {
-    // Restore any previously cached queue from localStorage if available
+    // Telemetry is intentionally memory-only. Browser storage is readable by
+    // every script in this origin and is not an appropriate PHI boundary.
     try {
-      const saved = localStorage.getItem('bdcmr_offline_buffer');
-      if (saved) {
-        this.bufferedPackets = JSON.parse(saved);
-      }
+      localStorage.removeItem('bdcmr_offline_buffer');
     } catch {
-      // Ignore storage errors in restricted sandboxes
+      // Ignore storage errors in restricted sandboxes.
     }
   }
 
@@ -77,7 +75,6 @@ class OfflineSyncEngine {
       if (this.bufferedPackets.length > 1000) {
         this.bufferedPackets.shift(); // retain latest 1000 in buffer
       }
-      this.saveBufferToStorage();
       this.notify();
     } else {
       // Direct stream synchronization
@@ -101,7 +98,6 @@ class OfflineSyncEngine {
       this.totalSyncedCount += batchSize;
       this.bufferedPackets.splice(0, batchSize);
       this.lastSyncTimestamp = Date.now();
-      this.saveBufferToStorage();
 
       if (this.bufferedPackets.length > 0 && this.networkProfile !== 'OFFLINE_AIRGAP') {
         this.syncInProgress = false;
@@ -115,16 +111,7 @@ class OfflineSyncEngine {
 
   public clearBuffer() {
     this.bufferedPackets = [];
-    this.saveBufferToStorage();
     this.notify();
-  }
-
-  private saveBufferToStorage() {
-    try {
-      localStorage.setItem('bdcmr_offline_buffer', JSON.stringify(this.bufferedPackets));
-    } catch {
-      // Storage quota or sandboxing
-    }
   }
 
   public subscribe(listener: (status: SyncEngineStatus) => void): () => void {

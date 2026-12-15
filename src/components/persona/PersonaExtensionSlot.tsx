@@ -55,7 +55,9 @@ const extensions: Record<PersonaExtensionId, ExtensionRenderer> = {
 
 /** Renders extensions declared by persona policy; App never branches on a persona role. */
 export const PersonaExtensionSlot = ({ experience, workspace, context }: { experience: PersonaExperience; workspace: WorkspaceId; context: PersonaExtensionContext }) => {
-  const placements = experience.extensions?.filter((extension) => extension.workspace === workspace) ?? [];
+  // The overview is the orientation screen. Persona-specific panels belong in
+  // focused workspaces so the first visit has one clear next step.
+  const placements = workspace === 'OVERVIEW' ? [] : experience.extensions?.filter((extension) => extension.workspace === workspace) ?? [];
   if (!placements.length) return null;
   return <Suspense fallback={<FeatureLoading />}>{placements.map((placement) => <div key={placement.id}>{extensions[placement.id](context, experience)}</div>)}</Suspense>;
 };

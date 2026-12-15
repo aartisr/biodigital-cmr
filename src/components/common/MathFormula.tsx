@@ -8,6 +8,7 @@
 
 import React, { useMemo } from 'react';
 import katex from 'katex';
+import DOMPurify from 'dompurify';
 import 'katex/dist/katex.min.css';
 
 interface MathFormulaProps {
@@ -30,11 +31,14 @@ export const MathFormula: React.FC<MathFormulaProps> = ({
 }) => {
   const html = useMemo(() => {
     try {
-      return katex.renderToString(tex, {
+      const rendered = katex.renderToString(tex, {
         displayMode,
         throwOnError: false,
         output: 'htmlAndMathml',
       });
+      // Keep the HTML insertion boundary explicit if formula sources ever
+      // become user- or server-controlled.
+      return DOMPurify.sanitize(rendered);
     } catch {
       return null;
     }

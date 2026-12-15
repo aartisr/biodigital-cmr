@@ -4,6 +4,9 @@
 
 BD-CMR is a simulation-only research prototype. It must not receive, store, or transmit PHI, DICOM studies, clinical credentials, or production access tokens. Reports of a suspected exposure or a path that could enable one are security issues.
 
+Telemetry buffers are memory-only in the browser. Do not add persistence for
+telemetry, patient records, credentials, or tokens to browser storage.
+
 ## Reporting
 
 Do not open a public issue for a potential vulnerability. Contact the project owner privately with:

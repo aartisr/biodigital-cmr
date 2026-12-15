@@ -3,27 +3,28 @@ import { workspaceNavigation } from '../config/workspaceNavigation';
 import { WorkspaceId, workspaceIds, workspaceMetadata } from '../types/workspace';
 
 export const WorkspaceNavigation: React.FC<{ activeWorkspace: WorkspaceId; onChange: (workspace: WorkspaceId) => void; workspaces?: readonly WorkspaceId[] }> = ({ activeWorkspace, onChange, workspaces = workspaceIds }) => {
+  const orderedWorkspaces = workspaceIds.filter((workspace) => workspaces.includes(workspace));
   const moveFocus = (workspace: WorkspaceId) => {
     onChange(workspace);
     requestAnimationFrame(() => document.getElementById(`workspace-tab-${workspace}`)?.focus());
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, workspace: WorkspaceId) => {
-    const currentIndex = workspaces.indexOf(workspace);
+    const currentIndex = orderedWorkspaces.indexOf(workspace);
     let nextIndex = currentIndex;
-    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % workspaces.length;
-    if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + workspaces.length) % workspaces.length;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % orderedWorkspaces.length;
+    if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + orderedWorkspaces.length) % orderedWorkspaces.length;
     if (event.key === 'Home') nextIndex = 0;
-    if (event.key === 'End') nextIndex = workspaces.length - 1;
+    if (event.key === 'End') nextIndex = orderedWorkspaces.length - 1;
     if (nextIndex === currentIndex) return;
     event.preventDefault();
-    moveFocus(workspaces[nextIndex]);
+    moveFocus(orderedWorkspaces[nextIndex]);
   };
 
   return (
     <nav aria-label="Workspace navigation" className="border-b border-slate-800 bg-slate-950/95 px-2 sm:px-6">
       <div className="mx-auto flex max-w-[1600px] gap-1 overflow-x-auto py-2" role="tablist" aria-orientation="horizontal">
-        {workspaces.map((workspace) => {
+        {orderedWorkspaces.map((workspace) => {
           const Icon = workspaceNavigation[workspace].icon;
           const active = workspace === activeWorkspace;
           const label = workspaceMetadata[workspace].label;

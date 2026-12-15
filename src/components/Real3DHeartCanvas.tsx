@@ -41,6 +41,8 @@ interface Real3DHeartCanvasProps {
   pacing: NanogridPacingState;
   height?: number | string;
   allowCrossSection?: boolean;
+  /** Homepage presentation mode keeps the model legible; full controls remain in Imaging. */
+  presentationMode?: boolean;
   onSelectNode?: (nodeId: number) => void;
   selectedNodeId?: number | null;
 }
@@ -207,6 +209,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
   pacing,
   height = 380,
   allowCrossSection = true,
+  presentationMode = false,
   onSelectNode,
   selectedNodeId,
 }) => {
@@ -1051,7 +1054,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       <div ref={mountRef} className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing overflow-hidden" />
 
       {/* Top Floating Surgical Navigation Toolbar */}
-      <div className="absolute top-3 left-3 right-3 flex max-h-24 flex-wrap items-center justify-start gap-2 overflow-y-auto pr-1 pointer-events-auto z-10 sm:justify-between sm:max-h-none sm:overflow-visible">
+      <div className={`absolute top-3 left-3 right-3 flex max-h-24 flex-wrap items-center justify-start gap-2 overflow-y-auto pr-1 pointer-events-auto z-10 sm:justify-between sm:max-h-none sm:overflow-visible ${presentationMode ? 'hidden' : ''}`}>
         {/* Anatomical Camera Presets */}
         <div className="flex items-center gap-1 bg-slate-950/90 p-1 rounded-lg border border-slate-800 text-[11px] font-medium backdrop-blur-md shadow-lg">
           <button
@@ -1124,7 +1127,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       </div>
 
       {/* Real-Time Live Electromechanical Synchronizer Mini-HUD (Top Right) */}
-      <div className="absolute top-14 right-3 hidden bg-slate-950/95 p-3 rounded-xl border border-teal-500/40 text-xs font-mono backdrop-blur-lg shadow-2xl pointer-events-auto max-w-[260px] space-y-2 z-10 sm:block">
+      <div className={`absolute top-14 right-3 hidden bg-slate-950/95 p-3 rounded-xl border border-teal-500/40 text-xs font-mono backdrop-blur-lg shadow-2xl pointer-events-auto max-w-[260px] space-y-2 z-10 sm:block ${presentationMode ? '!hidden' : ''}`}>
         <div className="flex items-center justify-between font-sans text-slate-200 font-bold pb-1 border-b border-slate-800">
           <span className="flex items-center gap-1.5 text-teal-300">
             <Radio className="h-3.5 w-3.5 text-teal-400 animate-pulse" />
@@ -1170,7 +1173,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       </div>
 
       {/* Bottom Left: Patient MRI / Echo Dimensions Card */}
-      <div className="absolute bottom-3 left-3 hidden bg-slate-950/95 p-3.5 rounded-xl border border-slate-800 text-xs font-mono backdrop-blur-lg max-w-xs space-y-2 shadow-2xl pointer-events-auto z-10 md:block">
+      <div className={`absolute bottom-3 left-3 hidden bg-slate-950/95 p-3.5 rounded-xl border border-slate-800 text-xs font-mono backdrop-blur-lg max-w-xs space-y-2 shadow-2xl pointer-events-auto z-10 md:block ${presentationMode ? '!hidden' : ''}`}>
         <div className="flex items-center justify-between font-sans text-slate-200 font-bold pb-1.5 border-b border-slate-800">
           <span className="flex items-center gap-1.5 text-teal-300">
             <Compass className="h-4 w-4 text-teal-400" />
@@ -1253,8 +1256,10 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
         </div>
       )}
 
+      {presentationMode && <div className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/15 bg-slate-950/75 px-3 py-1.5 text-[11px] text-slate-300 backdrop-blur-md">Drag to orbit · hover for labels</div>}
+
       {/* Right HUD Legend */}
-      <div className="absolute bottom-3 right-3 bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-[11px] font-mono space-y-1.5 pointer-events-none shadow-2xl backdrop-blur-md z-10">
+      <div className={`absolute bottom-3 right-3 bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-[11px] font-mono space-y-1.5 pointer-events-none shadow-2xl backdrop-blur-md z-10 ${presentationMode ? 'hidden' : ''}`}>
         <div className="flex items-center gap-2 text-slate-200">
           <span className="h-2.5 w-2.5 rounded-full bg-rose-600 ring-1 ring-rose-400" />
           <span>Myocardium ({patient.currentLVEF}% EF Contraction)</span>
