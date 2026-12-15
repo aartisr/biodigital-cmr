@@ -1,5 +1,5 @@
 /**
- * Bio-Digital Closed-Loop Myocardial Regeneration (BD-CMR)
+ * BD-CMR — Transparent Cardiovascular Simulation & Myocardial Repair Research
  * Main Application Root with TanStack Query Real-Time Synchronization,
  * High-Frequency Telemetry Oscilloscopes, and HIPAA-Compliant Architecture.
  */
@@ -273,7 +273,7 @@ function BdcmrDashboard() {
       <footer className="border-t border-slate-900 bg-slate-950 px-6 py-3 text-xs text-slate-500">
         <div className="flex flex-wrap items-center justify-between gap-3 max-w-[1600px] mx-auto">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2"><img src="/bdcmr-logo-32.png" alt="" className="h-5 w-5 object-contain" />Bio-Digital Closed-Loop Myocardial Regeneration (BD-CMR)</span>
+            <span className="inline-flex items-center gap-2"><img src="/bdcmr-logo-32.png" alt="" className="h-5 w-5 object-contain" />BD-CMR — Transparent Cardiovascular Simulation &amp; Myocardial Repair Research</span>
             <span aria-hidden="true">·</span>
             <span>Research prototype</span>
             <span aria-hidden="true">·</span>

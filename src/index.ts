@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Bio-Digital Closed-Loop Myocardial Regeneration (BD-CMR)
+ * BD-CMR — Transparent Cardiovascular Simulation & Myocardial Repair Research
  * Plug-and-Play Public API Barrel Export
  */
 

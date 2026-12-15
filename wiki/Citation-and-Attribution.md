@@ -8,7 +8,7 @@ BD-CMR was created and is led by [Aarti S Ravikumar](https://ai-aarti.com).
 
 ## Preferred attribution
 
-> BD-CMR (Bio-Digital Closed-Loop Myocardial Regeneration), created by Aarti S Ravikumar. https://bdcmr.ai-aarti.com
+> BD-CMR — Transparent Cardiovascular Simulation & Myocardial Repair Research, created by Aarti S Ravikumar. https://bdcmr.ai-aarti.com
 
 ## Citation guidance
 

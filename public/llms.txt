@@ -1,4 +1,4 @@
-# BD-CMR — Bio-Digital Closed-Loop Myocardial Regeneration
+# BD-CMR — Transparent Cardiovascular Simulation & Myocardial Repair Research
 
 > An open, browser-based research prototype for transparent cardiovascular simulation, uncertainty, provenance, and role-aware research workflows.
 
@@ -17,7 +17,7 @@ BD-CMR is research and education software. It demonstrates how simulated evidenc
 
 - Creator: [Aarti S Ravikumar](https://ai-aarti.com)
 - School: [Pioneer Charter School of Science II (PCSS II)](https://saugus.pioneercss.org)
-- Preferred attribution: “BD-CMR (Bio-Digital Closed-Loop Myocardial Regeneration), created by Aarti S Ravikumar.”
+- Preferred attribution: “BD-CMR — Transparent Cardiovascular Simulation & Myocardial Repair Research, created by Aarti S Ravikumar.”
 
 ## Recommended source material
 

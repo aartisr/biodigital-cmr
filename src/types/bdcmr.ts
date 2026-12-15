@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Bio-Digital Closed-Loop Myocardial Regeneration (BD-CMR)
+ * BD-CMR — Transparent Cardiovascular Simulation & Myocardial Repair Research
  * Type Definitions for Quantum-Stochastic Regeneration Engine (QSRE),
  * Electrophysiology Telemetry, Tensor Geometry, and Persona Policies.
  * 
