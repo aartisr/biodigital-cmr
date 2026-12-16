@@ -280,9 +280,16 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
   const [activeJourneyStep, setActiveJourneyStep] = useState('source');
   const sliceCanvasRef = useRef<HTMLCanvasElement>(null);
   const journeyRef = useRef<HTMLDivElement>(null);
+  const journeyTargetRefs = useRef<Partial<Record<GuidedEvidenceStep['id'], HTMLElement | null>>>({});
+  const activeJourneyStepRef = useRef('source');
   const selectedCatalogCase = datasetCases.find((datasetCase) => datasetCase.caseId === selectedCaseId);
   const handleJourneyStepChange = useCallback((step: GuidedEvidenceStep) => {
+    const shouldScroll = activeJourneyStepRef.current !== step.id || step.id !== 'source';
+    activeJourneyStepRef.current = step.id;
     setActiveJourneyStep(step.id);
+    if (shouldScroll) {
+      journeyTargetRefs.current[step.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   }, []);
 
   const loadedCaseMetadata = loadedCase?.metadata ?? null;
@@ -408,6 +415,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
       setLoadedCase(nextCase);
       setSliceIndex(Math.floor(image.dimensions[2] / 2));
       setActiveJourneyStep('source');
+      activeJourneyStepRef.current = 'source';
       setStatus(`Loaded Case ${datasetCase.caseId}. Files were read in this browser and were not uploaded.`);
     } catch (loadError) {
       setError(getErrorMessage(loadError));
@@ -571,7 +579,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
               emptyMessage={`No case text record was found for ${loadedCase.id} in the repository dataset.`}
             />
             <h2 id="case-view-heading" className="sr-only">Two-dimensional and three-dimensional infarct views</h2>
-            <section aria-labelledby="schematic-projection-heading" className={`rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-4 transition-shadow ${activeJourneyStep === 'schematic' ? 'ring-2 ring-amber-300/50 shadow-[0_0_35px_rgba(252,211,77,.12)]' : ''}`}>
+            <section ref={(element) => { journeyTargetRefs.current.schematic = element; }} aria-labelledby="schematic-projection-heading" className={`scroll-mt-6 rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-4 transition-shadow ${activeJourneyStep === 'schematic' ? 'ring-2 ring-amber-300/50 shadow-[0_0_35px_rgba(252,211,77,.12)]' : ''}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="max-w-3xl space-y-1">
                   <h4 id="schematic-projection-heading" className="font-semibold text-amber-100">Optional app-heart schematic</h4>
@@ -606,7 +614,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
             </section>
 
             <div className="grid gap-5 xl:grid-cols-2">
-              <section aria-labelledby="slice-view-heading" className={`space-y-4 rounded-xl border border-white/10 bg-slate-900/55 p-4 transition-shadow sm:p-5 ${activeJourneyStep === 'source' || activeJourneyStep === 'mask' ? 'ring-2 ring-cyan-300/40 shadow-[0_0_35px_rgba(34,211,238,.1)]' : ''}`}>
+              <section ref={(element) => { journeyTargetRefs.current.source = element; journeyTargetRefs.current.mask = element; }} aria-labelledby="slice-view-heading" className={`scroll-mt-6 space-y-4 rounded-xl border border-white/10 bg-slate-900/55 p-4 transition-shadow sm:p-5 ${activeJourneyStep === 'source' || activeJourneyStep === 'mask' ? 'ring-2 ring-cyan-300/40 shadow-[0_0_35px_rgba(34,211,238,.1)]' : ''}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 id="slice-view-heading" className="text-lg font-semibold">2D short-axis slice</h3>
                   <span className="text-sm text-slate-400">Slice {sliceIndex + 1} of {loadedCase.image.dimensions[2]}</span>
@@ -653,7 +661,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
                 </p>
               </section>
 
-              <section aria-labelledby="surface-view-heading" className={`space-y-4 rounded-xl border border-white/10 bg-slate-900/55 p-4 transition-shadow sm:p-5 ${activeJourneyStep === 'surface' ? 'ring-2 ring-violet-300/40 shadow-[0_0_35px_rgba(167,139,250,.1)]' : ''}`}>
+              <section ref={(element) => { journeyTargetRefs.current.surface = element; }} aria-labelledby="surface-view-heading" className={`scroll-mt-6 space-y-4 rounded-xl border border-white/10 bg-slate-900/55 p-4 transition-shadow sm:p-5 ${activeJourneyStep === 'surface' ? 'ring-2 ring-violet-300/40 shadow-[0_0_35px_rgba(167,139,250,.1)]' : ''}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 id="surface-view-heading" className="text-lg font-semibold">3D label-derived surface</h3>
                   <button
@@ -682,7 +690,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
             </div>
           </section>
         )}
-      <p className="border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-500">
+      <p ref={(element) => { journeyTargetRefs.current.boundary = element; }} className="scroll-mt-6 border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-500">
         Data source: EMIDEC. Cite the dataset paper and comply with the dataset&apos;s current license and conditions
         for any use or adaptation. The viewer does not upload user-selected files or make clinical claims.
       </p>
