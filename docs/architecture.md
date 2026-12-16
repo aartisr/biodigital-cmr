@@ -45,3 +45,14 @@ src/
 ## Migration backlog
 
 `Real3DHeartCanvas`, `DigitalTwinRemodeling`, and `FullScreenHeartVisualizer` remain large feature components. Split them incrementally into anatomy generation, renderer lifecycle, animation controller, interaction controls, and HUD components. Preserve their public prop contracts during each extraction and add visual regression tests before modifying medical-style visual behavior. No extraction may remove provenance, review, or simulation disclosures.
+
+## Applied feature seams
+
+The EMIDEC research viewer is the reference implementation for the intended modular shape:
+
+- `src/services/miResearch/emidecCaseLoader.ts` owns catalog-entry-to-volume loading, NIfTI validation, mask summaries, and optional projection calculation.
+- `src/hooks/useEmidecCaseCatalog.ts` owns catalog lifecycle, selection, loading state, cancellation, and user-facing status/error state.
+- `src/components/research/ResearchVolume3D.tsx` owns the reusable WebGL lifecycle and rotation interaction; callers provide a mask and typed label render specifications.
+- `src/components/research/MiCmrCaseViewer.tsx` composes the research workflow and keeps domain-specific labels, evidence journey, and presentation policy visible.
+
+New research viewers should follow this boundary rather than adding fetches or renderer lifecycles to a page component. The next extraction targets are the large legacy heart visualizers listed above, handled one renderer boundary at a time.
