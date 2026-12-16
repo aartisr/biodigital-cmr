@@ -33,6 +33,13 @@ test('workspace navigation emits an accessible, role-scoped tab list', () => {
   assert.doesNotMatch(html, /workspace-tab-THERAPY/);
 });
 
+test('workspace navigation keeps advanced tools behind a progressive disclosure', () => {
+  const html = renderToStaticMarkup(<WorkspaceNavigation activeWorkspace="MONITORING" onChange={() => undefined} />);
+  assert.match(html, /More workspaces/);
+  assert.match(html, /aria-controls="advanced-workspaces"/);
+  assert.match(html, /workspace-tab-MONITORING/);
+});
+
 test('persona access states do not render workspace content while unavailable', () => {
   const html = renderToStaticMarkup(<PersonaAccessState state="UNAVAILABLE" failure={{ state: 'UNAVAILABLE', message: 'Policy offline' }} onRetry={() => undefined} />);
   assert.match(html, /Role profile unavailable/);
