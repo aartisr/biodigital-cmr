@@ -513,6 +513,26 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
             <div className="mt-3"><EmidecPatientDetailsCard metadata={selectedCatalogCase.metadata} emptyMessage="No case text record was available." /></div>
           </section>
         )}
+        {!loadedCase && selectedCatalogCase && isHostedBuild && (
+          <section aria-labelledby="hosted-schematic-heading" className="rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-5 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="max-w-4xl space-y-2">
+                <h4 id="hosted-schematic-heading" className="text-xl font-semibold text-amber-100">Optional app-heart schematic</h4>
+                <p className="text-sm leading-relaxed text-amber-100">
+                  This section is available in the hosted research workflow, but the schematic cannot be generated from
+                  case metadata alone. It requires the selected EMIDEC MRI and annotation mask volumes.
+                </p>
+                <p className="text-sm leading-relaxed text-amber-200/80">
+                  Run the app locally with the licensed EMIDEC files to calculate the count-only segment projection.
+                  The hosted catalog does not invent a projection when its source mask is unavailable.
+                </p>
+              </div>
+              <button type="button" disabled className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-400 disabled:cursor-not-allowed">
+                Available locally
+              </button>
+            </div>
+          </section>
+        )}
         <p className="text-xs leading-relaxed text-slate-400">
           The selected case is checked for matching dimensions and spatial transforms before display. The viewer does not
           register, interpolate, or resample volumes. All files remain in this browser session and are cleared when the page closes.
