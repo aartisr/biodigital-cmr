@@ -29,8 +29,10 @@ export const WorkspaceNavigation: React.FC<{ activeWorkspace: WorkspaceId; onCha
 
   return (
     <nav aria-label="Workspace navigation" className="border-b border-slate-800 bg-slate-950/95 px-2 sm:px-6">
-      <div className="mx-auto flex max-w-[1600px] items-center gap-1 overflow-x-auto py-2" role="tablist" aria-orientation="horizontal">
-        {primaryWorkspaces.map((workspace) => {
+      <div className="mx-auto flex max-w-[1600px] items-center gap-1 py-2" role="tablist" aria-orientation="horizontal">
+        <div className="min-w-0 flex-1 overflow-x-auto">
+          <div className="flex min-w-max gap-1">
+            {primaryWorkspaces.map((workspace) => {
           const Icon = workspaceNavigation[workspace].icon;
           const active = workspace === activeWorkspace;
           const label = workspaceMetadata[workspace].label;
@@ -53,9 +55,11 @@ export const WorkspaceNavigation: React.FC<{ activeWorkspace: WorkspaceId; onCha
               <span>{label}</span>
             </button>
           );
-        })}
+            })}
+          </div>
+        </div>
         {advancedWorkspaces.length > 0 && (
-          <div className="relative shrink-0">
+          <div className="relative z-50 shrink-0">
             <button
               type="button"
               aria-expanded={isMoreOpen}
