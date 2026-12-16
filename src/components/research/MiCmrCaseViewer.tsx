@@ -279,6 +279,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
   const [resetToken, setResetToken] = useState(0);
   const [activeJourneyStep, setActiveJourneyStep] = useState('source');
   const sliceCanvasRef = useRef<HTMLCanvasElement>(null);
+  const journeyRef = useRef<HTMLDivElement>(null);
   const selectedCatalogCase = datasetCases.find((datasetCase) => datasetCase.caseId === selectedCaseId);
   const handleJourneyStepChange = useCallback((step: GuidedEvidenceStep) => {
     setActiveJourneyStep(step.id);
@@ -295,6 +296,14 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
       setError(getErrorMessage(drawError));
     }
   }, [loadedCase, sliceIndex, visibility]);
+
+  useEffect(() => {
+    if (!loadedCase) return;
+    const frame = window.requestAnimationFrame(() => {
+      journeyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [loadedCase?.id]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -434,8 +443,8 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-300">Public-data research and education · 02 Inspect</p>
           <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">CMR infarct case viewer</h3>
           <p className="text-base leading-relaxed text-slate-300">
-            Choose an EMIDEC case from the hosted catalog. When running locally with the licensed dataset, the viewer
-            can also load its matching MRI and mask; files stay on this device and are never uploaded.
+            Choose an EMIDEC case from the catalog. The viewer then loads its matching MRI and mask in this browser;
+            files stay on this device and are never uploaded.
           </p>
           <div className="rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-4 text-sm leading-relaxed text-amber-100">
             Education and non-commercial research only. This viewer displays dataset annotations; it does not
@@ -477,7 +486,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
           <p id="dataset-folder-help" className="mt-1 text-sm leading-relaxed text-slate-300">
             {isLocalDatasetBuild
               ? <>Scanning <code className="rounded bg-slate-950 px-1.5 py-0.5 text-teal-100">examples/mi-research/emidec-dataset-1.0.1</code>. Select a case to read its matching <code>Images</code> and <code>Contours</code> files.</>
-              : <>The hosted site includes the case list and metadata. MRI and mask volumes are available when the app is run locally with the licensed EMIDEC files.</>}
+              : <>The hosted site includes the case list, metadata, MRI, and mask volumes. Select a case to begin.</>}
           </p>
         </div>
         <div>
@@ -538,12 +547,14 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
       </section>
 
       {loadedCase && (
-        <GuidedEvidenceJourney
-          key={loadedCase.id}
-          steps={evidenceJourneySteps}
-          resetKey={loadedCase.id}
-          onStepChange={handleJourneyStepChange}
-        />
+        <div ref={journeyRef} className="scroll-mt-6">
+          <GuidedEvidenceJourney
+            key={loadedCase.id}
+            steps={evidenceJourneySteps}
+            resetKey={loadedCase.id}
+            onStepChange={handleJourneyStepChange}
+          />
+        </div>
       )}
 
         {loadedCase && (
