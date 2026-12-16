@@ -2,9 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Stochastic Entropy & Variance Visualizer (D3-Powered)
- * Browser-generated visualization of an illustrative entropy calculation and
- * stochastic ensemble; it does not estimate a myocardial state.
+ * Synthetic stochastic-ensemble visualization. Generated values do not estimate
+ * a myocardial state or represent calibrated thermodynamic quantities.
  */
 
 import React, { useRef, useEffect, useState, useMemo } from 'react';
@@ -20,7 +19,6 @@ import {
   Layers,
   Sparkles,
 } from 'lucide-react';
-import { MathFormula } from '../common/MathFormula';
 
 export interface StochasticEntropyVisualizerProps {
   currentTimestamp: number;
@@ -43,9 +41,9 @@ interface ParticleState {
 interface EntropyTimePoint {
   timeLabel: string;
   timeSec: number;
-  entropyNats: number;
-  varianceMv2: number;
-  coherencePhi: number;
+  spreadIndex: number;
+  spreadScore: number;
+  scenarioOrderIndex: number;
 }
 
 export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerProps> = ({
@@ -91,63 +89,37 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
     }
   }, [ensembleSize, voltageMv, calciumMicroMolar, pacingActive]);
 
-  // Derived Non-Equilibrium Thermodynamics Metrics
+  // Derived illustrative scores for the synthetic ensemble
   const metrics = useMemo(() => {
-    // Current target attractors
-    const targetV = pacingActive ? -84 : -58; // Pacing restores -84 mV resting potential
-    const targetCa = pacingActive ? 0.12 : 0.65; // Pacing reduces pathological diastolic calcium leak
-
-    // Effective potential well depth (increases with conversion and pacing)
+    // Scenario parameters shape the visualization; they are not fitted physiology.
     const wellDepth = (pacingActive ? 2.5 : 0.6) * (1 + (infarctConversionPercent / 100) * 1.4);
 
     // Compute empirical variance from ensemble
     const particles = particlesRef.current;
     if (particles.length === 0) {
       return {
-        shannonEntropy: 3.8,
-        stochasticVariance: 85.0,
-        coherencePhi: 0.35,
-        entropyProductionRate: -0.042,
-        klDivergence: 1.82,
-        vonNeumannEntropy: 1.45,
+        spreadIndex: 3.8,
+        spreadScore: 85.0,
+        scenarioOrderIndex: 0.35,
       };
     }
-
-    const meanV = d3.mean(particles, (p) => p.v) ?? targetV;
-    const meanCa = d3.mean(particles, (p) => p.ca) ?? targetCa;
 
     const varianceV = d3.variance(particles, (p) => p.v) ?? 45;
     const varianceCa = d3.variance(particles, (p) => p.ca) ?? 0.05;
 
-    // Combined multidimensional phase-space variance
-    const combinedVariance = varianceV + varianceCa * 250;
+    const spreadScore = varianceV + varianceCa * 250;
 
-    // Shannon / Gibbs Differential Entropy for 2D Gaussian approximation:
-    // S = 0.5 * ln((2 * pi * e)^2 * det(Sigma))
     const detSigma = Math.max(0.001, varianceV * varianceCa);
-    const shannonEntropy = Math.max(0.4, Math.min(5.5, 0.5 * Math.log(Math.pow(2 * Math.PI * Math.E, 2) * detSigma) * (noiseLevel * 0.6)));
-
-    // Order parameter Phi: 1 = complete synchronization, 0 = pure Poisson disorder
-    const coherencePhi = Math.max(0.05, Math.min(0.98, 1 - (shannonEntropy / 5.0)));
-
-    // Entropy Production dS/dt (Onsager rate)
-    const entropyProductionRate = pacingActive ? -0.075 * wellDepth : 0.038 * noiseLevel;
-
-    // KL divergence to healthy limit cycle
-    const klDivergence = Math.max(0.05, (Math.pow(meanV - (-84), 2) / 36) + (Math.pow(meanCa - 0.12, 2) / 0.04));
-
-    // von Neumann entropy of coupled quantum interface: S_vN = -Tr(rho ln rho)
-    const p1 = Math.min(0.95, Math.max(0.05, 0.5 + 0.45 * (infarctConversionPercent / 100) + (pacingActive ? 0.05 : -0.15)));
-    const p2 = 1 - p1;
-    const vonNeumannEntropy = -(p1 * Math.log(p1) + p2 * Math.log(p2));
+    const spreadIndex = Math.max(
+      0.4,
+      Math.min(5.5, 0.5 * Math.log(Math.pow(2 * Math.PI * Math.E, 2) * detSigma) * (noiseLevel * 0.6)),
+    );
+    const scenarioOrderIndex = Math.max(0.05, Math.min(0.98, 1 - spreadIndex / 5));
 
     return {
-      shannonEntropy: Number(shannonEntropy.toFixed(2)),
-      stochasticVariance: Number(combinedVariance.toFixed(1)),
-      coherencePhi: Number(coherencePhi.toFixed(3)),
-      entropyProductionRate: Number(entropyProductionRate.toFixed(3)),
-      klDivergence: Number(klDivergence.toFixed(2)),
-      vonNeumannEntropy: Number(vonNeumannEntropy.toFixed(3)),
+      spreadIndex: Number(spreadIndex.toFixed(2)),
+      spreadScore: Number(spreadScore.toFixed(1)),
+      scenarioOrderIndex: Number(scenarioOrderIndex.toFixed(3)),
     };
   }, [pacingActive, infarctConversionPercent, noiseLevel, particlesRef.current.length]);
 
@@ -158,9 +130,9 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
     const newEntry: EntropyTimePoint = {
       timeLabel: `${nowSec % 60}s`,
       timeSec: nowSec,
-      entropyNats: metrics.shannonEntropy,
-      varianceMv2: metrics.stochasticVariance,
-      coherencePhi: metrics.coherencePhi,
+      spreadIndex: metrics.spreadIndex,
+      spreadScore: metrics.spreadScore,
+      scenarioOrderIndex: metrics.scenarioOrderIndex,
     };
 
     const history = [...historyRef.current, newEntry];
@@ -418,67 +390,29 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
       .domain([0, history.length - 1])
       .range([0, innerWidth]);
 
-    const yEntropyScale = d3.scaleLinear().domain([0, 5.5]).range([innerHeight, 0]); // Shannon Entropy (nats)
-    const yVarianceScale = d3.scaleLinear().domain([0, 140]).range([innerHeight, 0]); // Variance (mV^2)
-
-    // Critical Arrhythmogenic Entropy Threshold Line (S > 3.5)
-    g.append('line')
-      .attr('x1', 0)
-      .attr('x2', innerWidth)
-      .attr('y1', yEntropyScale(3.5))
-      .attr('y2', yEntropyScale(3.5))
-      .attr('stroke', 'rgba(244, 63, 94, 0.4)')
-      .attr('stroke-dasharray', '4,3')
-      .attr('stroke-width', 1.2);
-
-    g.append('text')
-      .attr('x', innerWidth - 5)
-      .attr('y', yEntropyScale(3.5) - 4)
-      .attr('fill', '#F43F5E')
-      .attr('text-anchor', 'end')
-      .style('font-family', 'monospace')
-      .style('font-size', '8px')
-      .text('High-Risk Dispersion Threshold (S = 3.5)');
-
-    // Synchronous Homeostasis Line (S < 1.6)
-    g.append('line')
-      .attr('x1', 0)
-      .attr('x2', innerWidth)
-      .attr('y1', yEntropyScale(1.6))
-      .attr('y2', yEntropyScale(1.6))
-      .attr('stroke', 'rgba(16, 185, 129, 0.4)')
-      .attr('stroke-dasharray', '4,3')
-      .attr('stroke-width', 1.2);
-
-    g.append('text')
-      .attr('x', innerWidth - 5)
-      .attr('y', yEntropyScale(1.6) - 4)
-      .attr('fill', '#10B981')
-      .attr('text-anchor', 'end')
-      .style('font-family', 'monospace')
-      .style('font-size', '8px')
-      .text('Coherent Syncytial Target (S ≤ 1.6)');
+    const ySpreadScale = d3.scaleLinear().domain([0, 5.5]).range([innerHeight, 0]);
+    const yVarianceScale = d3.scaleLinear().domain([0, 140]).range([innerHeight, 0]);
 
     // D3 Area Generator for Entropy
     const areaGenerator = d3
       .area<EntropyTimePoint>()
       .x((d, i) => xScale(i))
       .y0(innerHeight)
-      .y1((d) => yEntropyScale(d.entropyNats))
+      .y1((d) => ySpreadScale(d.spreadIndex))
       .curve(d3.curveMonotoneX);
 
     // D3 Line Generator for Entropy
     const entropyLineGenerator = d3
       .line<EntropyTimePoint>()
       .x((d, i) => xScale(i))
-      .y((d) => yEntropyScale(d.entropyNats))
+      .y((d) => ySpreadScale(d.spreadIndex))
       .curve(d3.curveMonotoneX);
 
     // D3 Line Generator for Variance
     const varianceLineGenerator = d3
       .line<EntropyTimePoint>()
       .x((d, i) => xScale(i))
-      .y((d) => yVarianceScale(d.varianceMv2))
+      .y((d) => yVarianceScale(d.spreadScore))
       .curve(d3.curveMonotoneX);
 
     // Gradient for Entropy Area Fill
@@ -526,7 +460,7 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
         return item ? item.timeLabel : '';
       });
 
-    const yAxisEntropy = d3.axisLeft(yEntropyScale).ticks(5).tickFormat((d) => `${d} n`);
+    const yAxisSpread = d3.axisLeft(ySpreadScale).ticks(5);
     const yAxisVariance = d3.axisRight(yVarianceScale).ticks(5).tickFormat((d) => `${d}`);
 
     g.append('g')
@@ -538,7 +472,7 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
       .style('font-size', '9px');
 
     g.append('g')
-      .call(yAxisEntropy)
+      .call(yAxisSpread)
       .attr('color', '#38BDF8')
       .selectAll('text')
       .style('font-family', 'monospace')
@@ -561,7 +495,7 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
       .attr('text-anchor', 'middle')
       .style('font-family', 'monospace')
       .style('font-size', '10px')
-      .text('Entropy S(t) (nats)');
+      .text('Synthetic spread index');
 
     g.append('text')
       .attr('x', innerHeight / 2)
@@ -571,7 +505,7 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
       .attr('text-anchor', 'middle')
       .style('font-family', 'monospace')
       .style('font-size', '10px')
-      .text('Stochastic Variance σ²');
+      .text('Combined spread score');
 
     // Current latest point highlight
     const lastIdx = history.length - 1;
@@ -579,7 +513,7 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
     if (lastItem) {
       g.append('circle')
         .attr('cx', xScale(lastIdx))
-        .attr('cy', yEntropyScale(lastItem.entropyNats))
+        .attr('cy', ySpreadScale(lastItem.spreadIndex))
         .attr('r', 4.5)
         .attr('fill', '#38BDF8')
         .attr('stroke', '#FFFFFF')
@@ -594,55 +528,42 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
         <div>
           <div className="flex items-center gap-2 text-xs font-mono text-amber-400 font-semibold mb-1">
             <Activity className="w-4 h-4 text-amber-400" />
-            <span>NON-EQUILIBRIUM THERMODYNAMICS & D3 STOCHASTIC ENSEMBLE</span>
+            <span>SYNTHETIC STOCHASTIC ENSEMBLE</span>
           </div>
           <h3 className="text-base font-bold text-white tracking-tight">
-            Illustrative Stochastic Variance & Shannon Entropy S(t)
+            Illustrative ensemble spread and scenario scores
           </h3>
           <p className="text-xs text-slate-400 mt-0.5 max-w-2xl">
-            Browser-generated contour and trajectory display from configurable assumptions; not a physiological measurement or treatment-response estimate.
+            Browser-generated randomized points and illustrative transformations; not a physiological measurement, thermodynamic result, or treatment-response estimate.
           </p>
         </div>
 
         {/* Live HUD Metric Badges */}
         <div className="flex items-center gap-2.5 flex-wrap font-mono text-xs">
           <div className="p-2 bg-slate-950/80 rounded-lg border border-sky-500/30">
-            <span className="text-[10px] text-slate-400 block uppercase">Shannon Entropy</span>
+            <span className="text-[10px] text-slate-400 block uppercase">Spread index</span>
             <div className="flex items-baseline gap-1">
               <span className="text-sm font-bold text-sky-400 tabular-nums">
-                {metrics.shannonEntropy}
+                {metrics.spreadIndex}
               </span>
-              <span className="text-[10px] text-slate-500">nats</span>
             </div>
           </div>
 
           <div className="p-2 bg-slate-950/80 rounded-lg border border-amber-500/30">
-            <span className="text-[10px] text-slate-400 block uppercase">Phase Variance σ²</span>
+            <span className="text-[10px] text-slate-400 block uppercase">Combined spread score</span>
             <div className="flex items-baseline gap-1">
               <span className="text-sm font-bold text-amber-400 tabular-nums">
-                {metrics.stochasticVariance}
+                {metrics.spreadScore}
               </span>
-              <span className="text-[10px] text-slate-500">mV²</span>
             </div>
           </div>
 
           <div className="p-2 bg-slate-950/80 rounded-lg border border-emerald-500/30">
-            <span className="text-[10px] text-slate-400 block uppercase">Sync Order Φ</span>
+            <span className="text-[10px] text-slate-400 block uppercase">Scenario order index</span>
             <div className="flex items-baseline gap-1">
               <span className="text-sm font-bold text-emerald-400 tabular-nums">
-                {metrics.coherencePhi}
+                {metrics.scenarioOrderIndex}
               </span>
-              <span className="text-[10px] text-slate-500">/ 1.0</span>
-            </div>
-          </div>
-
-          <div className="p-2 bg-slate-950/80 rounded-lg border border-violet-500/30">
-            <span className="text-[10px] text-slate-400 block uppercase">dS/dt Rate</span>
-            <div className="flex items-baseline gap-1">
-              <span className={`text-sm font-bold tabular-nums ${metrics.entropyProductionRate < 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                {metrics.entropyProductionRate > 0 ? `+${metrics.entropyProductionRate}` : metrics.entropyProductionRate}
-              </span>
-              <span className="text-[10px] text-slate-500">n/s</span>
             </div>
           </div>
         </div>
@@ -653,7 +574,7 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
         <div className="flex items-center gap-4 flex-wrap">
           {/* Noise Slider */}
           <div className="flex items-center gap-2">
-            <span className="text-slate-400 text-[11px] uppercase">Thermal Noise (k_B T):</span>
+            <span className="text-slate-400 text-[11px] uppercase">Noise scale:</span>
             <input
               type="range"
               min="0.3"
@@ -747,8 +668,8 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
           </div>
 
           <div className="mt-2 text-[11px] font-mono text-slate-400 flex justify-between pt-2 border-t border-slate-800/80">
-            <span>Divergence D_KL: <strong className="text-white">{metrics.klDivergence}</strong></span>
-            <span>von Neumann S_vN: <strong className="text-violet-400">{metrics.vonNeumannEntropy}</strong></span>
+            <span>Spread index: <strong className="text-white">{metrics.spreadIndex}</strong></span>
+            <span>Scenario order: <strong className="text-sky-300">{(metrics.scenarioOrderIndex * 100).toFixed(1)}%</strong></span>
           </div>
         </div>
 
@@ -757,16 +678,16 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
           <div className="flex items-center justify-between pb-2 border-b border-slate-800/80 mb-2">
             <div className="flex items-center gap-1.5 text-xs font-mono text-slate-300">
               <TrendingDown className="w-3.5 h-3.5 text-amber-400" />
-              <span>Non-Equilibrium Entropy S(t) & Variance Decay</span>
+              <span>Synthetic spread-index trend</span>
             </div>
             <div className="flex items-center gap-3 text-[10px] font-mono">
               <span className="flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-sky-400" />
-                <span className="text-slate-400">Entropy S(t)</span>
+                <span className="text-slate-400">Spread index</span>
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-2 h-0.5 bg-amber-400" />
-                <span className="text-slate-400">Variance σ²</span>
+                <span className="text-slate-400">Spread score</span>
               </span>
             </div>
           </div>
@@ -776,30 +697,18 @@ export const StochasticEntropyVisualizer: React.FC<StochasticEntropyVisualizerPr
           </div>
 
           <div className="mt-2 text-[11px] text-slate-400 flex items-center justify-between pt-2 border-t border-slate-800/80 font-mono">
-            <span>Prigogine Min-Entropy: <strong className="text-emerald-400">Achieved</strong></span>
-            <span>Limit-Cycle Stability: <strong className="text-sky-300">{(metrics.coherencePhi * 100).toFixed(1)}%</strong></span>
+            <span>Scenario order index: <strong className="text-sky-300">{(metrics.scenarioOrderIndex * 100).toFixed(1)}%</strong></span>
           </div>
         </div>
       </div>
 
-      {/* Mathematical Defense of Stochastic Variance Reduction */}
+      {/* Model boundary */}
       <div className="p-3.5 bg-slate-950/80 border border-slate-800 rounded-lg text-xs text-slate-300 flex flex-col md:flex-row md:items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="leading-relaxed text-slate-400">
-              <strong className="text-slate-200">Non-Equilibrium Thermodynamic Derivation:</strong> In ischemic cardiac border zones, damaged sarcolemmal pumps and uncoordinated Ryanodine receptor sparks trigger catastrophic variance expansion (<MathFormula tex="\sigma^2_{V_m} \gg 50\text{ mV}^2" tone="inverse" />), predisposing tissue to lethal re-entrant arrhythmias.
-            </p>
-            <div className="py-1">
-              <MathFormula
-                tex="S(t) = -k_B \int_{\Omega} p(\mathbf{x}, t) \ln p(\mathbf{x}, t) \, d\mathbf{x}, \quad \frac{dS}{dt} = \dot{S}_{\text{injected}} + \dot{S}_{\text{production}} \le 0"
-                displayMode={false}
-                tone="inverse"
-                className="text-amber-200 font-mono text-xs"
-              />
-            </div>
-            <p className="text-slate-400 text-[11px] leading-relaxed">
-              Closed-loop bioelectronic pacing acts as an external entropy sink (<MathFormula tex="\dot{S}_{\text{injected}} < 0" tone="inverse" />), compressing the stochastic probability density cloud back into the stable syncytial limit cycle (<MathFormula tex="\Phi \to 1" tone="inverse" />) in accordance with Prigogine's Theorem of Minimum Entropy Production.
+              <strong className="text-slate-200">Interpretation:</strong> This browser-generated toy ensemble is not fitted to observed cardiac data. Its scores are not thermodynamic quantities, myocardial state estimates, arrhythmia-risk measures, or evidence that pacing changes tissue behavior.
             </p>
           </div>
         </div>

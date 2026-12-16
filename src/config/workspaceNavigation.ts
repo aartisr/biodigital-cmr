@@ -17,6 +17,7 @@ export const workspaceNavigation: Record<WorkspaceId, WorkspaceNavigationDefinit
   QSRE_ENGINE: { icon: Atom, group: 'RESEARCH' },
   MATH_DEFENSE: { icon: BookOpen, group: 'RESEARCH' },
   IMAGING: { icon: Layers3, group: 'CORE' },
+  RESEARCH: { icon: BookOpen, group: 'RESEARCH' },
   THERAPY: { icon: SlidersHorizontal, group: 'CORE' },
   REVIEW: { icon: FileCheck2, group: 'CORE' },
   INTEGRATION_HUB: { icon: Package, group: 'SYSTEM' },

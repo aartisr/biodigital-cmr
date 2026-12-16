@@ -2,10 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Interactive Tissue Simulation Viewport
- * 2D anatomical cross-section of the left ventricular myocardium
- * displaying healthy myocardium, infarct border zone, dense fibrotic scar,
- * and overlaid soft bioelectronic hydrogel mesh with multi-physics layers.
+ * Procedural, non-patient-specific illustration of a myocardial cross-section.
  */
 
 import React, { useRef, useEffect, useState } from 'react';
@@ -17,21 +14,19 @@ interface TissueSimulationViewportProps {
   simulationTimeMs: number;
   rescueProgressPercent: number;
   isBioMeshActive: boolean;
-  quantumFluxPicoAmps: number;
 }
 
 export const TissueSimulationViewport: React.FC<TissueSimulationViewportProps> = ({
   simulationTimeMs,
   rescueProgressPercent,
   isBioMeshActive,
-  quantumFluxPicoAmps,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Layer visibility toggles
   const [showWavefront, setShowWavefront] = useState(true);
   const [showTensorEllipses, setShowTensorEllipses] = useState(true);
-  const [showQuantumFlux, setShowQuantumFlux] = useState(true);
+  const [showSchematicHotspots, setShowSchematicHotspots] = useState(true);
   const [showCalciumSparks, setShowCalciumSparks] = useState(false);
 
   // Selected tissue inspection point
@@ -194,8 +189,8 @@ export const TissueSimulationViewport: React.FC<TissueSimulationViewportProps> =
       ctx.restore();
     }
 
-    // 8. Layer: Quantum Electron Tunneling Hotspots
-    if (showQuantumFlux && isBioMeshActive && quantumFluxPicoAmps > 0) {
+    // Decorative markers only; they do not represent measured electron flux.
+    if (showSchematicHotspots && isBioMeshActive) {
       ctx.save();
       const numHotspots = 12;
       for (let h = 0; h < numHotspots; h++) {
@@ -240,10 +235,9 @@ export const TissueSimulationViewport: React.FC<TissueSimulationViewportProps> =
     simulationTimeMs,
     rescueProgressPercent,
     isBioMeshActive,
-    quantumFluxPicoAmps,
     showWavefront,
     showTensorEllipses,
-    showQuantumFlux,
+    showSchematicHotspots,
     showCalciumSparks,
   ]);
 
@@ -281,10 +275,10 @@ export const TissueSimulationViewport: React.FC<TissueSimulationViewportProps> =
           <Layers className="w-5 h-5 text-slate-700 shrink-0" />
           <div>
             <h3 className="text-sm font-semibold text-slate-900 tracking-tight">
-              Anatomical Myocardial Cross-Section & Multi-Physics Overlays
+              Illustrative Myocardial Cross-Section
             </h3>
             <p className="text-xs text-slate-500">
-              Interactive left ventricular wall: Remote tissue, border zone, necrotic scar, and soft bioelectronic patch
+              Procedural schematic; zones and overlays are not measured anatomy or physiology.
             </p>
           </div>
         </div>
@@ -314,15 +308,15 @@ export const TissueSimulationViewport: React.FC<TissueSimulationViewportProps> =
             Tensor Ellipses
           </button>
           <button
-            onClick={() => setShowQuantumFlux(!showQuantumFlux)}
+            onClick={() => setShowSchematicHotspots(!showSchematicHotspots)}
             className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-              showQuantumFlux
+              showSchematicHotspots
                 ? 'bg-sky-50 text-sky-800 border border-sky-200'
                 : 'text-slate-500 hover:text-slate-800 bg-slate-100'
             }`}
           >
             <Eye className="w-3 h-3 inline mr-1" />
-            Quantum Flux
+            Schematic Hotspots
           </button>
           <button
             onClick={() => setShowCalciumSparks(!showCalciumSparks)}
@@ -352,20 +346,20 @@ export const TissueSimulationViewport: React.FC<TissueSimulationViewportProps> =
         <div className="absolute bottom-2 left-2 bg-white/95 border border-slate-200 rounded p-2 text-[11px] font-mono text-slate-600 flex flex-col gap-1 shadow-xs pointer-events-none">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block" />
-            <span>Necrotic Scar Core</span>
+            <span>Illustrative scar region</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block" />
-            <span>Ischemic Border Zone</span>
+            <span>Illustrative border zone</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block" />
-            <span>Remote Viable Myocardium</span>
+            <span>Illustrative remote region</span>
           </div>
           {isBioMeshActive && (
             <div className="flex items-center gap-1.5 text-sky-700">
               <span className="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block" />
-              <span>Bioelectronic Hydrogel Patch</span>
+              <span>Illustrative patch region</span>
             </div>
           )}
         </div>

@@ -106,13 +106,6 @@ export const TopTelemetryRibbon: React.FC<TopTelemetryRibbonProps> = ({
           </span>
         </div>
 
-        <div className="flex items-baseline gap-1">
-          <span className="text-slate-400 text-[10px] uppercase">Tunnel Flux:</span>
-          <span className="font-bold text-teal-400 tabular-nums">
-            {state.quantumTunneling.electronFluxPicoAmps.toFixed(1)}
-          </span>
-          <span className="text-slate-500 text-[10px]">pA</span>
-        </div>
       </div>
 
       {/* Zone 3: Active Persona Switcher */}

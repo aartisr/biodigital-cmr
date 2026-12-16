@@ -2,10 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * High-resolution synthetic ECG waveform canvas (1000 samples/second).
- * It renders a browser-generated signal for interface testing, not continuous heart rhythm,
- * terminal QRS late potentials (VLPs), fragmented conduction across the infarct border zone,
- * and quantum-stochastic bio-nanogrid pacing capture.
+ * Synthetic ECG-style waveform for interface testing. The browser-generated
+ * signal is not acquired ECG, clinical late-potential analysis, or device output.
  */
 
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
@@ -24,9 +22,7 @@ import {
   Shield,
   AlertTriangle,
   Info,
-  CheckCircle2,
 } from 'lucide-react';
-import { MathFormula } from '../common/MathFormula';
 
 export type ECGPathologyMode =
   | 'REGENERATED_NSR'         // Post-regeneration normalized sinus rhythm
@@ -89,7 +85,7 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
   const [caliper, setCaliper] = useState<CaliperMeasurement | null>(null);
   const [showClinicalInfo, setShowClinicalInfo] = useState<boolean>(false);
 
-  // Real-time calculated physiological markers (updated continuously from 1000Hz telemetry)
+  // Generated display values; these are not physiological measurements.
   const [liveMetrics, setLiveMetrics] = useState({
     hrInstant: 72,
     prIntervalMs: 154,
@@ -97,8 +93,8 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
     qtIntervalMs: 396,
     qtcBazettMs: 418,
     stDeviationMv: 0.03,
-    latePotentialRms40Uv: 28.4, // microvolts: >20 uV is normal, <20 uV is high ventricular arrhythmia risk
-    las40Ms: 31,                // duration terminal signal < 40 uV: normal <38 ms
+    latePotentialRms40Uv: 28.4,
+    las40Ms: 31,
     samplingRateHz: 1000,
     timeResolutionMs: 1.0,
   });
@@ -620,19 +616,19 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
 
       // Execute lead renders
       if (leadMode === 'DUAL_CHANNEL') {
-        drawCalPulse(channel1CenterY, 'Lead II (1000Hz)', '#10B981'); // Emerald green
-        drawCalPulse(channel2CenterY, 'Bio-Nanogrid Epicardial (1000Hz)', '#06B6D4'); // Cyan
+        drawCalPulse(channel1CenterY, 'Synthetic Lead II-style trace', '#10B981');
+        drawCalPulse(channel2CenterY, 'Synthetic local-channel trace', '#06B6D4');
 
         renderChannel(lead1Buffer.current, channel1CenterY, '#10B981', 'rgba(16, 185, 129, 0.45)');
         renderChannel(lead2Buffer.current, channel2CenterY, '#06B6D4', 'rgba(6, 182, 212, 0.45)');
       } else if (leadMode === 'LEAD_II') {
-        drawCalPulse(channel1CenterY, 'Lead II Rhythm Strip (1000Hz)', '#10B981');
+        drawCalPulse(channel1CenterY, 'Synthetic rhythm-style trace', '#10B981');
         renderChannel(lead1Buffer.current, channel1CenterY, '#10B981', 'rgba(16, 185, 129, 0.5)');
       } else if (leadMode === 'MICRO_ELECTROGRAM') {
-        drawCalPulse(channel2CenterY, 'Infarct Border Zone Micro-Electrogram', '#F59E0B');
+        drawCalPulse(channel2CenterY, 'Synthetic local-channel trace', '#F59E0B');
         renderChannel(lead2Buffer.current, channel2CenterY, '#F59E0B', 'rgba(245, 158, 11, 0.5)');
       } else if (leadMode === 'SIMPSON_LATE_POTENTIAL') {
-        drawCalPulse(channel1CenterY, 'Filtered 40-250Hz VLP Vector (uV)', '#A855F7');
+        drawCalPulse(channel1CenterY, 'Illustrative filtered channel (40–250 Hz)', '#A855F7');
         renderChannel(filteredVlpBuffer.current, channel1CenterY, '#A855F7', 'rgba(168, 85, 247, 0.5)', 0.015);
       }
 
@@ -782,7 +778,7 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
                 Synthetic ECG Waveform Oscilloscope
               </h3>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800/80">
-                SIMULATED · 1000 samples/s
+                SIMULATED · nominal 1 ms timestep
               </span>
               <span className="text-[10px] font-mono text-slate-400 hidden sm:inline">
                 Illustrative signal-processing view
@@ -794,29 +790,29 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
           </div>
         </div>
 
-        {/* Real-time Telemetry Stats (Zero-pill typography discipline) */}
+        {/* Synthetic waveform display values */}
         <div className="flex items-center gap-4 text-xs font-mono">
           <div className="text-right">
-            <span className="text-slate-500 text-[10px] block uppercase tracking-wider">Modeled Heart Rate</span>
+            <span className="text-slate-500 text-[10px] block uppercase tracking-wider">Scenario rate</span>
             <span className="text-emerald-400 font-bold text-sm">{liveMetrics.hrInstant} <span className="text-[10px] text-slate-500 font-normal">BPM</span></span>
           </div>
           <div className="w-px h-6 bg-slate-800 hidden sm:block" />
           <div className="text-right hidden sm:block">
-            <span className="text-slate-500 text-[10px] block uppercase tracking-wider">Modeled QRS Duration</span>
+            <span className="text-slate-500 text-[10px] block uppercase tracking-wider">Synthetic QRS interval</span>
             <span className={`font-bold text-sm ${liveMetrics.qrsDurationMs > 110 ? 'text-amber-400' : 'text-slate-200'}`}>
               {liveMetrics.qrsDurationMs} <span className="text-[10px] text-slate-500 font-normal">ms</span>
             </span>
           </div>
           <div className="w-px h-6 bg-slate-800 hidden md:block" />
           <div className="text-right hidden md:block">
-            <span className="text-slate-500 text-[10px] block uppercase tracking-wider">Modeled RMS40</span>
+            <span className="text-slate-500 text-[10px] block uppercase tracking-wider">Synthetic RMS40 value</span>
             <span className={`font-bold text-sm ${liveMetrics.latePotentialRms40Uv < 20 ? 'text-rose-400' : 'text-teal-400'}`}>
               {liveMetrics.latePotentialRms40Uv.toFixed(1)} <span className="text-[10px] text-slate-500 font-normal">μV</span>
             </span>
           </div>
           <div className="w-px h-6 bg-slate-800 hidden lg:block" />
           <div className="text-right hidden lg:block">
-            <span className="text-slate-500 text-[10px] block uppercase tracking-wider">Modeled ST Segment</span>
+            <span className="text-slate-500 text-[10px] block uppercase tracking-wider">Synthetic ST-shaped value</span>
             <span className={`font-bold text-sm ${liveMetrics.stDeviationMv > 0.1 ? 'text-rose-400' : 'text-slate-200'}`}>
               {liveMetrics.stDeviationMv > 0 ? '+' : ''}{liveMetrics.stDeviationMv.toFixed(2)} <span className="text-[10px] text-slate-500 font-normal">mV</span>
             </span>
@@ -825,7 +821,7 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
       </div>
 
       {/* -------------------------------------------------------------------- */}
-      {/* Clinical Control Toolbar */}
+      {/* Scenario controls */}
       {/* -------------------------------------------------------------------- */}
       <div className="bg-slate-900/90 px-4 py-2 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
         {/* Left: Lead Mode & Pathology Presets */}
@@ -949,7 +945,7 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
             onChange={(e) => setFilterMode(e.target.value as typeof filterMode)}
             className="bg-slate-950 border border-slate-800 text-slate-300 text-[11px] rounded-lg px-2 py-1 font-mono outline-none"
           >
-            <option value="WIDEBAND_1000HZ">1000Hz Wideband (0.05-500Hz)</option>
+            <option value="WIDEBAND_1000HZ">Wideband scenario (0.05–500 Hz filter setting)</option>
             <option value="DIAGNOSTIC">Diagnostic (0.05-150Hz)</option>
             <option value="BANDPASS_40_250HZ">Late Potential Filter (40-250Hz)</option>
           </select>
@@ -984,7 +980,7 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
           <button
             onClick={handleExportTimeseriesCsv}
             className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-white transition"
-            title="Export 1000Hz raw waveform timeseries to CSV"
+            title="Export synthetic waveform samples to CSV"
           >
             <Download className="w-3.5 h-3.5" />
           </button>
@@ -997,7 +993,7 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
                 ? 'bg-teal-500/20 text-teal-300 border-teal-500/40'
                 : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'
             }`}
-            title="Clinical late potential & 1000Hz mathematical specification"
+            title="Synthetic signal assumptions and limitations"
           >
             <Info className="w-3.5 h-3.5" />
           </button>
@@ -1036,19 +1032,19 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
 
           {leadMode === 'LEAD_II' && (
             <div className="text-emerald-400 font-semibold bg-slate-950/80 px-2 py-0.5 rounded border border-emerald-900/60">
-              Lead II Continuous Telemetry (1000 Hz / 1.0 ms dt)
+              Synthetic Lead II-style channel (nominal 1 ms timestep)
             </div>
           )}
 
           {leadMode === 'MICRO_ELECTROGRAM' && (
             <div className="text-amber-400 font-semibold bg-slate-950/80 px-2 py-0.5 rounded border border-amber-900/60">
-              Infarct Border Zone Epicardial Near-Field Electrogram (1000 Hz)
+              Synthetic local-channel trace (nominal 1 ms timestep)
             </div>
           )}
 
           {leadMode === 'SIMPSON_LATE_POTENTIAL' && (
             <div className="text-purple-400 font-semibold bg-slate-950/80 px-2 py-0.5 rounded border border-purple-900/60">
-              Simpson High-Resolution Vector Magnitude (Bandpass 40-250 Hz)
+              Illustrative filtered channel (40–250 Hz)
             </div>
           )}
         </div>
@@ -1083,25 +1079,25 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
         </div>
 
         <div className="p-2.5 bg-slate-900/70 rounded-lg border border-slate-800 font-mono">
-          <span className="text-slate-500 block text-[10px] uppercase">PR Interval</span>
+          <span className="text-slate-500 block text-[10px] uppercase">Synthetic PR-like interval</span>
           <div className="flex items-baseline gap-1 mt-0.5">
             <span className="text-sm font-bold text-slate-200">{liveMetrics.prIntervalMs}</span>
-            <span className="text-[10px] text-slate-500">ms [120-200]</span>
+            <span className="text-[10px] text-slate-500">ms · scenario value</span>
           </div>
         </div>
 
         <div className="p-2.5 bg-slate-900/70 rounded-lg border border-slate-800 font-mono">
-          <span className="text-slate-500 block text-[10px] uppercase">QRS Width</span>
+          <span className="text-slate-500 block text-[10px] uppercase">Synthetic QRS-like width</span>
           <div className="flex items-baseline gap-1 mt-0.5">
             <span className={`text-sm font-bold ${liveMetrics.qrsDurationMs > 110 ? 'text-amber-400' : 'text-teal-300'}`}>
               {liveMetrics.qrsDurationMs}
             </span>
-            <span className="text-[10px] text-slate-500">ms {liveMetrics.qrsDurationMs > 110 ? 'fQRS delay' : 'normal'}</span>
+            <span className="text-[10px] text-slate-500">ms · scenario value</span>
           </div>
         </div>
 
         <div className="p-2.5 bg-slate-900/70 rounded-lg border border-slate-800 font-mono">
-          <span className="text-slate-500 block text-[10px] uppercase">QT / QTc (Bazett)</span>
+          <span className="text-slate-500 block text-[10px] uppercase">Synthetic QT-like / derived values</span>
           <div className="flex items-baseline gap-1 mt-0.5">
             <span className="text-sm font-bold text-slate-200">{liveMetrics.qtIntervalMs} / {liveMetrics.qtcBazettMs}</span>
             <span className="text-[10px] text-slate-500">ms</span>
@@ -1109,28 +1105,28 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
         </div>
 
         <div className="p-2.5 bg-slate-900/70 rounded-lg border border-slate-800 font-mono">
-          <span className="text-slate-500 block text-[10px] uppercase">Late Potential RMS40</span>
+          <span className="text-slate-500 block text-[10px] uppercase">Synthetic RMS40 value</span>
           <div className="flex items-baseline gap-1 mt-0.5">
-            <span className={`text-sm font-bold ${liveMetrics.latePotentialRms40Uv < 20 ? 'text-rose-400' : 'text-emerald-400'}`}>
+            <span className="text-sm font-bold text-emerald-400">
               {liveMetrics.latePotentialRms40Uv.toFixed(1)}
             </span>
-            <span className="text-[10px] text-slate-500">μV {liveMetrics.latePotentialRms40Uv < 20 ? 'abnormal' : 'stable'}</span>
+            <span className="text-[10px] text-slate-500">μV · scenario value</span>
           </div>
         </div>
 
         <div className="p-2.5 bg-slate-900/70 rounded-lg border border-slate-800 font-mono">
-          <span className="text-slate-500 block text-[10px] uppercase">LAS40 Duration</span>
+          <span className="text-slate-500 block text-[10px] uppercase">Synthetic terminal-signal duration</span>
           <div className="flex items-baseline gap-1 mt-0.5">
-            <span className={`text-sm font-bold ${liveMetrics.las40Ms > 38 ? 'text-rose-400' : 'text-teal-300'}`}>
+            <span className="text-sm font-bold text-teal-300">
               {liveMetrics.las40Ms}
             </span>
-            <span className="text-[10px] text-slate-500">ms {liveMetrics.las40Ms > 38 ? 'prolonged' : 'normal'}</span>
+            <span className="text-[10px] text-slate-500">ms · scenario value</span>
           </div>
         </div>
       </div>
 
       {/* -------------------------------------------------------------------- */}
-      {/* Mathematical & Electrophysiological Clinical Details Accordion */}
+      {/* Synthetic signal boundary disclosure */}
       {/* -------------------------------------------------------------------- */}
       {showClinicalInfo && (
         <div className="bg-slate-950/95 p-4 border-t border-slate-800 text-xs text-slate-300 flex flex-col gap-3">
@@ -1138,7 +1134,7 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-teal-400" />
               <h4 className="font-semibold text-white">
-                Clinical Electrophysiology: 1000 Hz High-Resolution ECG & Late Potential Standards
+                Synthetic waveform: interpretation limits
               </h4>
             </div>
             <button
@@ -1150,46 +1146,12 @@ export const HighResolutionECGWaveformCanvas: React.FC<HighResolutionECGProps> =
           </div>
 
           <p className="leading-relaxed text-slate-400">
-            High-Resolution ECG (HRECG / Signal-Averaged ECG) mandates a minimum sampling frequency of{' '}
-            <strong className="text-white">1000 Hz (Δt = 1.0 ms)</strong> with wideband Nyquist cutoff at{' '}
-            <strong className="text-teal-300">500 Hz</strong>. Standard 250 Hz bedside monitors introduce temporal jitter and
-            aliasing that obscure microvolt-level <strong className="text-white">Ventricular Late Potentials (VLPs)</strong>.
-            VLPs originate from slow, fragmented conduction along isolated viable myocytes embedded within the collagen scar of
-            the infarct border zone, predisposing patients to lethal micro-reentrant ventricular tachycardia (VT).
+            The trace, sample timing, channel labels, derived values, and controls
+            are generated for interface demonstration. They do not implement an
+            acquired ECG system, validated signal-averaged ECG workflow, late-potential
+            interpretation, or a pacing device. Displayed thresholds and labels must
+            not be used to assess arrhythmia risk or guide care.
           </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-2">
-            <div className="p-3 bg-slate-900 rounded-lg border border-slate-800">
-              <div className="font-semibold text-white mb-1.5 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-teal-400" />
-                <span>Simpson Criterion for Arrhythmogenic Substrate</span>
-              </div>
-              <p className="text-[11px] text-slate-400 mb-2">
-                A late-potential study is positive (indicating high risk for micro-reentry) when at least 2 of 3 criteria are met:
-              </p>
-              <ul className="list-disc list-inside space-y-1 text-[11px] text-slate-300 font-mono">
-                <li>Filtered QRS duration (fQRS) &gt; 114 ms</li>
-                <li>Terminal signal duration &lt; 40 μV (LAS40) &gt; 38 ms</li>
-                <li>Root Mean Square of terminal 40 ms (RMS40) &lt; 20 μV</li>
-              </ul>
-            </div>
-
-            <div className="p-3 bg-slate-900 rounded-lg border border-slate-800">
-              <div className="font-semibold text-white mb-1.5 flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5 text-sky-400" />
-                <span>QSRE Bio-Nanogrid Subthreshold Coupling</span>
-              </div>
-              <p className="text-[11px] text-slate-400 mb-2">
-                The PEDOT:PSS bio-nanogrid injects continuous subthreshold pacing currents (<strong className="text-teal-300">{subthresholdCurrentMa} mA</strong>),
-                depolarizing membrane potential past the quantum-stochastic barrier threshold. Conduction velocity accelerates from{' '}
-                <strong className="text-rose-400">0.24 m/s</strong> (ischemic) to <strong className="text-teal-300">{conductionVelocityMs.toFixed(2)} m/s</strong>,
-                synchronizing wave propagation and eradicating the terminal micro-notches.
-              </p>
-              <div className="text-[11px] font-mono text-teal-300 py-1">
-                <MathFormula tex="\text{RMS}_{40} = \sqrt{\frac{1}{40}\sum_{t=t_{\text{end}}-40}^{t_{\text{end}}} V^2(t)} \ge 20\,\mu\text{V}" displayMode={false} tone="inverse" />
-              </div>
-            </div>
-          </div>
         </div>
       )}
     </div>

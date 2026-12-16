@@ -12,6 +12,11 @@ This directory is a working research dossier for BD-CMR. It separates what the p
 | [MI representation and regeneration progress](./myocardial-infarction-regeneration-implementation-progress.md) | Delivered safeguards, validation evidence, known risks, and next work. |
 | [Full MI spectrum plan](./full-mi-spectrum-implementation-plan.md) | Reusable assessment-kernel design and the simulation-only MI learning module. |
 | [MI spectrum progress](./mi-spectrum-implementation-progress.md) | Implemented module capabilities and intentionally gated future integration work. |
+| [MI research knowledge platform plan](./mi-research-platform-plan.md) | Phased plan for an evidence atlas, terminology crosswalk, curated resources, reproducibility, research questions, editorial governance, and strict data separation. |
+| [MI research platform progress](./mi-research-platform-progress.md) | Current phase, completed work, evidence, the local-only EMIDEC NIfTI viewer, and decisions needed to advance the platform plan. |
+| [MI research content model](./mi-research-content-model.md) | Typed records, review lifecycle, page/record integrity, approved revision history, and validation limits. |
+| [MI research editorial policy draft](./mi-research-editorial-policy.md) | Proposed review, publication, correction, and data-boundary rules; not formally adopted. |
+| [Source and attribution audit](./source-attribution-audit.md) | Verified source citations, reuse boundaries, license declarations, and unresolved asset provenance. |
 | [Patient-specific diagnostic anatomy pathway](./patient-specific-diagnostic-pathway.md) | What would be required before any patient-specific imaging claim is appropriate. |
 | [Persona integration plan](./persona-component-integration-plan.md) | Role model, least-privilege presentation, and delivery sequence. |
 | [Persona session provider](./persona-session-provider.md) | Server contract required for real authorization. |

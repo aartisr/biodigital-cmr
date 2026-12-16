@@ -2,22 +2,20 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Multivariate Fokker-Planck & Stochastic Ion Channel Gating Engine
- * Mathematical Model: Non-Equilibrium Thermodynamics & Kramers Escape Rate
- * 
- * d/dt p(x,t) = - sum d/dx_i [ D_i(x,t) p ] + 1/2 sum sum d^2/dx_i dx_j [ Q_ij(x,t) p ]
- * State Vector x = [ V_m, [Ca2+]_i, [Na+]_i, pH ]^T
+ * Synthetic stochastic-state grid for visualization; it does not solve a
+ * Fokker-Planck equation or model calibrated ion-channel kinetics.
  */
 
 import {
   StochasticSystemState,
   FokkerPlanckDriftDiffusion,
-  FokkerPlanckGrid,
+  IllustrativeStochasticGrid,
   LangevinTrajectoryPoint,
 } from '../../types/bdcmr';
 
 /**
- * Computes non-equilibrium thermodynamic drift vector D_i and diffusion tensor Q_ij.
+ * Returns illustrative drift and diffusion coefficients for a software trajectory.
+ * They are not fitted to measurements or calibrated to infarct tissue.
  */
 export function calculateDriftDiffusion(
   state: StochasticSystemState,
@@ -63,13 +61,13 @@ export function calculateDriftDiffusion(
 }
 
 /**
- * Solves 2D Fokker-Planck probability density on a discrete phase-space mesh.
+ * Builds normalized discrete illustrative weights on a grid.
+ * This does not numerically solve the Fokker-Planck equation.
  */
-export function solveFokkerPlanck2DGrid(
-  currentState: StochasticSystemState,
+export function buildIllustrativeFokkerPlanckGrid(
   stimulationCurrentMa: number,
   viabilityPercent: number
-): FokkerPlanckGrid {
+): IllustrativeStochasticGrid {
   const vSteps = 24;
   const caSteps = 24;
   const vMin = -90;
@@ -91,8 +89,8 @@ export function solveFokkerPlanck2DGrid(
   // Well 1: Healthy (-85 mV, 0.12 uM)
   // Well 2: Ischemic (-45 mV, 1.6 uM)
   // Barrier height Delta U depends on stimulation and viability
-  const densityMatrix: number[][] = [];
-  let sumDensity = 0;
+  const gridWeights: number[][] = [];
+  let sumWeights = 0;
 
   // Stimulation lowers the ischemic basin stability and stabilizes the regenerated basin
   const stimBias = Math.min(2.5, stimulationCurrentMa * 0.8 + (viabilityPercent / 100) * 1.5);
@@ -120,40 +118,39 @@ export function solveFokkerPlanck2DGrid(
       const val = pHealthy + pIschemic;
 
       row.push(val);
-      sumDensity += val;
+      sumWeights += val;
     }
-    densityMatrix.push(row);
+    gridWeights.push(row);
   }
 
-  // Normalize probability matrix so integral p dV dCa = 1
+  // Normalize the discrete point weights so their sum is 1.
   for (let j = 0; j < caSteps; j++) {
     for (let i = 0; i < vSteps; i++) {
-      densityMatrix[j][i] = densityMatrix[j][i] / sumDensity;
+      gridWeights[j][i] = gridWeights[j][i] / sumWeights;
     }
   }
 
-  // Compute basin weights
-  const regeneratedBasinWeight = Math.min(0.98, Math.max(0.05, 0.25 + (viabilityPercent / 100) * 0.45 + stimulationCurrentMa * 0.15));
-  const ischemicBasinWeight = 1.0 - regeneratedBasinWeight;
+  const regeneratedScenarioWeight = Math.min(0.98, Math.max(0.05, 0.25 + (viabilityPercent / 100) * 0.45 + stimulationCurrentMa * 0.15));
+  const ischemicScenarioWeight = 1.0 - regeneratedScenarioWeight;
 
-  // Kramers escape rate across activation barrier: r = (omega_0 * omega_b / 2pi*gamma) * exp(-Delta U / k_B T)
   const barrierHeight = Math.max(0.1, 2.4 - stimBias * 0.7);
-  const escapeRateHz = Math.min(85, Math.max(0.5, 30.0 * Math.exp(-barrierHeight / 1.0)));
+  const escapeRateProxy = Math.min(85, Math.max(0.5, 30.0 * Math.exp(-barrierHeight / 1.0)));
 
   return {
     voltageAxis,
     calciumAxis,
-    densityMatrix,
-    metastableBasins: {
-      ischemicBasinWeight,
-      regeneratedBasinWeight,
-      escapeRateHz,
+    gridWeights,
+    scenarioBasins: {
+      ischemicScenarioWeight,
+      regeneratedScenarioWeight,
+      escapeRateProxy,
     },
   };
 }
 
 /**
- * Simulates a single-realization stochastic Langevin trajectory using Euler-Maruyama algorithm.
+ * Simulates a software-only Langevin trajectory using Euler-Maruyama.
+ * The coefficients are illustrative and are not calibrated physiological parameters.
  * dX_t = D(X_t) dt + sqrt(Q) dW_t
  */
 export function simulateLangevinTrajectory(

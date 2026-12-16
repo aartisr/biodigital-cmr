@@ -16,10 +16,12 @@ import { workspaceNavigation } from '../src/config/workspaceNavigation';
 import { workspaceIds } from '../src/types/workspace';
 import { MiScenarioPicker } from '../src/components/mi/MiScenarioPicker';
 import { miScenarios } from '../src/services/mi/scenarioRepository';
+import { PublicDatasetCatalogModal } from '../src/components/PublicDatasetCatalogModal';
 
 test('workspace navigation metadata is complete and independently configurable', () => {
   assert.deepEqual(Object.keys(workspaceNavigation).sort(), [...workspaceIds].sort());
   assert.equal(workspaceNavigation.QSRE_ENGINE.group, 'RESEARCH');
+  assert.equal(workspaceNavigation.RESEARCH.group, 'RESEARCH');
   assert.equal(workspaceNavigation.OVERVIEW.group, 'CORE');
 });
 
@@ -51,6 +53,17 @@ test('shared simulation notice renders domain-specific safety boundaries', () =>
   assert.match(regeneration, /not a validated patient forecast/);
   assert.match(anatomy, /Schematic anatomy/);
   assert.doesNotMatch(anatomy, /not patient-specific anatomy/);
+});
+
+test('dataset catalogue links sources without presenting invented benchmark records or results', () => {
+  const html = renderToStaticMarkup(<PublicDatasetCatalogModal isOpen onClose={() => undefined} />);
+
+  assert.match(html, /Catalogue only/);
+  assert.match(html, /emidec\.com\/dataset/);
+  assert.match(html, /physionet\.org\/content\/ptb-xl/);
+  assert.match(html, /10\.3390\/data5040089/);
+  assert.match(html, /10\.1109\/TMI\.2018\.2837502/);
+  assert.doesNotMatch(html, /Ingest Dataset|Efficacy Validation|Load into Live Dashboard|baselineLVEF/);
 });
 
 test('MI scenario limitations expose insufficiency, unsupported uses, and review state', () => {

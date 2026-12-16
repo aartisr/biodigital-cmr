@@ -164,23 +164,6 @@ export class TelemetryStreamManager {
     }
   }
 
-  public loadExternalDatasetPatient(patientOverride: Partial<PatientProfile>) {
-    this.patient = {
-      ...this.patient,
-      ...patientOverride,
-    };
-    if (patientOverride.tissueStiffnessKPa !== undefined) {
-      this.cellular.youngsModulusKPa = patientOverride.tissueStiffnessKPa;
-    }
-    if (patientOverride.iCMConversionRate !== undefined) {
-      this.cellular.iCMConversionEstimate = patientOverride.iCMConversionRate;
-    }
-    if (patientOverride.currentLVEF !== undefined) {
-      this.patient.currentLVEF = patientOverride.currentLVEF;
-    }
-    this.notify();
-  }
-
   private tick() {
     this.tickCount++;
     const now = Date.now();

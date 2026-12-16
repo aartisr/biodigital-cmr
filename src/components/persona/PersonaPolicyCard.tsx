@@ -22,36 +22,36 @@ export const PersonaPolicyCard: React.FC<PersonaPolicyCardProps> = ({ activePers
         return {
           icon: <Stethoscope className="w-5 h-5 text-rose-600 shrink-0" />,
           title: 'Clinical Cardiologist Perspective',
-          directive: 'Monitoring Left Ventricular Remodeling & Ischemic ST-Segment Normalization',
-          kpis: ['ST Elevation ΔST < 0.05 mV', 'Ejection Fraction > 50%', 'Arrhythmia Reentry Risk < 15%'],
-          guideline: 'Priority: Prompt resolution of ST elevation and restoration of homogenous ventricular conduction. Avoid pacing in the refractory vulnerable window to prevent R-on-T induction of ventricular fibrillation.',
+          directive: 'Reviewing cardiac measurements and their provenance',
+          kpis: ['Confirm source and timing', 'Review measurement uncertainty', 'Do not infer care decisions'],
+          guideline: 'Prompts for exploring the synthetic interface only; not clinical thresholds or treatment guidance.',
           badgeColor: 'border-rose-200 bg-rose-50 text-rose-800',
         };
       case 'bioelectronics_engineer':
         return {
           icon: <Cpu className="w-5 h-5 text-sky-600 shrink-0" />,
           title: 'Nanotechnology & Bioelectronics Perspective',
-          directive: 'Conductive Hydrogel Patch Integrity & Electrochemical Charge Injection',
-          kpis: ['Contact Impedance Z < 50 Ω·cm', 'Shannon Limit k ≤ 1.8', 'Hydrogel Conductivity σ > 120 S/m'],
-          guideline: 'Priority: Maintain high reversible capacitive charge injection capacity through the PEDOT:PSS / CNT matrix while preventing faradaic electrode dissolution and hydrolysis.',
+          directive: 'Reviewing device and material assumptions',
+          kpis: ['Identify measured material properties', 'Document test conditions', 'Check applicable standards'],
+          guideline: 'No device, material, electrochemical, or thermal safety limits are established by this prototype.',
           badgeColor: 'border-sky-200 bg-sky-50 text-sky-800',
         };
       case 'quantum_biophysicist':
         return {
           icon: <Atom className="w-5 h-5 text-teal-600 shrink-0" />,
           title: 'Quantum Biophysicist Perspective',
-          directive: 'Sub-Cellular Hamiltonian Coupling & Tunneling Flux to Mitochondrial Matrix',
-          kpis: ['Tunneling Flux J > 10 pA', 'Barrier Width d ≤ 2.2 nm', 'Phase Coherence τ > 25 fs'],
-          guideline: 'Priority: Maximize Bardeen-Condon electron transfer probability to mitochondrial respiratory complex IV across nanometer fibrotic barriers to halt ischemic cardiomyocyte apoptosis.',
+          directive: 'Reviewing an illustrative electron-transfer hypothesis',
+          kpis: ['Specify model assumptions', 'Use measured parameters', 'Require independent validation'],
+          guideline: 'The displayed barrier calculation is not evidence of electron transfer in myocardial tissue or of a biological effect.',
           badgeColor: 'border-teal-200 bg-teal-50 text-teal-800',
         };
       case 'regulatory_auditor':
         return {
           icon: <ShieldAlert className="w-5 h-5 text-emerald-600 shrink-0" />,
           title: 'Regulatory & Ethics Auditor Perspective',
-          directive: 'ISO 14708-3 Active Implantable Medical Device Safety & Non-Thermal Pacing',
-          kpis: ['Joule Dissipation ≤ 0.5 mJ/cm²', 'Charge Balance ΔQ < 0.1 μC', 'Fail-Safe Lockout Active'],
-          guideline: 'Priority: Ensure all pacing stimuli comply with strict energy dissipation thresholds (ΔT < 0.05°C) with guaranteed hardware lockout during vulnerable cardiac phases.',
+          directive: 'Reviewing regulatory and evidence boundaries',
+          kpis: ['Identify intended use', 'Verify applicable requirements', 'Do not infer compliance'],
+          guideline: 'No regulatory classification, safety limit, standards conformity, or hardware control is implemented or validated.',
           badgeColor: 'border-emerald-200 bg-emerald-50 text-emerald-800',
         };
     }
@@ -78,7 +78,7 @@ export const PersonaPolicyCard: React.FC<PersonaPolicyCardProps> = ({ activePers
 
       <div className="flex items-center gap-2 flex-wrap shrink-0">
         <span className="text-[11px] font-mono text-slate-500 uppercase tracking-wider">
-          Enforced Policy Targets:
+          Illustrative review prompts:
         </span>
         {p.kpis.map((kpi, idx) => (
           <span

@@ -1,6 +1,7 @@
 {
   "name": "biodigital-cmr",
   "version": "0.0.0",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=22.6.0 <23",
@@ -8,11 +9,16 @@
   },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "build": "npm run validate:mi-research && vite build && npm run validate:mi-research:bundle",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx",
+    "validate:mi-research": "tsx scripts/validate-mi-research-content.ts",
+    "validate:mi-research:bundle": "tsx scripts/validate-mi-research-bundle.ts",
+    "check:mi-research-links": "tsx scripts/check-mi-research-links.ts",
+    "reproduce:mi-research-demo": "tsx examples/mi-research/synthetic-demo/generate.ts",
+    "verify:mi-research-demo": "tsx examples/mi-research/synthetic-demo/generate.ts --verify",
     "audit:production": "npm audit --omit=dev --audit-level=high",
     "generate:sitemap": "node scripts/generate-sitemap.mjs"
   },

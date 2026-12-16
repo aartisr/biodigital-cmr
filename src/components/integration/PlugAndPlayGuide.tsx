@@ -87,23 +87,21 @@ export function MyCardiologyApp() {
 
   const modularServiceSnippet = `// Standalone Computational Kernel in any Node.js / Browser WebWorker
 import { calculateQuantumTunneling } from './services/qsre/quantumTunnelingEngine';
-import { solveFokkerPlanck2DGrid } from './services/qsre/stochasticFokkerPlanck';
+import { buildIllustrativeFokkerPlanckGrid } from './services/qsre/stochasticFokkerPlanck';
 import { computeMetricTensorAt } from './services/qsre/tensorDeformationField';
 
-// 1. Evaluate Nanoscale Tunneling Flux
-const quantumFlux = calculateQuantumTunneling({
+// 1. Evaluate an illustrative barrier-transmission proxy
+const barrierResult = calculateQuantumTunneling({
   barrierDistanceNm: 1.8,
   barrierPotentialEv: 2.8,
   carrierEnergyEv: 1.2,
-  couplingMatrixElement: 0.12,
-  densityOfStates: 1.45,
   effectiveMassRatio: 0.85,
 });
 
 // 2. Compute Non-Euclidean Metric Tensor across Scar
 const { metric, christoffel } = computeMetricTensorAt(0.2, -0.1, true);
 
-console.log("Transmission Rate:", quantumFlux.probability);
+console.log("Illustrative transmission proxy:", barrierResult.barrierTransmissionProxy);
 console.log("Ricci Scalar Curvature:", metric.ricciScalar);`;
 
   return (
@@ -210,8 +208,8 @@ console.log("Ricci Scalar Curvature:", metric.ricciScalar);`;
           <div>
             <div className="text-sky-700 font-semibold mb-1">src/services/qsre/</div>
             <ul className="space-y-1 text-slate-600">
-              <li>├── quantumTunnelingEngine.ts · Bardeen-Condon Hamiltonian solver</li>
-              <li>├── stochasticFokkerPlanck.ts · Multivariate SDE & Langevin solver</li>
+              <li>├── quantumTunnelingEngine.ts · Illustrative 1D barrier proxy</li>
+              <li>├── stochasticFokkerPlanck.ts · Synthetic stochastic-state grid</li>
               <li>├── tensorDeformationField.ts · Riemannian Christoffel & Ricci curvature</li>
               <li>├── combinatorialTopology.ts · Steiner-tree syncytial graph routing</li>
               <li>└── qsreKernel.ts · Unified real-time closed-loop orchestrator</li>

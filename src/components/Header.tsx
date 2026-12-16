@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({ onGoHome, currentPatient, patien
   ];
   const dataActions: ToolAction[] = [
     ...(hasCapability('VIEW_INTEGRATION_HEALTH') ? [{ id: 'ehr', label: 'FHIR R4 / EHR', description: 'Inspect integration and data adapter details', icon: Database, onSelect: onOpenFhirModal, tone: 'teal' as Tone }] : []),
-    ...(hasCapability('VIEW_RESEARCH_ANALYSIS') && onOpenDatasetsModal ? [{ id: 'datasets', label: 'Open-source datasets', description: 'Explore public benchmark datasets', icon: Database, onSelect: onOpenDatasetsModal, tone: 'violet' as Tone }] : []),
+    ...(hasCapability('VIEW_RESEARCH_ANALYSIS') && onOpenDatasetsModal ? [{ id: 'datasets', label: 'MI dataset sources', description: 'Open official dataset pages and citations', icon: Database, onSelect: onOpenDatasetsModal, tone: 'violet' as Tone }] : []),
     ...(hasCapability('VIEW_RESEARCH_ANALYSIS') && onOpenComparisonModal ? [{ id: 'compare', label: 'Compare side-by-side cases', description: 'Open de-identified comparison context', icon: GitCompare, onSelect: onOpenComparisonModal, tone: 'indigo' as Tone }] : []),
     ...(hasCapability('VIEW_REGENERATION_SIMULATION') && onOpenPredictionModal ? [{ id: 'prediction', label: 'Trend projection', description: 'Explore a simulated research projection', icon: TrendingUp, onSelect: onOpenPredictionModal, tone: 'emerald' as Tone }] : [])
   ];

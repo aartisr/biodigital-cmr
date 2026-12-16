@@ -12,7 +12,7 @@ interface ResearchAnalysisPanelProps {
 /** Research-only artifact launcher for the outcomes analyst persona. */
 export const ResearchAnalysisPanel: React.FC<ResearchAnalysisPanelProps> = ({ snapshotCount, onOpenDatasets, onOpenComparison, onOpenProjection, onOpenSnapshots }) => {
   const actions = [
-    ['Public datasets', 'Explore benchmark data sources and research context', Database, onOpenDatasets, 'text-violet-300'],
+    ['Dataset sources', 'Open official dataset pages and citations', Database, onOpenDatasets, 'text-violet-300'],
     ['Compare cases', 'Open a side-by-side simulated case comparison', GitCompare, onOpenComparison, 'text-indigo-300'],
     ['Trend projection', 'Explore a simulated, non-clinical trend projection', Sparkles, onOpenProjection, 'text-emerald-300'],
     ['Session artifacts', `${snapshotCount} saved artifact${snapshotCount === 1 ? '' : 's'} for reproducibility review`, History, onOpenSnapshots, 'text-sky-300'],

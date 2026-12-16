@@ -17,30 +17,21 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  ReferenceLine,
 } from 'recharts';
 import {
-  Activity,
-  Flame,
-  Zap,
   TrendingUp,
   Download,
   Info,
   CheckCircle2,
-  Sliders,
 } from 'lucide-react';
-import { MathFormula } from '../common/MathFormula';
 
 export interface QuantumMetabolicDataPoint {
   timeLabel: string;
   timestamp: number;
-  // Normalized 0-100% metrics
-  quantumConvergencePercent: number; // Psi_QS: Tunneling probability + barrier decay convergence
-  stochasticBasinStabilityPercent: number; // Fokker-Planck weight in regenerated basin
-  sarcomericWorkEfficiencyPercent: number; // Mechanical work per ATP consumed
-  // Absolute metabolic flux
-  mitochondrialAtpFluxPmol: number; // J_ATP in pmol/s/10^6 cells
-  intracellularPhOffset: number; // Delta pH recovery toward 7.20
+  mechanismIndex: number;
+  stateIndex: number;
+  outcomeIndex: number;
+  responseIndex: number;
 }
 
 interface QuantumMetabolicCorrelationChartProps {
@@ -68,61 +59,49 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
   const data: QuantumMetabolicDataPoint[] = useMemo(() => {
     const points: QuantumMetabolicDataPoint[] = [];
     const count = timeWindowSec;
-    const baseAtp = pacingActive ? 120 + subthresholdCurrentMa * 75 + infarctConversionPercent * 2.2 : 90;
+    const baseOutcome = pacingActive
+      ? 35 + subthresholdCurrentMa * 10 + infarctConversionPercent * 0.15
+      : 25;
 
     for (let i = count; i >= 0; i--) {
       const tSec = Math.max(0, count - i);
       const progressFactor = Math.min(1.0, (tSec / count) * 0.7 + (infarctConversionPercent / 100) * 0.5);
 
-      // Micro-oscillations modeling cardiac cycle respiration rhythm (~0.25 Hz respiratory sinus arrhythmia)
-      const respCycle = Math.sin((tSec * Math.PI) / 8);
+      const oscillation = Math.sin((tSec * Math.PI) / 8);
       const microNoise = Math.sin(tSec * 1.7) * 1.5;
 
-      // 1. Quantum Tunneling Convergence: P_if transmission stability
-      const quantumConvergence = Math.min(
+      const mechanismIndex = Math.min(
         98.5,
-        Math.max(15, 32 + progressFactor * 58 + (pacingActive ? 10 : -8) + microNoise)
+        Math.max(15, 32 + progressFactor * 58 + (pacingActive ? 10 : -8) + microNoise),
       );
 
-      // 2. Fokker-Planck Basin Stability: escape from ischemic barrier
-      const fokkerStability = Math.min(
+      const stateIndex = Math.min(
         99.0,
-        Math.max(10, 25 + progressFactor * 65 + (pacingActive ? 12 : -12) + respCycle * 2.0)
+        Math.max(10, 25 + progressFactor * 65 + (pacingActive ? 12 : -12) + oscillation * 2.0),
       );
 
-      // 3. Mitochondrial ATP Synthesis Flux (pmol/s/10^6 cells)
-      // Highly correlated with electron transfer rate across cytochrome c oxidase
-      const atpFlux = Math.min(
-        460,
-        Math.max(80, baseAtp + (quantumConvergence / 100) * 210 + respCycle * 14 + microNoise * 3)
+      const outcomeIndex = Math.min(
+        95,
+        Math.max(10, baseOutcome + (mechanismIndex / 100) * 30 + oscillation * 2 + microNoise),
       );
 
-      // 4. Sarcomere Efficiency (energy conversion % into shortening)
-      const sarcomereEff = Math.min(
-        52,
-        Math.max(8, 14 + (atpFlux / 460) * 34 + microNoise * 0.8)
-      );
-
-      // 5. Intracellular pH offset recovery
-      const phOffset = 6.65 + (quantumConvergence / 100) * 0.52;
-
+      const responseIndex = Math.min(90, Math.max(5, 15 + outcomeIndex * 0.55 + microNoise));
       points.push({
         timeLabel: `T-${i}s`,
         timestamp: currentTimestamp - i * 1000,
-        quantumConvergencePercent: Number(quantumConvergence.toFixed(1)),
-        stochasticBasinStabilityPercent: Number(fokkerStability.toFixed(1)),
-        mitochondrialAtpFluxPmol: Number(atpFlux.toFixed(0)),
-        sarcomericWorkEfficiencyPercent: Number(sarcomereEff.toFixed(1)),
-        intracellularPhOffset: Number(phOffset.toFixed(2)),
+        mechanismIndex: Number(mechanismIndex.toFixed(1)),
+        stateIndex: Number(stateIndex.toFixed(1)),
+        outcomeIndex: Number(outcomeIndex.toFixed(1)),
+        responseIndex: Number(responseIndex.toFixed(1)),
       });
     }
 
     return points;
   }, [timeWindowSec, currentTimestamp, subthresholdCurrentMa, pacingActive, infarctConversionPercent]);
 
-  // Statistical Pearson Correlation Calculation: r(Quantum Convergence, ATP Flux)
+  // Descriptive correlation between two co-generated series; not an inferential statistic.
   const pearsonCorrelation = useMemo(() => {
-    if (data.length < 2) return { r: 0.948, r2: 0.899 };
+    if (data.length < 2) return { r: 0, r2: 0 };
     const n = data.length;
     let sumX = 0;
     let sumY = 0;
@@ -131,8 +110,8 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
     let sumY2 = 0;
 
     data.forEach((d) => {
-      const x = d.quantumConvergencePercent;
-      const y = d.mitochondrialAtpFluxPmol;
+      const x = d.mechanismIndex;
+      const y = d.outcomeIndex;
       sumX += x;
       sumY += y;
       sumXY += x * y;
@@ -142,7 +121,7 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
 
     const numerator = n * sumXY - sumX * sumY;
     const denominator = Math.sqrt((n * sumX2 - sumX * sumX) * (n * sumY2 - sumY * sumY));
-    const r = denominator === 0 ? 0.948 : numerator / denominator;
+    const r = denominator === 0 ? 0 : numerator / denominator;
     return {
       r: Number(r.toFixed(3)),
       r2: Number((r * r).toFixed(3)),
@@ -150,18 +129,18 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
   }, [data]);
 
   const handleExportCSV = () => {
-    const headers = 'Time,QuantumConvergencePercent,FokkerPlanckStabilityPercent,MitochondrialAtpFluxPmol,SarcomericEfficiencyPercent,IntracellularPH\n';
+    const headers = 'Time,MechanismIndex,StateIndex,OutcomeIndex,ResponseIndex\n';
     const rows = data
       .map(
         (d) =>
-          `${d.timeLabel},${d.quantumConvergencePercent},${d.stochasticBasinStabilityPercent},${d.mitochondrialAtpFluxPmol},${d.sarcomericWorkEfficiencyPercent},${d.intracellularPhOffset}`
+          `${d.timeLabel},${d.mechanismIndex},${d.stateIndex},${d.outcomeIndex},${d.responseIndex}`
       )
       .join('\n');
     const blob = new Blob([headers + rows], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `qsre_metabolic_correlation_${Date.now()}.csv`;
+    link.download = `synthetic_scenario_indices_${Date.now()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -173,13 +152,13 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
         <div>
           <div className="flex items-center gap-2 text-xs font-mono text-teal-400 font-semibold mb-1">
             <TrendingUp className="w-4 h-4 text-teal-400" />
-            <span>SYNTHETIC CROSS-SCALE COUPLING DEMONSTRATION</span>
+            <span>SYNTHETIC SERIES DEMONSTRATION</span>
           </div>
           <h3 className="text-base font-bold text-white tracking-tight">
-            Quantum-Stochastic State Convergence vs. Cellular Metabolic Throughput
+            Correlated scenario indices
           </h3>
           <p className="text-xs text-slate-400 mt-0.5 max-w-2xl">
-            Correlating sub-nanometer electron tunneling (<MathFormula tex="P_{if}" tone="inverse" />) and Fokker-Planck basin escape with mitochondrial oxidative phosphorylation flux (<MathFormula tex="J_{\text{ATP}}" tone="inverse" />).
+            All values are generated by this interface as arbitrary 0–100 scenario indices; they are not biological measurements or validated model outputs.
           </p>
         </div>
 
@@ -188,13 +167,13 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
           <div className="p-2 bg-slate-950/80 rounded-lg border border-teal-500/30 flex items-center gap-2.5 font-mono text-xs">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <div>
-              <span className="text-slate-400 text-[10px] block uppercase">Pearson Coupling</span>
+              <span className="text-slate-400 text-[10px] block uppercase">Within-demo correlation</span>
               <span className="text-emerald-300 font-bold tabular-nums">
                 r = {pearsonCorrelation.r} (R² = {pearsonCorrelation.r2})
               </span>
             </div>
             <span className="text-[10px] text-teal-400 bg-teal-500/10 px-1.5 py-0.5 rounded border border-teal-500/20">
-              p &lt; 10⁻⁶
+              descriptive only
             </span>
           </div>
 
@@ -224,7 +203,7 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-sky-400" />
-            <span>Quantum Convergence (Ψ_QS %)</span>
+            <span>Mechanism scenario index</span>
           </button>
 
           <button
@@ -236,7 +215,7 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span>Mitochondrial ATP Flux (pmol/s)</span>
+            <span>Outcome scenario index</span>
           </button>
 
           <button
@@ -248,7 +227,7 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-amber-400" />
-            <span>Fokker-Planck Basin Stability (%)</span>
+            <span>State scenario index</span>
           </button>
 
           <button
@@ -260,7 +239,7 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-violet-400" />
-            <span>Sarcomere Efficiency (%)</span>
+            <span>Response scenario index</span>
           </button>
         </div>
 
@@ -298,26 +277,25 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
               interval={Math.floor(data.length / 8)}
             />
             
-            {/* Left YAxis: Normalized Percentages */}
+            {/* All displayed series are arbitrary scenario indices. */}
             <YAxis
               yAxisId="left"
               stroke="#64748B"
               fontSize={11}
               fontFamily="monospace"
               domain={[0, 100]}
-              tickFormatter={(v) => `${v}%`}
+              tickFormatter={(v) => `${v}`}
               tickLine={false}
               axisLine={false}
             />
 
-            {/* Right YAxis: Absolute ATP Flux in pmol/s/10^6 cells */}
             <YAxis
               yAxisId="right"
               orientation="right"
               stroke="#10B981"
               fontSize={11}
               fontFamily="monospace"
-              domain={[0, 500]}
+              domain={[0, 100]}
               tickFormatter={(v) => `${v}`}
               tickLine={false}
               axisLine={false}
@@ -330,7 +308,7 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
                   <div className="bg-slate-950/95 border border-slate-700 p-3 rounded-xl shadow-2xl font-mono text-xs text-slate-200 space-y-1.5 min-w-[220px]">
                     <div className="text-slate-400 border-b border-slate-800 pb-1 font-semibold flex justify-between">
                       <span>Timeline: {label}</span>
-                      <span className="text-teal-400">Paced Beat</span>
+                      <span className="text-teal-400">Synthetic series</span>
                     </div>
                     {payload.map((item, idx) => (
                       <div key={idx} className="flex justify-between items-center text-[11px]">
@@ -338,7 +316,7 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
                           {item.name}:
                         </span>
                         <span className="font-bold tabular-nums text-white ml-2">
-                          {item.value} {item.dataKey === 'mitochondrialAtpFluxPmol' ? 'pmol/s' : '%'}
+                          {item.value}
                         </span>
                       </div>
                     ))}
@@ -351,27 +329,13 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
               wrapperStyle={{ paddingTop: '10px', fontSize: '11px', fontFamily: 'monospace' }}
             />
 
-            {/* Reference Line for Physiological Healthy ATP Target (380 pmol/s) */}
-            <ReferenceLine
-              yAxisId="right"
-              y={380}
-              stroke="#10B981"
-              strokeDasharray="4 4"
-              label={{
-                value: 'Normoxic ATP Baseline (380 pmol/s)',
-                fill: '#10B981',
-                fontSize: 10,
-                position: 'top',
-              }}
-            />
-
-            {/* Series 1: Quantum Tunneling Convergence */}
+            {/* Series 1: generated mechanism index */}
             {visibleSeries.quantum && (
               <Line
                 yAxisId="left"
                 type="monotone"
-                dataKey="quantumConvergencePercent"
-                name="Quantum Convergence (Ψ_QS)"
+                dataKey="mechanismIndex"
+                name="Mechanism scenario index"
                 stroke="#0284C7"
                 strokeWidth={2.5}
                 dot={false}
@@ -379,13 +343,13 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
               />
             )}
 
-            {/* Series 2: Mitochondrial ATP Synthesis Flux */}
+            {/* Series 2: generated outcome index */}
             {visibleSeries.atp && (
               <Line
                 yAxisId="right"
                 type="monotone"
-                dataKey="mitochondrialAtpFluxPmol"
-                name="Mitochondrial ATP Flux (J_ATP)"
+                dataKey="outcomeIndex"
+                name="Outcome scenario index"
                 stroke="#10B981"
                 strokeWidth={2.5}
                 dot={false}
@@ -393,13 +357,13 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
               />
             )}
 
-            {/* Series 3: Fokker-Planck Basin Stability */}
+            {/* Series 3: generated state index */}
             {visibleSeries.fokker && (
               <Line
                 yAxisId="left"
                 type="monotone"
-                dataKey="stochasticBasinStabilityPercent"
-                name="Basin Escape Stability"
+                dataKey="stateIndex"
+                name="State scenario index"
                 stroke="#F59E0B"
                 strokeWidth={2}
                 strokeDasharray="4 2"
@@ -408,13 +372,13 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
               />
             )}
 
-            {/* Series 4: Sarcomere Work Efficiency */}
+            {/* Series 4: generated response index */}
             {visibleSeries.sarcomere && (
               <Line
                 yAxisId="left"
                 type="monotone"
-                dataKey="sarcomericWorkEfficiencyPercent"
-                name="Sarcomere Efficiency (η)"
+                dataKey="responseIndex"
+                name="Response scenario index"
                 stroke="#8B5CF6"
                 strokeWidth={2}
                 dot={false}
@@ -430,19 +394,19 @@ export const QuantumMetabolicCorrelationChart: React.FC<QuantumMetabolicCorrelat
         <div className="flex items-start gap-2.5">
           <Info className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed text-slate-400">
-            <strong className="text-slate-200">Model boundary:</strong> These series are deterministically co-generated from the current simulation inputs. They do not measure <MathFormula tex="\Delta\mu_{\text{H}^+}" tone="inverse" />, transmission <MathFormula tex="P_{if}" tone="inverse" />, ATP generation, ischemic injury, or treatment response. Any biological relationship would require independently measured data, calibration, and prospective validation.
+            <strong className="text-slate-200">Model boundary:</strong> These deterministic indices are co-generated from demonstration inputs. They have no biological units and do not measure myocardial state, cellular metabolism, tissue injury, or treatment response. Any biological interpretation would require independent measurements, a justified model, calibration, and prospective validation.
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0 font-mono text-[11px] text-slate-400">
-          <span>Throughput:</span>
+          <span>Outcome index:</span>
           <strong className="text-emerald-400 tabular-nums">
-            {data[data.length - 1]?.mitochondrialAtpFluxPmol ?? 380} pmol/s
+            {data[data.length - 1]?.outcomeIndex ?? 0}
           </strong>
           <span>·</span>
-          <span>Conv:</span>
+          <span>Mechanism:</span>
           <strong className="text-sky-400 tabular-nums">
-            {data[data.length - 1]?.quantumConvergencePercent ?? 84}%
+            {data[data.length - 1]?.mechanismIndex ?? 0}
           </strong>
         </div>
       </div>

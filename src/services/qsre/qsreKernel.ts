@@ -2,10 +2,9 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Unified QSRE & BD-CMR Kernel
- * Couples Quantum Tunneling, Stochastic Fokker-Planck,
- * Riemannian Metric Tensors, and Combinatorial Syncytial Graphs
- * in a real-time closed-loop control system.
+ * Synthetic software scenario kernel. It combines illustrative calculations
+ * and generated telemetry; it does not control hardware or model validated
+ * myocardial physiology.
  */
 
 import {
@@ -15,7 +14,7 @@ import {
   calculateQuantumTunneling,
   DEFAULT_QUANTUM_PARAMS,
 } from './quantumTunnelingEngine';
-import { solveFokkerPlanck2DGrid } from './stochasticFokkerPlanck';
+import { buildIllustrativeFokkerPlanckGrid } from './stochasticFokkerPlanck';
 import { generateTissueTensorField } from './tensorDeformationField';
 import { buildMyocardialSyncytiumGraph } from './combinatorialTopology';
 import { computeCardiacTelemetryStep } from '../telemetry/electrophysiologySim';
@@ -31,7 +30,7 @@ export function createInitialBDCMRState(): BDCMREngineState {
     intracellularPh: 6.82, // Acidotic ischemic baseline
   };
 
-  const fokkerPlanckGrid = solveFokkerPlanck2DGrid(initialStochasticState, 1.2, 35);
+  const fokkerPlanckGrid = buildIllustrativeFokkerPlanckGrid(1.2, 35);
   const topology = buildMyocardialSyncytiumGraph(true, 0.75);
   const tensorPoints = generateTissueTensorField(7, true);
 
@@ -76,7 +75,7 @@ export function createInitialBDCMRState(): BDCMREngineState {
 }
 
 /**
- * Step function advancing the physical state of the simulation.
+ * Advances browser-generated scenario state.
  */
 export function stepBDCMREngine(
   prevState: BDCMREngineState,
@@ -88,21 +87,16 @@ export function stepBDCMREngine(
   let rescueProgress = prevState.infarctRescueProgressPercent;
   let stim = { ...prevState.stimulator };
 
-  // Closed-loop auto-tune feedback control:
-  // If ST-elevation is high or conduction velocity is sluggish, adapt current and pulse
+  // Synthetic feedback scenario; this does not control a device.
   if (stim.isEnabled && stim.closedLoopAutoTune) {
     if (prevState.stElevationMv > 0.08) {
-      // Need more therapeutic rescue stimulation
       stim.currentAmplitudeMa = Math.min(3.2, stim.currentAmplitudeMa + 0.002);
-      // Promote gradual myocardial recovery
       rescueProgress = Math.min(96, rescueProgress + 0.025);
     } else {
-      // Stabilized: taper stimulation to maintenance level
       stim.currentAmplitudeMa = Math.max(0.6, stim.currentAmplitudeMa - 0.001);
       rescueProgress = Math.min(96, rescueProgress + 0.005);
     }
   } else if (!stim.isEnabled) {
-    // If stimulator is switched off, tissue viability slowly degrades
     rescueProgress = Math.max(15, rescueProgress - 0.03);
   }
 
@@ -120,17 +114,16 @@ export function stepBDCMREngine(
     intracellularPh: Number(currentPh.toFixed(3)),
   };
 
-  // Re-evaluate Fokker-Planck density on periodic cycles (every ~200ms to save CPU)
+  // Rebuild illustrative grid weights periodically.
   let fokkerGrid = prevState.fokkerPlanckGrid;
   if (simTime % 180 < deltaMs) {
-    fokkerGrid = solveFokkerPlanck2DGrid(
-      stochasticState,
+    fokkerGrid = buildIllustrativeFokkerPlanckGrid(
       stim.isEnabled ? stim.currentAmplitudeMa : 0,
       rescueProgress
     );
   }
 
-  // Calculate electrophysiology step
+  // Generate synthetic telemetry.
   const { telemetry, ecgPoint } = computeCardiacTelemetryStep(
     simTime,
     prevState.heartRateBpm,
@@ -139,7 +132,7 @@ export function stepBDCMREngine(
     stim.isEnabled
   );
 
-  // Derive macroscopic clinical markers
+  // Derive synthetic display values.
   const ejectionFraction = Number((28 + (rescueProgress / 100) * 32).toFixed(1)); // 28% -> 60%
   const stElevation = ecgPoint.stElevationMv;
   const arrhythmiaRisk = Math.max(5, Math.round(85 - rescueProgress * 0.8));

@@ -17,7 +17,7 @@ The persona work should be tested with representative users in representative en
 | Anatomy and provenance | `ImagingWorkspace`, `DigitalTwinRemodeling`, `FullScreenHeartVisualizer`, `ClinicalImagingReadinessModal` | `clinicalImagingCaseService`, `clinicalImaging.ts` |
 | Protocol interaction | `TherapyWorkspace`, `ClosedLoopController`, `ClinicalProtocolReference` | dosing/pacing contracts, `hipaaSecurityEngine` |
 | Review and evidence | `ReviewWorkspace`, `PatientTrendAnalysis`, `QuickSaveSnapshotModal`, `SignedPdfExportModal`, `AuditLogModal` | `trendAnalysisService`, `clinicalPdfReportService`, `ClinicalSnapshot` |
-| Data/integration | `HospitalIntegrationModal`, `OpenSourceDatasetBenchmarkingModal`, `SideBySidePatientComparisonModal`, `OfflineReplayModal` | `hospitalAdapter`, `openSourceDatasets`, `offlineSyncEngine` |
+| Data/integration | `HospitalIntegrationModal`, `PublicDatasetCatalogModal`, `SideBySidePatientComparisonModal`, `OfflineReplayModal` | `hospitalAdapter`, `openSourceDatasets`, `offlineSyncEngine` |
 
 ## Personas
 
@@ -49,7 +49,7 @@ The persona work should be tested with representative users in representative en
 
 - Primary: `MicroECGCanvas`, `VitalsMonitor`, `CellularMetricsGrid`, `AlertBanner`, `AlertsDrawer`.
 - Secondary: `TherapyWorkspace`, `ClosedLoopController` pacing subsection, `PatientTrendAnalysis`, snapshots.
-- Usually hidden from first view: PDF export, open-source datasets, broad anatomy explorer.
+- Usually hidden from first view: PDF export, dataset source catalogue, broad anatomy explorer.
 
 **Allowed intent:** inspect simulated rhythm and pacing state; propose a research-session pacing adjustment with a rationale; compare a saved state.
 
@@ -137,7 +137,7 @@ The persona work should be tested with representative users in representative en
 
 **Component bundle:**
 
-- Primary: `PatientTrendAnalysis`, `SideBySidePatientComparisonModal`, `OpenSourceDatasetBenchmarkingModal`, `RegenerativePredictionModal`, `QuickSaveSnapshotModal`.
+- Primary: `PatientTrendAnalysis`, `SideBySidePatientComparisonModal`, `PublicDatasetCatalogModal`, `RegenerativePredictionModal`, `QuickSaveSnapshotModal`.
 - Secondary: `SignedPdfExportModal` in a clearly labeled research-output mode; `AuditLogModal` for provenance.
 - Excluded: PHI unmasking, emergency action, controller writes, production EHR actions.
 

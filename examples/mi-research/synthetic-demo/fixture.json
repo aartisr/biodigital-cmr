@@ -1,0 +1,12 @@
+{
+  "artifactId": "synthetic-descriptive-summary-demo",
+  "syntheticOnly": true,
+  "observations": [
+    { "id": "obs-a-1", "group": "Group A", "value": 1 },
+    { "id": "obs-a-2", "group": "Group A", "value": 2 },
+    { "id": "obs-a-3", "group": "Group A", "value": 3 },
+    { "id": "obs-b-1", "group": "Group B", "value": 5 },
+    { "id": "obs-b-2", "group": "Group B", "value": 6 },
+    { "id": "obs-b-3", "group": "Group B", "value": 7 }
+  ]
+}

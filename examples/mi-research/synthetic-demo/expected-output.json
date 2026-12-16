@@ -1,0 +1,29 @@
+{
+  "artifactId": "synthetic-descriptive-summary-demo",
+  "reportVersion": 1,
+  "dataStatus": "SYNTHETIC",
+  "input": {
+    "file": "fixture.json",
+    "sha256": "0545797ad9c45d0b07fc51c411a71aa8d7da5aec7349aab4d27a87d6af4f9f30"
+  },
+  "method": "Arithmetic mean per group; labels sorted ascending; second mean minus first mean.",
+  "observationCount": 6,
+  "groups": [
+    {
+      "label": "Group A",
+      "observationCount": 3,
+      "mean": 2
+    },
+    {
+      "label": "Group B",
+      "observationCount": 3,
+      "mean": 6
+    }
+  ],
+  "secondMinusFirstMean": 4,
+  "limitations": [
+    "All values are fabricated generic examples; no patient, MI, physiological, or clinical data are represented.",
+    "Descriptive arithmetic only; no inferential or clinical conclusion is supported.",
+    "Group order is lexical and has no scientific meaning."
+  ]
+}

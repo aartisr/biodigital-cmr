@@ -20,6 +20,11 @@ import { ClinicalRole, ClinicalSnapshot, NetworkLatencyProfile, PatientProfile }
 import { DashboardOverlays } from './features/dashboard/DashboardOverlays';
 import { DashboardWorkspace } from './features/dashboard/DashboardWorkspace';
 import { useDashboardOverlays } from './features/dashboard/dashboardOverlayState';
+import {
+  consumeResearchHeartProjection,
+  RESEARCH_HEART_PROJECTION_QUERY,
+  type ResearchHeartProjectionHandoff,
+} from './services/miResearch/researchHeartProjection';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,12 +39,51 @@ const queryClient = new QueryClient({
 const WORKSPACE_PREFERENCE_KEY = 'bdcmr_workspace_preference';
 
 const getInitialWorkspace = (): WorkspaceId => {
+  if (typeof window !== 'undefined') {
+    const requestedWorkspace = new URLSearchParams(window.location.search).get('workspace');
+    if (isWorkspaceId(requestedWorkspace)) return requestedWorkspace;
+  }
   try {
     const storedWorkspace = localStorage.getItem(WORKSPACE_PREFERENCE_KEY);
     return isWorkspaceId(storedWorkspace) ? storedWorkspace : 'OVERVIEW';
   } catch {
     return 'OVERVIEW';
   }
+};
+
+const getInitialResearchHeartProjection = (): ResearchHeartProjectionHandoff => {
+  if (typeof window === 'undefined') return { requested: false, projection: null, error: null };
+  const params = new URLSearchParams(window.location.search);
+  if (params.get(RESEARCH_HEART_PROJECTION_QUERY) !== '1') {
+    return { requested: false, projection: null, error: null };
+  }
+
+  let handoff: ResearchHeartProjectionHandoff;
+  try {
+    handoff = consumeResearchHeartProjection(window.location.search, window.sessionStorage);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Browser storage is unavailable.';
+    handoff = { requested: true, projection: null, error: `Could not access the one-tab projection: ${message}` };
+  }
+
+  params.delete(RESEARCH_HEART_PROJECTION_QUERY);
+  const query = params.toString();
+  try {
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'The URL could not be cleaned after handoff.';
+    if (handoff.requested) {
+      return {
+        ...handoff,
+        error: handoff.error ?? `The one-tab projection was consumed, but the handoff URL could not be cleaned: ${message}`,
+      };
+    }
+  }
+  return handoff;
 };
 
 function BdcmrDashboard() {
@@ -52,7 +96,6 @@ function BdcmrDashboard() {
     adjustDosing,
     adjustPacing,
     setNetworkProfile,
-    loadExternalDatasetPatient,
     flushOfflineBuffer,
     clearOfflineBuffer,
   } = useBdcmrTelemetry();
@@ -63,6 +106,7 @@ function BdcmrDashboard() {
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceId>(getInitialWorkspace);
   const [snapshots, setSnapshots] = useState<ClinicalSnapshot[]>([]);
   const [snapshotToast, setSnapshotToast] = useState<string | null>(null);
+  const [researchProjectionHandoff] = useState<ResearchHeartProjectionHandoff>(getInitialResearchHeartProjection);
 
   const { currentPatient, operatingMode, dosing, pacing, vitals, cellular } = telemetryState;
   const isEmergencyRest = operatingMode === 'EMERGENCY_REST_MODE';
@@ -90,6 +134,19 @@ function BdcmrDashboard() {
       : 'REVIEW' as const;
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('workspace')) return;
+    params.delete('workspace');
+    const query = params.toString();
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
+    );
+  }, []);
+
+  useEffect(() => {
     if (!personaExperience.availableWorkspaces.includes(activeWorkspace)) {
       setActiveWorkspace(personaExperience.defaultWorkspace);
     }
@@ -99,6 +156,10 @@ function BdcmrDashboard() {
     if (personaSessionIsActive) return;
     overlays.closeAll();
   }, [personaSessionIsActive, overlays.closeAll]);
+
+  useEffect(() => {
+    if (personaSessionIsActive && researchProjectionHandoff.projection) overlays.open('heart');
+  }, [personaSessionIsActive, researchProjectionHandoff, overlays.open]);
 
   useEffect(() => {
     try {
@@ -254,6 +315,12 @@ function BdcmrDashboard() {
         onOpenIntegrationWorkspace={() => setActiveWorkspace('INTEGRATION_HUB')}
       />
 
+      {researchProjectionHandoff.requested && researchProjectionHandoff.error && (
+        <div role="alert" className="mx-auto mt-3 max-w-5xl rounded-lg border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          The local research-heart handoff could not be opened: {researchProjectionHandoff.error}
+        </div>
+      )}
+
       {personaSessionIsActive && <WorkspaceNavigation activeWorkspace={activeWorkspace} onChange={setActiveWorkspace} workspaces={personaExperience.availableWorkspaces} />}
 
       {/* Floating Snapshot Captured Toast Notification */}
@@ -280,6 +347,8 @@ function BdcmrDashboard() {
             <span className="text-teal-400 font-mono">Synthetic client-side state</span>
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-3 font-mono text-[11px]">
+            <a href="/?workspace=RESEARCH&amp;researchView=library" className="text-teal-300 underline decoration-slate-700 underline-offset-2 hover:text-teal-100">MI research workspace</a>
+            <span aria-hidden="true">·</span>
             <span>Not a medical device</span>
             <span aria-hidden="true">·</span>
             <span>No clinical-system connection</span>
@@ -316,7 +385,6 @@ function BdcmrDashboard() {
         onChangeNetworkProfile={setNetworkProfile}
         onFlushBuffer={flushOfflineBuffer}
         onClearBuffer={clearOfflineBuffer}
-        onLoadPatient={loadExternalDatasetPatient}
         snapshots={snapshots}
         onTakeSnapshot={handleTakeSnapshot}
         onDeleteSnapshot={handleDeleteSnapshot}
@@ -324,6 +392,7 @@ function BdcmrDashboard() {
         onApplySnapshot={handleApplySnapshotParameters}
         operatingMode={operatingMode}
         capabilities={personaSessionIsActive ? personaExperience.capabilities : []}
+        researchProjection={researchProjectionHandoff.projection}
       />
     </div>
   );

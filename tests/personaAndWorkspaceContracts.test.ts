@@ -14,6 +14,13 @@ test('every persona has a valid default workspace and only known capabilities', 
   }
 });
 
+test('the public research workspace is available to every demo persona', () => {
+  for (const experience of Object.values(personaExperiences)) {
+    assert.ok(experience.availableWorkspaces.includes('RESEARCH'), `${experience.role} should be able to access public research material`);
+  }
+  assert.equal(workspaceMetadata.RESEARCH.label, 'Research');
+});
+
 test('every workspace has stable display metadata', () => {
   for (const workspace of workspaceIds) {
     assert.ok(workspaceMetadata[workspace].label.length > 0);

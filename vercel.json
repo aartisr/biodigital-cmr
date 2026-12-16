@@ -20,6 +20,8 @@
     }
   ],
   "rewrites": [
+    { "source": "/research", "destination": "/research.html" },
+    { "source": "/research/", "destination": "/research.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

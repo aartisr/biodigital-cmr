@@ -2,46 +2,35 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Quantum Tunneling Engine for BD-CMR
- * Mathematical Model: Coupled Bioelectronic Hydrogel - Myocardial Interface
- * Hamiltonian: H(t) = H_myo + H_hydrogel + V_coupling(t)
- * Bardeen-Condon Tunneling Rate & Wavefunction Decay
+ * Illustrative one-dimensional barrier calculation.
+ * Inputs are scenario values, not measured myocardial or material properties.
  */
 
 import { QuantumTunnelingParams, QuantumTunnelingState } from '../../types/bdcmr';
 
-// Physical Constants in SI and Atomic units
+// Physical constants in SI units.
 export const HBAR = 1.054571817e-34; // Reduced Planck constant (J*s)
 export const ELECTRON_MASS = 9.1093837e-31; // kg
 export const EV_TO_JOULE = 1.602176634e-19; // J/eV
-export const BOLTZMANN_K = 1.380649e-23; // J/K
-export const ELEMENTARY_CHARGE = 1.602176634e-19; // Coulombs
 
 export const DEFAULT_QUANTUM_PARAMS: QuantumTunnelingParams = {
-  barrierDistanceNm: 1.8, // 1.8 nm fibrotic collagen interface width
-  barrierPotentialEv: 2.8, // 2.8 eV potential barrier
-  carrierEnergyEv: 1.2, // 1.2 eV electron energy in conductive hydrogel
-  couplingMatrixElement: 0.12, // 0.12 eV perturbation matrix element
-  densityOfStates: 1.45, // 1.45 states/eV at Fermi edge
-  effectiveMassRatio: 0.85, // m* / m_e in PEDOT:PSS / CNT matrix
+  barrierDistanceNm: 1.8,
+  barrierPotentialEv: 2.8,
+  carrierEnergyEv: 1.2,
+  effectiveMassRatio: 0.85,
 };
 
 /**
- * Computes exact Bardeen-Condon electron transfer probability and quantum flux.
- * 
- * Formula:
- * P_if = (2 * pi / hbar) * |<psi_f|H'|psi_i>|^2 * rho(E) * exp(- (2 * d / hbar) * sqrt(2 * m* * (V_0 - E)))
+ * Computes a WKB-style transmission proxy for a rectangular barrier.
+ * It is not a calibrated electron-transfer, current, or biological prediction.
  */
 export function calculateQuantumTunneling(
   params: QuantumTunnelingParams,
-  temperatureKelvin: number = 310.15 // Human physiological temperature 37°C
 ): QuantumTunnelingState {
   const {
     barrierDistanceNm,
     barrierPotentialEv,
     carrierEnergyEv,
-    couplingMatrixElement,
-    densityOfStates,
     effectiveMassRatio,
   } = params;
 
@@ -65,41 +54,16 @@ export function calculateQuantumTunneling(
   const tunnelingExponent = -2 * kappa * d_m;
   const barrierTransmissionFactor = Math.exp(Math.max(-80, tunnelingExponent));
 
-  // Perturbation matrix element squared in Joules^2
-  const couplingJoule = couplingMatrixElement * EV_TO_JOULE;
-  const matrixElementSq = couplingJoule * couplingJoule;
-
-  // Density of states in states / Joule
-  const rhoJoule = densityOfStates / EV_TO_JOULE;
-
-  // Transition rate W_if = (2 * pi / hbar) * |H'|^2 * rho(E) * barrierFactor
-  const transitionRatePerSec = (2 * Math.PI / HBAR) * matrixElementSq * rhoJoule * barrierTransmissionFactor;
-
-  // Normalized transmission probability per collision attempt (dimensionless, 0 to 1)
-  const probability = Math.min(1.0, barrierTransmissionFactor * (4 * carrierEnergyEv * deltaE_eV) / Math.pow(carrierEnergyEv + deltaE_eV, 2));
-
-  // Electron tunneling flux in picoAmperes (pA)
-  // J = e * W_if * localized_carrier_density
-  const electronFluxPicoAmps = Math.min(5000, transitionRatePerSec * ELEMENTARY_CHARGE * 1e12 * 0.05);
-
-  // Quantum phase coherence time: tau = hbar / (k_B * T + dephasing)
-  const thermalEnergyJ = BOLTZMANN_K * temperatureKelvin;
-  const dephasingEnergyJ = 0.005 * EV_TO_JOULE; // Scattering with polymer phonons
-  const coherenceTimeFs = (HBAR / (thermalEnergyJ + dephasingEnergyJ)) * 1e15;
-
-  // Grotthuss proton hopping rate across hydrogen-bonded water/hydrogel network:
-  // nu_proton = nu_0 * exp(-Delta G / k_B T) * tunneling_correction
-  const deltaG_J = 0.15 * EV_TO_JOULE; // 0.15 eV activation energy for Grotthuss hopping
-  const baseFreqThz = 10.0; // 10 THz O-H stretch frequency
-  const classicalHopping = baseFreqThz * Math.exp(-deltaG_J / thermalEnergyJ);
-  const protonHoppingRateThz = classicalHopping * (1 + 0.3 * probability);
+  const barrierTransmissionProxy = Math.min(
+    1,
+    barrierTransmissionFactor
+      * (4 * carrierEnergyEv * deltaE_eV)
+      / Math.pow(carrierEnergyEv + deltaE_eV, 2),
+  );
 
   return {
-    probability,
-    electronFluxPicoAmps,
+    barrierTransmissionProxy,
     wavefunctionDecayLengthNm: decayLengthNm,
-    coherenceTimeFs,
-    protonHoppingRateThz,
   };
 }
 
@@ -110,21 +74,22 @@ export interface WavefunctionProfilePoint {
   psiTransmitted: number;
   psiMagnitudeSquared: number;
   potentialBarrierEv: number;
-  region: 'donor_electrode' | 'fibrotic_barrier' | 'mitochondrial_acceptor';
+  region: 'left_region' | 'barrier_region' | 'right_region';
 }
 
 /**
- * Computes spatial profile of the electron wavefunction across the bioelectronic-tissue interface.
+ * Produces a schematic wavefunction profile for the idealized barrier.
  */
 export function generateWavefunctionProfile(
   dNm: number,
   V0_eV: number,
   E_eV: number,
-  numPoints: number = 100
+  numPoints: number = 100,
+  effectiveMassRatio: number = 0.85,
 ): WavefunctionProfilePoint[] {
   const points: WavefunctionProfilePoint[] = [];
   const deltaE_eV = Math.max(0.01, V0_eV - E_eV);
-  const mStar = 0.85 * ELECTRON_MASS;
+  const mStar = effectiveMassRatio * ELECTRON_MASS;
   const kappaNm = (Math.sqrt(2 * mStar * deltaE_eV * EV_TO_JOULE) / HBAR) * 1e-9;
   const kLeftNm = (Math.sqrt(2 * mStar * E_eV * EV_TO_JOULE) / HBAR) * 1e-9;
 
@@ -144,22 +109,22 @@ export function generateWavefunctionProfile(
     let psiTrans = 0;
     let psiSq = 0;
     let pot = 0;
-    let region: 'donor_electrode' | 'fibrotic_barrier' | 'mitochondrial_acceptor';
+    let region: 'left_region' | 'barrier_region' | 'right_region';
 
     if (x < 0) {
-      region = 'donor_electrode';
+      region = 'left_region';
       pot = 0;
       psiInc = A * Math.cos(kLeftNm * x);
       psiRef = reflectionCoeff * Math.cos(-kLeftNm * x);
       psiSq = Math.pow(psiInc + psiRef, 2);
     } else if (x <= dNm) {
-      region = 'fibrotic_barrier';
+      region = 'barrier_region';
       pot = V0_eV;
       const decay = A * Math.exp(-kappaNm * x);
       psiSq = decay * decay;
     } else {
-      region = 'mitochondrial_acceptor';
-      pot = 0.2; // Slight potential offset in mitochondrial matrix
+      region = 'right_region';
+      pot = 0;
       const xRel = x - dNm;
       psiTrans = transmissionCoeff * Math.cos(kLeftNm * xRel);
       psiSq = psiTrans * psiTrans;

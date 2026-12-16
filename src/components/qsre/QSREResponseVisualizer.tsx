@@ -3,11 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  * 
  * Quantum-Stochastic Regeneration Engine (QSRE) Visualizer
- * Comprehensive interactive multi-model explorer for the 4 mathematical pillars:
- * 1. Quantum Tunneling & Hamiltonian Evolution (H psi = E psi)
- * 2. Multivariate Fokker-Planck & Stochastic Ion Channels
- * 3. Non-Euclidean Tensor Deformation & Differential Geometry
- * 4. Combinatorial Graph & Syncytial Percolation Topology
+ * Interactive visualization of illustrative mathematical models.
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -23,7 +19,7 @@ import {
 import {
   QuantumTunnelingParams,
   QuantumTunnelingState,
-  FokkerPlanckGrid,
+  IllustrativeStochasticGrid,
   StochasticSystemState,
   SyncytialTopologyMetrics,
   PatientProfile,
@@ -50,7 +46,7 @@ import { PredictiveCellularRecoveryModel } from './PredictiveCellularRecoveryMod
 interface QSREResponseVisualizerProps {
   quantumParams: QuantumTunnelingParams;
   quantumState: QuantumTunnelingState;
-  fokkerPlanckGrid: FokkerPlanckGrid;
+  fokkerPlanckGrid: IllustrativeStochasticGrid;
   stochasticState: StochasticSystemState;
   topologyMetrics: SyncytialTopologyMetrics;
   onUpdateQuantumParams: (params: Partial<QuantumTunnelingParams>) => void;
@@ -108,7 +104,8 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
       quantumParams.barrierDistanceNm,
       quantumParams.barrierPotentialEv,
       quantumParams.carrierEnergyEv,
-      120
+      120,
+      quantumParams.effectiveMassRatio,
     );
 
     // Coordinate mapping
@@ -146,11 +143,11 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
 
     // Region labels
     ctx.fillStyle = '#64748B';
-    ctx.fillText('Conductive Polymer', 35, height - 12);
-    ctx.fillText(`Fibrotic Barrier (${quantumParams.barrierDistanceNm.toFixed(1)} nm)`, barrierStartX + 6, height - 12);
-    ctx.fillText('Mitochondrial Matrix', barrierEndX + 10, height - 12);
+    ctx.fillText('Donor region', 35, height - 12);
+    ctx.fillText(`Barrier (${quantumParams.barrierDistanceNm.toFixed(1)} nm)`, barrierStartX + 6, height - 12);
+    ctx.fillText('Acceptor region', barrierEndX + 10, height - 12);
 
-    // Draw Probability Density |psi(x)|^2
+    // Draw the illustrative |psi(x)|^2 profile.
     ctx.strokeStyle = '#0284C7';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -186,7 +183,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
     const height = canvas.height;
     ctx.clearRect(0, 0, width, height);
 
-    const { voltageAxis, calciumAxis, densityMatrix } = fokkerPlanckGrid;
+    const { voltageAxis, calciumAxis, gridWeights } = fokkerPlanckGrid;
     const vSteps = voltageAxis.length;
     const caSteps = calciumAxis.length;
     const cellW = (width - 60) / vSteps;
@@ -195,7 +192,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
     // Draw Density Matrix heatmap
     for (let j = 0; j < caSteps; j++) {
       for (let i = 0; i < vSteps; i++) {
-        const p = densityMatrix[j][i] * 40; // Scaled for color intensity
+        const p = gridWeights[j][i] * 40; // Scaled for color intensity
         const cx = 40 + i * cellW;
         const cy = height - 40 - (j + 1) * cellH;
 
@@ -439,7 +436,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
               activeTab === 'quantum' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            1. Quantum Tunneling
+            1. Barrier model
           </button>
           <button
             onClick={() => setActiveTab('fokker')}
@@ -447,7 +444,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
               activeTab === 'fokker' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            2. Stochastic Fokker-Planck
+            2. Synthetic state model
           </button>
           <button
             onClick={() => setActiveTab('tensor')}
@@ -455,7 +452,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
               activeTab === 'tensor' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            3. Tensor Calculus
+            3. Tensor-field illustration
           </button>
           <button
             onClick={() => setActiveTab('topology')}
@@ -463,7 +460,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
               activeTab === 'topology' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            4. Syncytial Graph
+            4. Graph illustration
           </button>
           <button
             onClick={() => setActiveTab('correlation')}
@@ -472,7 +469,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5 text-teal-600" />
-            <span>5. Quantum-Metabolic Convergence</span>
+            <span>5. Synthetic correlation</span>
             <span className="text-[9px] bg-teal-600 text-white px-1.5 py-0.2 rounded font-mono font-bold tracking-tight">RECHARTS</span>
           </button>
           <button
@@ -482,7 +479,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
             }`}
           >
             <Activity className="w-3.5 h-3.5 text-emerald-600" />
-            <span>6. 1000Hz Myocardial ECG</span>
+            <span>6. Synthetic ECG trace</span>
             <span className="text-[9px] bg-emerald-600 text-white px-1.5 py-0.2 rounded font-mono font-bold tracking-tight">CANVAS</span>
           </button>
           <button
@@ -492,7 +489,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-sky-600" />
-            <span>7. Predictive Recovery Timelines</span>
+            <span>7. Scenario projection</span>
             <span className="text-[9px] bg-sky-600 text-white px-1.5 py-0.2 rounded font-mono font-bold tracking-tight">RECHARTS</span>
           </button>
         </div>
@@ -501,17 +498,22 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
       {/* Model 1: Quantum Tunneling */}
       {activeTab === 'quantum' && (
         <div className="flex flex-col gap-3">
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+            Illustrative one-dimensional barrier only. Inputs are not measured myocardial or
+            material properties; this model does not establish electron transfer, current,
+            mitochondrial effects, or clinical outcomes.
+          </div>
           <div className="p-3 bg-sky-50 border border-sky-100 rounded-lg text-xs text-sky-900">
             <div className="font-semibold mb-1">
-              Modified Bardeen-Condon Electron Transfer Formulation:
+              Idealized rectangular-barrier attenuation:
             </div>
             <MathFormula
-              tex="P_{if} = \frac{2\pi}{\hbar} |\langle \psi_f | \hat{H}' | \psi_i \rangle|^2 \rho(E) \exp\left(-\frac{2d}{\hbar}\sqrt{2m^*(V_0 - E)}\right)"
+              tex="T_{\mathrm{proxy}} \propto e^{-2\kappa d}, \qquad \kappa = \frac{\sqrt{2m^*(V_0-E)}}{\hbar}"
               displayMode={true}
               tone="inherit"
             />
             <p className="mt-1 text-sky-800">
-              Models quantum coherence and sub-nanometer electron transfer from conductive polymer hydrogels to mitochondrial respiratory complexes across fibrotic collagen barriers.
+              Explanatory attenuation form only. The visualization is schematic; it supplies no measured myocardial parameters, donor-acceptor coupling, or evidence of biological electron transfer.
             </p>
           </div>
 
@@ -524,13 +526,13 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
             {/* Controls & Metrics */}
             <div className="flex flex-col gap-3 p-3 bg-slate-50 border border-slate-200 rounded-lg">
               <span className="text-xs font-semibold text-slate-800">
-                Quantum Parameter Tuning
+                Barrier-model inputs
               </span>
 
               {/* Barrier distance d */}
               <div className="flex flex-col gap-1">
                 <div className="flex justify-between text-xs font-mono">
-                  <span>Barrier Width (d):</span>
+                  <span>Illustrative barrier width (d):</span>
                   <strong>{quantumParams.barrierDistanceNm.toFixed(2)} nm</strong>
                 </div>
                 <input
@@ -547,7 +549,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
               {/* Barrier potential V0 */}
               <div className="flex flex-col gap-1">
                 <div className="flex justify-between text-xs font-mono">
-                  <span>Potential Height (V₀):</span>
+                  <span>Illustrative barrier potential (V₀):</span>
                   <strong>{quantumParams.barrierPotentialEv.toFixed(2)} eV</strong>
                 </div>
                 <input
@@ -564,27 +566,15 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
               {/* Output KPIs */}
               <div className="pt-2 border-t border-slate-200 flex flex-col gap-2 font-mono text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Transmission Prob (P_if):</span>
+                  <span className="text-slate-600">Barrier transmission proxy:</span>
                   <span className="font-bold text-slate-900 tabular-nums">
-                    {(quantumState.probability * 100).toFixed(4)} %
+                    {(quantumState.barrierTransmissionProxy * 100).toFixed(4)} %
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Tunneling Flux:</span>
-                  <span className="font-bold text-sky-700 tabular-nums">
-                    {quantumState.electronFluxPicoAmps.toFixed(1)} pA
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-600">Decay Length (1/κ):</span>
+                  <span className="text-slate-600">WKB decay-length proxy (1/κ):</span>
                   <span className="font-bold text-slate-900 tabular-nums">
                     {quantumState.wavefunctionDecayLengthNm.toFixed(3)} nm
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-600">Proton Hopping Rate:</span>
-                  <span className="font-bold text-slate-900 tabular-nums">
-                    {quantumState.protonHoppingRateThz.toFixed(2)} THz
                   </span>
                 </div>
               </div>
@@ -598,7 +588,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
         <div className="flex flex-col gap-3">
           <div className="p-3 bg-amber-50 border border-amber-100 rounded-lg text-xs text-amber-900">
             <div className="font-semibold mb-1">
-              Multivariate Fokker-Planck Probability Density Evolution:
+              Fokker-Planck equation form (reference only):
             </div>
             <MathFormula
               tex="\frac{\partial p}{\partial t} = -\sum_{i=1}^n \frac{\partial}{\partial x_i}\left[D_i(x,t)p\right] + \frac{1}{2}\sum_{i=1}^n \sum_{j=1}^n \frac{\partial^2}{\partial x_i \partial x_j}\left[Q_{ij}(x,t)p\right]"
@@ -606,7 +596,9 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
               tone="inherit"
             />
             <p className="mt-1 text-amber-800">
-              Captures thermal noise and stochastic ion channel gating in the border zone. The amber line traces a live Langevin trajectory jumping across the activation barrier from ischemic arrest to syncytial recovery.
+              The plotted density is a hand-built synthetic mixture, not a numerical solution of this equation.
+              The trajectory uses uncalibrated software coefficients; neither output is a physiological
+              measurement or validated infarct-recovery prediction.
             </p>
           </div>
 
@@ -616,33 +608,33 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
             </div>
 
             <div className="flex flex-col gap-3 p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono">
-              <span className="font-semibold text-slate-900">Phase-Space Basin Weights</span>
+              <span className="font-semibold text-slate-900">Illustrative model outputs</span>
               <div className="flex justify-between">
-                <span className="text-slate-600">Regenerated Basin:</span>
+                <span className="text-slate-600">Regenerated scenario index (0–1):</span>
                 <span className="font-bold text-emerald-700 tabular-nums">
-                  {(fokkerPlanckGrid.metastableBasins.regeneratedBasinWeight * 100).toFixed(1)}%
+                  {fokkerPlanckGrid.scenarioBasins.regeneratedScenarioWeight.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Ischemic Trap Basin:</span>
+                <span className="text-slate-600">Ischemic scenario index (0–1):</span>
                 <span className="font-bold text-rose-700 tabular-nums">
-                  {(fokkerPlanckGrid.metastableBasins.ischemicBasinWeight * 100).toFixed(1)}%
+                  {fokkerPlanckGrid.scenarioBasins.ischemicScenarioWeight.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Kramers Escape Rate:</span>
+                <span className="text-slate-600">Escape-rate-like index:</span>
                 <span className="font-bold text-slate-900 tabular-nums">
-                  {fokkerPlanckGrid.metastableBasins.escapeRateHz.toFixed(1)} Hz
+                  {fokkerPlanckGrid.scenarioBasins.escapeRateProxy.toFixed(1)}
                 </span>
               </div>
               <div className="flex justify-between pt-2 border-t border-slate-200">
-                <span className="text-slate-600">Intracellular pH:</span>
+                <span className="text-slate-600">Scenario pH value:</span>
                 <span className="font-bold text-slate-900 tabular-nums">
                   {stochasticState.intracellularPh.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Sodium [Na⁺]ᵢ:</span>
+                <span className="text-slate-600">Scenario sodium value:</span>
                 <span className="font-bold text-slate-900 tabular-nums">
                   {stochasticState.sodiumMilliMolar.toFixed(1)} mM
                 </span>

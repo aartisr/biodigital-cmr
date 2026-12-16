@@ -2,40 +2,28 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Rigorous Mathematical Defense & Model Value-Add Explorer
- * Peer-review cadre theoretical foundation, formal proofs, sensitivity solvers,
- * and empirical value-add justification for BD-CMR and the QSRE kernel.
+ * Illustrative mathematical models, assumptions, and limitations for BD-CMR.
  */
 
 import React, { useState } from 'react';
 import {
-  BookOpen,
   Award,
-  CheckCircle2,
   Shield,
-  HelpCircle,
-  Sliders,
-  Scale,
-  ArrowRight,
 } from 'lucide-react';
 import { MathFormula } from '../common/MathFormula';
 import { calculateQuantumTunneling } from '../../services/qsre/quantumTunnelingEngine';
 
 export const RigorousMathDefense: React.FC = () => {
-  const [activeSection, setActiveSection] = useState<'theorems' | 'comparison' | 'sensitivity' | 'safety'>('theorems');
+  const [activeSection, setActiveSection] = useState<'models' | 'comparison' | 'sensitivity' | 'safety'>('models');
 
   // Interactive sensitivity playground state
   const [sensD, setSensD] = useState(1.8); // nm
   const [sensV0, setSensV0] = useState(2.8); // eV
   const [sensE, setSensE] = useState(1.2); // eV
-  const [sensNoise, setSensNoise] = useState(1.2); // Noise factor
-
   const sensTunneling = calculateQuantumTunneling({
     barrierDistanceNm: sensD,
     barrierPotentialEv: sensV0,
     carrierEnergyEv: sensE,
-    couplingMatrixElement: 0.12,
-    densityOfStates: 1.45,
     effectiveMassRatio: 0.85,
   });
 
@@ -46,10 +34,10 @@ export const RigorousMathDefense: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 text-xs font-mono text-sky-700 font-semibold mb-1">
             <Award className="w-4 h-4 text-amber-500" />
-            <span>PRECLINICAL MODEL SPECIFICATION & SCIENTIFIC REVIEW</span>
+            <span>ILLUSTRATIVE MODEL ASSUMPTIONS & LIMITATIONS</span>
           </div>
           <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
-            Rigorous Mathematical Foundation & Model Value-Add
+            Mathematical Model Specification & Assumptions
           </h2>
           <p className="text-sm text-slate-600 mt-1 max-w-3xl">
             A transparent, testable model of candidate mechanisms at the biomaterial–tissue interface. Equations define assumptions and measurable predictions; they do not establish clinical efficacy or safety.
@@ -59,14 +47,14 @@ export const RigorousMathDefense: React.FC = () => {
         {/* Section Navigation Tabs */}
         <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
           <button
-            onClick={() => setActiveSection('theorems')}
+            onClick={() => setActiveSection('models')}
             className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-              activeSection === 'theorems'
+              activeSection === 'models'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Formal Theorems & Proofs
+            Models & Assumptions
           </button>
           <button
             onClick={() => setActiveSection('comparison')}
@@ -76,7 +64,7 @@ export const RigorousMathDefense: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Model Value-Add Matrix
+            Implementation Status
           </button>
           <button
             onClick={() => setActiveSection('sensitivity')}
@@ -96,13 +84,13 @@ export const RigorousMathDefense: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Safety Invariants
+            Safety review topics
           </button>
         </div>
       </div>
 
-      {/* SECTION 1: FORMAL THEOREMS & RIGOROUS PROOFS */}
-      {activeSection === 'theorems' && (
+      {/* SECTION 1: MATHEMATICAL MODELS & ASSUMPTIONS */}
+      {activeSection === 'models' && (
         <div className="flex flex-col gap-6">
           {/* Executive epistemic thesis */}
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700 leading-relaxed">
@@ -116,7 +104,7 @@ export const RigorousMathDefense: React.FC = () => {
             <strong className="block mb-1">Translation guardrail</strong>
             No equation below demonstrates mitochondrial electron injection, ATP rescue, anti-apoptotic activity, arrhythmia prevention, or human benefit. Those are separate experimental and regulatory claims requiring measured coupling, exposure, dose–response, off-target, thermal, electrochemical, and arrhythmia endpoints.
             <p className="mt-2 text-xs text-amber-900">
-              Method anchors: <a className="underline underline-offset-2" href="https://doi.org/10.1039/C1CS15207F" target="_blank" rel="noreferrer">Zhao &amp; Liang, 2012</a> for weak-coupling electron-transfer rate theory; <a className="underline underline-offset-2" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2883780/" target="_blank" rel="noreferrer">Matyushov et al.</a> for fluctuation-sensitive biological electron transfer.
+              Background source: <a className="underline underline-offset-2" href="https://doi.org/10.1146/annurev.physchem.012809.103436" target="_blank" rel="noreferrer">Skourtis, Waldeck &amp; Beratan, 2010</a> reviews biological and bioinspired electron-transfer theory, including coupling fluctuations. It does not validate these model parameters or establish electron transfer in myocardial tissue.
             </p>
           </div>
 
@@ -248,56 +236,45 @@ export const RigorousMathDefense: React.FC = () => {
         </div>
       )}
 
-      {/* SECTION 2: MODEL VALUE-ADD MATRIX */}
+      {/* SECTION 2: IMPLEMENTATION STATUS */}
       {activeSection === 'comparison' && (
         <div className="flex flex-col gap-5">
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700">
             <strong className="text-slate-900 block mb-1">
-              Comparative Analysis: Conventional Macroscopic Telemetry vs. BD-CMR QSRE
+              What this prototype implements—and what remains unproven
             </strong>
-            This is a hypothesis and evidence matrix, not a claim of established clinical superiority. Each proposed advantage requires a prespecified comparator, dataset, endpoint, uncertainty interval, and external validation cohort.
+            The repository contains no head-to-head telemetry study, calibrated QSRE model, or external validation. This table describes implementation boundaries, not comparative performance or clinical value.
           </div>
 
           <div className="border border-slate-200 rounded-xl overflow-hidden">
             <table className="w-full text-xs text-left">
               <thead className="bg-slate-100 border-b border-slate-200 text-slate-700 uppercase font-mono tracking-wider">
                 <tr>
-                  <th className="py-3 px-4 font-semibold">Evaluation Dimension</th>
-                  <th className="py-3 px-4 font-semibold text-slate-500">Conventional Macro Telemetry</th>
-                  <th className="py-3 px-4 font-semibold text-sky-800 bg-sky-50/50">BD-CMR Quantum-Stochastic Framework</th>
-                  <th className="py-3 px-4 font-semibold text-emerald-800">Clinical & Biophysical Value-Add</th>
+                  <th className="py-3 px-4 font-semibold">Area</th>
+                  <th className="py-3 px-4 font-semibold text-sky-800 bg-sky-50/50">Implemented here</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Not established</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 <tr>
-                  <td className="py-3 px-4 font-medium text-slate-900">Physical Scale of Modeling</td>
-                  <td className="py-3 px-4 text-slate-600">Millimeter-scale organ continuum</td>
-                  <td className="py-3 px-4 bg-sky-50/30 text-sky-900 font-medium">Sub-nanometer (0.1 - 3.5 nm) quantum-stochastic</td>
-                  <td className="py-3 px-4 text-emerald-700">Generates a testable nanoscale transport hypothesis.</td>
+                  <td className="py-3 px-4 font-medium text-slate-900">Barrier calculation</td>
+                  <td className="py-3 px-4 bg-sky-50/30 text-sky-900">Illustrative one-dimensional WKB-style transmission proxy.</td>
+                  <td className="py-3 px-4 text-slate-600">Measured electron transfer, tissue parameters, or biological coupling.</td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-4 font-medium text-slate-900">Ion Channel Gating Kinetics</td>
-                  <td className="py-3 px-4 text-slate-600">Deterministic Hodgkin-Huxley rates</td>
-                  <td className="py-3 px-4 bg-sky-50/30 text-sky-900 font-medium">Multivariate Fokker-Planck with Langevin noise Q_ij</td>
-                  <td className="py-3 px-4 text-emerald-700">Can be evaluated against measured channel-state variability.</td>
+                  <td className="py-3 px-4 font-medium text-slate-900">Stochastic display</td>
+                  <td className="py-3 px-4 bg-sky-50/30 text-sky-900">Browser-generated scenario points and synthetic indices.</td>
+                  <td className="py-3 px-4 text-slate-600">A solved Fokker–Planck equation, fitted kinetics, or clinical risk estimate.</td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-4 font-medium text-slate-900">Infarct Mechanical Stress</td>
-                  <td className="py-3 px-4 text-slate-600">Euclidean isotropic stress tensor</td>
-                  <td className="py-3 px-4 bg-sky-50/30 text-sky-900 font-medium">Riemannian differential geometry (Ricci curvature R)</td>
-                  <td className="py-3 px-4 text-emerald-700">Creates a falsifiable surrogate for wave-break risk.</td>
+                  <td className="py-3 px-4 font-medium text-slate-900">Tensor and graph views</td>
+                  <td className="py-3 px-4 bg-sky-50/30 text-sky-900">Schematic, procedurally generated visualizations.</td>
+                  <td className="py-3 px-4 text-slate-600">Patient-specific tissue properties, validated conduction, or arrhythmia prediction.</td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-4 font-medium text-slate-900">Bioelectronic Patch Interaction</td>
-                  <td className="py-3 px-4 text-slate-600">Passive fixed-current pacing electrode</td>
-                  <td className="py-3 px-4 bg-sky-50/30 text-sky-900 font-medium">Adaptive closed-loop syncytial percolation optimizer</td>
-                  <td className="py-3 px-4 text-emerald-700">Optimizes a declared model objective under a power constraint.</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-medium text-slate-900">Arrhythmia Detection Sensitivity</td>
-                  <td className="py-3 px-4 text-slate-600">Post-event threshold alarm (lag &gt; 3.5s)</td>
-                  <td className="py-3 px-4 bg-sky-50/30 text-sky-900 font-medium">Predictive Kramers escape probability (anticipatory)</td>
-                  <td className="py-3 px-4 text-emerald-700">Produces a prospective risk score to test against clinical and preclinical endpoints.</td>
+                  <td className="py-3 px-4 font-medium text-slate-900">Clinical evidence</td>
+                  <td className="py-3 px-4 bg-sky-50/30 text-sky-900">No clinical study or comparative evaluation is included.</td>
+                  <td className="py-3 px-4 text-slate-600">Clinical validity, safety, superiority, or benefit.</td>
                 </tr>
               </tbody>
             </table>
@@ -310,20 +287,21 @@ export const RigorousMathDefense: React.FC = () => {
         <div className="flex flex-col gap-5">
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700">
             <strong className="text-slate-900 block mb-1">
-              Interactive Mathematical Sensitivity & Stability Sandbox
+              Illustrative Barrier Sensitivity
             </strong>
-            Explore a parameterized model, not a calibrated patient prediction. Values are scenario inputs; outputs are conditional on the stated equations and should be compared with measured data before use in design or decision-making.
+            Inputs are not measured myocardial or material properties. This simplified calculation is
+            uncalibrated and is not a biological measurement, patient prediction, or evidence of therapeutic effect.
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 border border-slate-200 rounded-xl bg-white">
             {/* Sliders Column */}
             <div className="flex flex-col gap-4">
-              <span className="text-sm font-semibold text-slate-900">Tunable Physical Variables</span>
+              <span className="text-sm font-semibold text-slate-900">Scenario inputs</span>
 
               {/* Barrier Width */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between text-xs font-mono">
-                  <span className="text-slate-600">Fibrotic Barrier Width (d):</span>
+                  <span className="text-slate-600">Illustrative barrier width (d):</span>
                   <span className="font-bold text-slate-900">{sensD.toFixed(2)} nm</span>
                 </div>
                 <input
@@ -336,14 +314,14 @@ export const RigorousMathDefense: React.FC = () => {
                   className="w-full accent-sky-600"
                 />
                 <span className="text-[10px] text-slate-400 font-mono">
-                  Exponential sensitivity: P_if ∝ exp(-2κd)
+                  Simplified WKB-style sensitivity proxy: exp(-2κd)
                 </span>
               </div>
 
               {/* Potential Barrier */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between text-xs font-mono">
-                  <span className="text-slate-600">Potential Barrier (V₀):</span>
+                  <span className="text-slate-600">Illustrative barrier potential (V₀):</span>
                   <span className="font-bold text-slate-900">{sensV0.toFixed(2)} eV</span>
                 </div>
                 <input
@@ -360,7 +338,7 @@ export const RigorousMathDefense: React.FC = () => {
               {/* Carrier Energy */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between text-xs font-mono">
-                  <span className="text-slate-600">Electron Energy in Polymer (E):</span>
+                  <span className="text-slate-600">Illustrative carrier energy (E):</span>
                   <span className="font-bold text-slate-900">{sensE.toFixed(2)} eV</span>
                 </div>
                 <input
@@ -374,22 +352,6 @@ export const RigorousMathDefense: React.FC = () => {
                 />
               </div>
 
-              {/* Thermal Noise */}
-              <div className="flex flex-col gap-1.5">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className="text-slate-600">Thermal Noise Scaling (Q):</span>
-                  <span className="font-bold text-slate-900">{sensNoise.toFixed(2)}×</span>
-                </div>
-                <input
-                  type="range"
-                  min="0.5"
-                  max="3.0"
-                  step="0.1"
-                  value={sensNoise}
-                  onChange={(e) => setSensNoise(parseFloat(e.target.value))}
-                  className="w-full accent-sky-600"
-                />
-              </div>
             </div>
 
             {/* Results Column */}
@@ -400,33 +362,15 @@ export const RigorousMathDefense: React.FC = () => {
 
               <div className="space-y-3 mt-3">
                 <div className="flex justify-between pb-2 border-b border-slate-200">
-                  <span className="text-slate-600">Tunneling Probability (P_if):</span>
+                  <span className="text-slate-600">Barrier transmission proxy:</span>
                   <strong className="text-slate-900 tabular-nums">
-                    {(sensTunneling.probability * 100).toFixed(4)} %
+                    {(sensTunneling.barrierTransmissionProxy * 100).toFixed(4)} %
                   </strong>
                 </div>
                 <div className="flex justify-between pb-2 border-b border-slate-200">
-                  <span className="text-slate-600">Calculated Electron Flux:</span>
-                  <strong className="text-sky-700 tabular-nums">
-                    {sensTunneling.electronFluxPicoAmps.toFixed(2)} pA
-                  </strong>
-                </div>
-                <div className="flex justify-between pb-2 border-b border-slate-200">
-                  <span className="text-slate-600">Evanescent Decay Length (1/κ):</span>
+                  <span className="text-slate-600">WKB decay-length proxy (1/κ):</span>
                   <strong className="text-slate-900 tabular-nums">
                     {sensTunneling.wavefunctionDecayLengthNm.toFixed(3)} nm
-                  </strong>
-                </div>
-                <div className="flex justify-between pb-2 border-b border-slate-200">
-                  <span className="text-slate-600">Phase Coherence Lifetime:</span>
-                  <strong className="text-slate-900 tabular-nums">
-                    {sensTunneling.coherenceTimeFs.toFixed(1)} fs
-                  </strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-600">Proton Hopping Rate:</span>
-                  <strong className="text-slate-900 tabular-nums">
-                    {sensTunneling.protonHoppingRateThz.toFixed(2)} THz
                   </strong>
                 </div>
               </div>
@@ -439,65 +383,56 @@ export const RigorousMathDefense: React.FC = () => {
         </div>
       )}
 
-      {/* SECTION 4: SAFETY INVARIANTS */}
+      {/* SECTION 4: SAFETY REVIEW TOPICS */}
       {activeSection === 'safety' && (
         <div className="flex flex-col gap-5">
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700">
             <strong className="text-slate-900 block mb-1">
-              Regulatory Compliance & Epistemic Safety Invariants
+              Safety topics requiring independent engineering review
             </strong>
-            These are proposed software checks, not certified safety limits or proof of compliance. Applicable limits depend on electrode geometry, waveform, exposure, tissue, device classification, and the governing standard; independent verification and formal risk management are required.
+            No stimulation safety limit or interlock is implemented here. Applicable requirements depend on the complete device and use context; independent engineering, standards review, and formal risk management are required.
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Invariant 1: Shannon Limit */}
+            {/* Topic 1: charge density */}
             <div className="p-4 border border-slate-200 rounded-xl bg-white flex flex-col gap-2">
               <div className="flex items-center gap-2 text-xs font-bold font-mono text-emerald-700">
                 <Shield className="w-4 h-4" />
-                <span>INVARIANT 1 · SHANNON LIMIT</span>
+                <span>TOPIC 1 · ELECTRODE CHARGE</span>
               </div>
               <h4 className="text-sm font-semibold text-slate-900">
-                Charge Density Per Phase Boundary
+                Charge density and electrochemistry
               </h4>
-              <div className="p-2 bg-slate-50 rounded text-center my-1">
-                <MathFormula tex={String.raw`\log(Q/A) \le 1.8 - \log(Q)`} displayMode={false} />
-              </div>
               <p className="text-xs text-slate-600">
-                Candidate charge-density screening rule. It must be evaluated against the actual electrode material, waveform, impedance, and electrochemical measurements; it does not guarantee absence of tissue injury or gas formation.
+                No charge-density ceiling is defined. Any future limit must be justified for the electrode, waveform, impedance, exposure, tissue, and applicable standard; it cannot guarantee absence of injury.
               </p>
             </div>
 
-            {/* Invariant 2: Thermal Limit */}
+            {/* Topic 2: heating */}
             <div className="p-4 border border-slate-200 rounded-xl bg-white flex flex-col gap-2">
               <div className="flex items-center gap-2 text-xs font-bold font-mono text-emerald-700">
                 <Shield className="w-4 h-4" />
-                <span>INVARIANT 2 · THERMAL BOUND</span>
+                <span>TOPIC 2 · HEATING</span>
               </div>
               <h4 className="text-sm font-semibold text-slate-900">
-                Maximum Joule Heating Dissipation
+                Electrical–thermal effects
               </h4>
-              <div className="p-2 bg-slate-50 rounded text-center my-1">
-                <MathFormula tex={String.raw`\int_{\Omega} \sigma |\mathbf{E}|^2 \, dV \le 0.5\text{ mJ/cm}^2`} displayMode={false} />
-              </div>
               <p className="text-xs text-slate-600">
-                Candidate thermal screening rule. Temperature rise must be validated with a coupled electrical–thermal model and measured under worst-case duty cycles; the displayed bound is a design target, not an established myocardial limit.
+                No thermal model or temperature bound is implemented. Heating must be modeled and measured under justified worst-case conditions before any device claim.
               </p>
             </div>
 
-            {/* Invariant 3: Pro-arrhythmia Gate */}
+            {/* Topic 3: timing */}
             <div className="p-4 border border-slate-200 rounded-xl bg-white flex flex-col gap-2">
               <div className="flex items-center gap-2 text-xs font-bold font-mono text-emerald-700">
                 <Shield className="w-4 h-4" />
-                <span>INVARIANT 3 · VULNERABLE WINDOW</span>
+                <span>TOPIC 3 · STIMULATION TIMING</span>
               </div>
               <h4 className="text-sm font-semibold text-slate-900">
-                T-Wave Vulnerable Zone Lockout
+                Sensing and interlock behavior
               </h4>
-              <div className="p-2 bg-slate-50 rounded text-center my-1">
-                <MathFormula tex={String.raw`t_{\text{stim}} \notin [t_{\text{peak}} - 30\text{ms}, t_{\text{end}}]`} displayMode={false} />
-              </div>
               <p className="text-xs text-slate-600">
-                Candidate timing interlock. Its detection latency, sensing failure modes, and residual pro-arrhythmic risk require verification; no timing rule mathematically eliminates R-on-T risk in biological tissue.
+                No vulnerable-window detector or pacing interlock is implemented. Detection latency, failure modes, and residual pro-arrhythmic risk require dedicated verification.
               </p>
             </div>
           </div>

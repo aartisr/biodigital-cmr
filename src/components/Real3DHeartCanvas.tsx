@@ -32,6 +32,8 @@ import {
   PatientVitals,
 } from '../types/bdcmr';
 import { createSculptedCardiacGeometry, getAnatomicalHeartPoint } from '../features/imaging/anatomy/heartSurfaceGeometry';
+import type { ResearchHeartProjection } from '../services/miResearch/researchHeartProjection';
+import { getSchematicAhaSurfacePosition } from '../services/miResearch/researchHeartProjection';
 
 interface Real3DHeartCanvasProps {
   patient: PatientProfile;
@@ -45,6 +47,7 @@ interface Real3DHeartCanvasProps {
   presentationMode?: boolean;
   onSelectNode?: (nodeId: number) => void;
   selectedNodeId?: number | null;
+  researchProjection?: ResearchHeartProjection | null;
 }
 
 export type ViewAngle = 'ANTERIOR' | 'POSTERIOR' | 'APICAL' | 'SHORT_AXIS' | 'LAO_OBLIQUE' | 'RAO_OBLIQUE';
@@ -212,6 +215,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
   presentationMode = false,
   onSelectNode,
   selectedNodeId,
+  researchProjection = null,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const ecgMiniCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -245,6 +249,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
   const scarMeshRef = useRef<THREE.Mesh | null>(null);
   const borderZoneMeshRef = useRef<THREE.Mesh | null>(null);
   const electrodeMeshesRef = useRef<{ id: number; mesh: THREE.Mesh }[]>([]);
+  const researchMarkerMeshesRef = useRef<THREE.Mesh[]>([]);
   const clipPlaneRef = useRef<THREE.Plane | null>(null);
 
   // Physics State
@@ -547,6 +552,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
     });
     const ladCurve = new THREE.CatmullRomCurve3(ladPoints);
     const ladMesh = new THREE.Mesh(new THREE.TubeGeometry(ladCurve, 36, 0.20, 12, false), arteryMat);
+    ladMesh.visible = !researchProjection;
     ladMesh.userData = { name: 'Left Anterior Descending Artery (LAD)', details: 'Supplies 45-55% of LV myocardium & apex', value: 'Flow: 68 mL/min · Peak diastolic surge' };
     contractileVentricleGroup.add(ladMesh);
 
@@ -557,6 +563,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       getAnatomicalHeartPoint(0.31, 0.58, 0.11, scaleFactor, septalThickness, sphericity),
     ];
     const d1Mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(d1Points), 16, 0.14, 10, false), arteryMat);
+    d1Mesh.visible = !researchProjection;
     contractileVentricleGroup.add(d1Mesh);
 
     // Right Coronary Artery (RCA) in right AV groove
@@ -565,6 +572,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       rcaPoints.push(getAnatomicalHeartPoint(0.68, v, 0.15, scaleFactor, septalThickness, sphericity));
     });
     const rcaMesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rcaPoints), 32, 0.18, 12, false), arteryMat);
+    rcaMesh.visible = !researchProjection;
     rcaMesh.userData = { name: 'Right Coronary Artery (RCA)', details: 'Supplies RV free wall and posterior descending branch', value: 'Patent · No flow-limiting stenosis' };
     contractileVentricleGroup.add(rcaMesh);
 
@@ -574,6 +582,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       gcvPoints.push(getAnatomicalHeartPoint(0.11, v, 0.13, scaleFactor, septalThickness, sphericity));
     });
     const gcvMesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(gcvPoints), 28, 0.16, 12, false), veinMat);
+    gcvMesh.visible = !researchProjection;
     contractileVentricleGroup.add(gcvMesh);
 
     // Epicardial Sulcus Fat Ribbon
@@ -584,6 +593,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       clippingPlanes: [clipPlane],
     });
     const fatMesh = new THREE.Mesh(new THREE.TubeGeometry(ladCurve, 28, 0.50, 10, false), fatMat);
+    fatMesh.visible = !researchProjection;
     contractileVentricleGroup.add(fatMesh);
 
     // =========================================================================
@@ -604,6 +614,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
     const scarMesh = new THREE.Mesh(new THREE.SphereGeometry(scarRadius, 28, 28), scarMat);
     scarMesh.position.copy(scarCenter);
     scarMesh.scale.set(1.15, 1.35, 0.30);
+    scarMesh.visible = !researchProjection;
     scarMeshRef.current = scarMesh;
     contractileVentricleGroup.add(scarMesh);
 
@@ -618,13 +629,84 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
     bzMesh.position.copy(scarCenter);
     bzMesh.position.z += 0.08;
     bzMesh.rotation.x = -0.15;
+    bzMesh.visible = !researchProjection;
     borderZoneMeshRef.current = bzMesh;
     contractileVentricleGroup.add(bzMesh);
+
+    researchMarkerMeshesRef.current = [];
+    if (researchProjection) {
+      for (const segment of researchProjection.segments) {
+        if (segment.infarctVoxels === 0 && segment.noReflowVoxels === 0) continue;
+        const { uNorm, vNorm } = getSchematicAhaSurfacePosition(segment.segmentId);
+        const circumferentialTangent = getAnatomicalHeartPoint(
+          uNorm + 0.001,
+          vNorm,
+          0,
+          scaleFactor,
+          septalThickness,
+          sphericity,
+        ).sub(getAnatomicalHeartPoint(
+          uNorm - 0.001,
+          vNorm,
+          0,
+          scaleFactor,
+          septalThickness,
+          sphericity,
+        ));
+        const longitudinalTangent = getAnatomicalHeartPoint(
+          uNorm,
+          vNorm + 0.001,
+          0,
+          scaleFactor,
+          septalThickness,
+          sphericity,
+        ).sub(getAnatomicalHeartPoint(
+          uNorm,
+          vNorm - 0.001,
+          0,
+          scaleFactor,
+          septalThickness,
+          sphericity,
+        ));
+        const surfaceNormal = circumferentialTangent.cross(longitudinalTangent).normalize();
+        const patchRadius = segment.segmentId === 17 ? 0.34 : segment.segmentId >= 13 ? 0.72 : 1.0;
+        const marker = new THREE.Mesh(
+          new THREE.SphereGeometry(1, 24, 16),
+          new THREE.MeshStandardMaterial({
+            color: segment.noReflowVoxels > 0 && segment.infarctVoxels === 0 ? 0xa78bfa : 0xef4444,
+            emissive: segment.noReflowVoxels > 0 ? 0x7c3aed : 0x7f1d1d,
+            emissiveIntensity: 0.55,
+            roughness: 0.45,
+            transparent: true,
+            opacity: 0.92,
+            depthWrite: false,
+          }),
+        );
+        marker.scale.set(patchRadius, patchRadius * 0.72, 0.12);
+        marker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), surfaceNormal);
+        marker.position.copy(getAnatomicalHeartPoint(
+          uNorm,
+          vNorm,
+          0.12,
+          scaleFactor,
+          septalThickness,
+          sphericity,
+        )).addScaledVector(surfaceNormal, 0.08);
+        marker.userData = {
+          researchSegmentId: segment.segmentId,
+          details: 'Approximate AHA-style segment patch from EMIDEC label counts; not registered or clinically reviewed. Patch footprint is schematic, not mask geometry or lesion size.',
+          value: `${segment.infarctVoxels.toLocaleString()} infarct · ${segment.noReflowVoxels.toLocaleString()} no-reflow voxels`,
+        };
+        researchMarkerMeshesRef.current.push(marker);
+        contractileVentricleGroup.add(marker);
+      }
+    }
 
     // =========================================================================
     // 5. 16-CHANNEL 3D NANOGRID PEDOT:PSS ELECTRODES (Conformal to Surface)
     // =========================================================================
     const nanogridGroup = new THREE.Group();
+    nanogridGroup.visible = !researchProjection;
     contractileVentricleGroup.add(nanogridGroup);
     electrodeMeshesRef.current = [];
 
@@ -735,16 +817,24 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(new THREE.Vector2(mouseX, mouseY), camera);
       const intersects = raycaster.intersectObjects([
-        ...nanogridGroup.children,
-        ladMesh,
-        rcaMesh,
+        ...researchMarkerMeshesRef.current,
+        ...(researchProjection ? [] : nanogridGroup.children),
+        ...(!researchProjection ? [ladMesh, rcaMesh] : []),
         cardiacMesh,
-        scarMesh,
+        ...(!researchProjection ? [scarMesh] : []),
       ], true);
 
       if (intersects.length > 0) {
         const hit = intersects[0].object;
-        if (hit.userData?.nodeId) {
+        if (hit.userData?.researchSegmentId) {
+          setHoveredObject({
+            name: `Schematic AHA segment ${hit.userData.researchSegmentId}`,
+            details: hit.userData.details,
+            value: hit.userData.value,
+            screenX: e.clientX - rect.left,
+            screenY: e.clientY - rect.top,
+          });
+        } else if (hit.userData?.nodeId) {
           setHoveredObject({
             name: `Bio-Nanogrid #${hit.userData.nodeId}`,
             details: hit.userData.label,
@@ -969,7 +1059,7 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       contractileVentricleGroupRef.current = null;
       unifiedOrganGroupRef.current = null;
     };
-  }, [height, patient.id]);
+  }, [height, patient.id, researchProjection]);
 
   const setCameraView = (angle: ViewAngle) => {
     setViewAngle(angle);

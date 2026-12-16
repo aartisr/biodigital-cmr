@@ -31,6 +31,9 @@ import {
 import { PatientProfile, PatientVitals, CellularSensorMetrics, NanogridPacingState } from '../types/bdcmr';
 import { Real3DHeartCanvas } from './Real3DHeartCanvas';
 import { SimulationBoundaryNotice } from './ui/SimulationBoundaryNotice';
+import type { ResearchHeartProjection } from '../services/miResearch/researchHeartProjection';
+import type { Aha17SegmentId } from '../services/miResearch/ahaSegmentProjection';
+import { EmidecPatientDetailsCard } from './research/EmidecPatientDetailsCard';
 
 interface FullScreenHeartVisualizerProps {
   isOpen: boolean;
@@ -39,7 +42,86 @@ interface FullScreenHeartVisualizerProps {
   vitals: PatientVitals;
   cellular: CellularSensorMetrics;
   pacing: NanogridPacingState;
+  researchProjection?: ResearchHeartProjection | null;
 }
+
+const getSegmentArcPath = (
+  centerX: number,
+  centerY: number,
+  innerRadius: number,
+  outerRadius: number,
+  startAngle: number,
+  endAngle: number,
+): string => {
+  const point = (radius: number, angle: number) => ({
+    x: centerX + Math.cos(angle) * radius,
+    y: centerY + Math.sin(angle) * radius,
+  });
+  const outerStart = point(outerRadius, startAngle);
+  const outerEnd = point(outerRadius, endAngle);
+  const innerEnd = point(innerRadius, endAngle);
+  const innerStart = point(innerRadius, startAngle);
+  const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
+  return [
+    `M ${outerStart.x} ${outerStart.y}`,
+    `A ${outerRadius} ${outerRadius} 0 ${largeArc} 1 ${outerEnd.x} ${outerEnd.y}`,
+    `L ${innerEnd.x} ${innerEnd.y}`,
+    `A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${innerStart.x} ${innerStart.y}`,
+    'Z',
+  ].join(' ');
+};
+
+const ResearchAhaBullseye = ({ projection }: { projection: ResearchHeartProjection }) => {
+  const centerX = 330;
+  const centerY = 390;
+  const segments = new Map(projection.segments.map((segment) => [segment.segmentId, segment]));
+  const rings = [
+    { first: 1, count: 6, inner: 75, outer: 100 },
+    { first: 7, count: 6, inner: 50, outer: 70 },
+    { first: 13, count: 4, inner: 24, outer: 46 },
+  ];
+
+  return (
+    <g aria-label="Approximate AHA-style 17-segment schematic derived from the EMIDEC reference mask">
+      {rings.flatMap(({ first, count, inner, outer }) => Array.from({ length: count }, (_, index) => {
+        const segmentId = (first + index) as Aha17SegmentId;
+        const segment = segments.get(segmentId);
+        const width = (Math.PI * 2) / count;
+        const start = -Math.PI / 2 - width / 2 + index * width;
+        const end = start + width;
+        const centerAngle = (start + end) / 2;
+        const labelRadius = (inner + outer) / 2;
+        const labelX = centerX + Math.cos(centerAngle) * labelRadius;
+        const labelY = centerY + Math.sin(centerAngle) * labelRadius;
+        const hasInfarct = (segment?.infarctVoxels ?? 0) > 0;
+        const hasNoReflow = (segment?.noReflowVoxels ?? 0) > 0;
+        return (
+          <g key={segmentId}>
+            <path
+              d={getSegmentArcPath(centerX, centerY, inner, outer, start, end)}
+              fill={hasInfarct ? '#ef4444' : hasNoReflow ? '#a78bfa' : '#334155'}
+              fillOpacity={hasInfarct || hasNoReflow ? 0.9 : 0.72}
+              stroke={hasNoReflow && hasInfarct ? '#c4b5fd' : '#e2e8f0'}
+              strokeWidth={hasNoReflow && hasInfarct ? 3 : 1}
+            />
+            <text x={labelX} y={labelY + 5} textAnchor="middle" fill="white" fontSize="15" fontWeight="700">
+              {segmentId}
+            </text>
+          </g>
+        );
+      }))}
+      <circle
+        cx={centerX}
+        cy={centerY}
+        r="20"
+        fill={(segments.get(17)?.noReflowVoxels ?? 0) > 0 ? '#a78bfa' : (segments.get(17)?.infarctVoxels ?? 0) > 0 ? '#ef4444' : '#334155'}
+        stroke="#e2e8f0"
+        strokeWidth="1"
+      />
+      <text x={centerX} y={centerY + 5} textAnchor="middle" fill="white" fontSize="15" fontWeight="700">17</text>
+    </g>
+  );
+};
 
 export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps> = ({
   isOpen,
@@ -48,10 +130,14 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
   vitals,
   cellular,
   pacing,
+  researchProjection = null,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const twoDContractileRef = useRef<SVGGElement | null>(null);
+  const patientDetailsTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const patientDetailsCloseRef = useRef<HTMLButtonElement | null>(null);
   const [dimensionMode, setDimensionMode] = useState<'3D' | '2D'>('3D');
+  const [patientDetailsOpen, setPatientDetailsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [viewMode, setViewMode] = useState<'LAYMAN' | 'CLINICAL'>('LAYMAN');
   const [timelineDay, setTimelineDay] = useState<number>(patient.postInfarcDay);
@@ -59,6 +145,19 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [selectedHotspot, setSelectedHotspot] = useState<string | null>('SCAR');
   const [isSystole, setIsSystole] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!patientDetailsOpen) return undefined;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPatientDetailsOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    patientDetailsCloseRef.current?.focus();
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape);
+      patientDetailsTriggerRef.current?.focus();
+    };
+  }, [patientDetailsOpen]);
 
   // Drive the 2D ventricle directly so the beat remains fluid without
   // re-rendering the full visualizer at display refresh rate. Great vessels
@@ -183,6 +282,9 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
   // Pulse illumination stays subtle; geometric contraction is animated by
   // the SVG group above rather than a binary whole-diagram scale.
   const pulseGlow = isSystole ? 1.0 : 0.4;
+  const affectedResearchSegments = researchProjection?.segments.filter(
+    (segment) => segment.infarctVoxels > 0 || segment.noReflowVoxels > 0,
+  ) ?? [];
 
   return (
     <div
@@ -198,16 +300,22 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-white">
-                Live Patient Cardiac Twin Visualizer
+                {researchProjection ? 'EMIDEC reference-mask heart schematic' : 'Live Patient Cardiac Twin Visualizer'}
               </h2>
-              <span className="text-xs text-teal-400 font-mono">
-                {patient.mrnTokenized} ({patient.unmaskedName})
-              </span>
+              {!researchProjection && (
+                <span className="text-xs text-teal-400 font-mono">
+                  {patient.mrnTokenized} ({patient.unmaskedName})
+                </span>
+              )}
             </div>
             <div className="text-xs text-slate-400 flex items-center gap-2">
-              <span>Beating at {vitals.heartRateBpm} BPM</span>
-              <span>·</span>
-              <span>Timeline: Day {timelineDay} of Regeneration</span>
+              {researchProjection
+                ? <span>Approximate segment summary only · no anatomical registration</span>
+                : <>
+                  <span>Beating at {vitals.heartRateBpm} BPM</span>
+                  <span>·</span>
+                  <span>Timeline: Day {timelineDay} of Regeneration</span>
+                </>}
             </div>
           </div>
         </div>
@@ -235,12 +343,27 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
               }`}
             >
               <Box className="h-3 w-3" />
-              <span>Real 3D Heart</span>
+              <span>{researchProjection ? '3D schematic' : 'Real 3D Heart'}</span>
             </button>
           </div>
+          {researchProjection?.patientDetails && (
+            <button
+              ref={patientDetailsTriggerRef}
+              type="button"
+              onClick={() => setPatientDetailsOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={patientDetailsOpen}
+              aria-controls="emidec-patient-details-dialog"
+              className="flex min-h-9 items-center gap-1.5 rounded-lg border border-teal-300/30 bg-teal-300/10 px-3 py-1.5 text-xs font-semibold text-teal-100 transition hover:bg-teal-300/20"
+            >
+              <Info className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Patient Details</span>
+              <span className="text-teal-200/70">· {researchProjection.patientDetails.caseId}</span>
+            </button>
+          )}
 
           {/* Layman vs Clinical Mode Switch */}
-          <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
+          {!researchProjection && <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
             <button
               onClick={() => setViewMode('LAYMAN')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition ${
@@ -263,7 +386,7 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
               <Activity className="h-3.5 w-3.5" />
               <span>Cardiologist Telemetry</span>
             </button>
-          </div>
+          </div>}
         </div>
 
         {/* Right Controls: Audio, Fullscreen, Close */}
@@ -301,6 +424,16 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
         </div>
       </div>
 
+      {researchProjection && (
+        <div role="status" className="border-b border-amber-500/40 bg-amber-950/70 px-4 py-2 text-center text-xs leading-relaxed text-amber-100 sm:text-sm">
+          <strong>Research-only schematic; not patient-specific or clinically reviewed.</strong>{' '}
+          The EMIDEC mask was coarsely binned into AHA-style segments and drawn as schematic patches on BD-CMR&apos;s procedural heart.
+          Patch footprints do not represent the mask shape or lesion size. This is not registration, a validated segment assignment,
+          a coronary-territory inference, or an MI-type classification.
+          Counts: {researchProjection.infarctVoxels.toLocaleString()} infarct voxels · {researchProjection.noReflowVoxels.toLocaleString()} no-reflow voxels.
+        </div>
+      )}
+
       <div className="border-b border-slate-800 bg-slate-950 px-3 py-2 sm:px-6">
         <SimulationBoundaryNotice kind="SCHEMATIC_ANATOMY" compact />
       </div>
@@ -325,6 +458,8 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
                 pidOutputEffort: 65,
               }}
               pacing={pacing}
+              presentationMode={Boolean(researchProjection)}
+              researchProjection={researchProjection}
               height="100%"
             />
           </div>
@@ -334,10 +469,10 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
             <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-25 pointer-events-none" />
 
             {/* Large Anatomical Beating Heart SVG */}
-            <div className="relative">
+            <div className={`relative ${researchProjection ? 'h-full max-h-full max-w-full' : ''}`}>
           <svg
             viewBox="0 0 600 600"
-            className="w-[85vw] max-w-[620px] h-auto drop-shadow-[0_20px_50px_rgba(225,29,72,0.25)]"
+            className={`${researchProjection ? 'h-full w-auto max-w-full' : 'w-[85vw] max-w-[620px] h-auto'} drop-shadow-[0_20px_50px_rgba(225,29,72,0.25)]`}
           >
             <defs>
               {/* Healthy Viable Myocardium Pink/Ruby Gradient */}
@@ -440,13 +575,14 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
             />
 
             {/* Coronary Arteries (Left Anterior Descending LAD & Diagonal branches) */}
-            <g stroke="#fecdd3" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.85">
+            {!researchProjection && <g stroke="#fecdd3" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.85">
               <path d="M 285 220 Q 295 290 280 360 T 325 515" />
               <path d="M 288 280 Q 330 320 370 340" strokeWidth="1.8" />
               <path d="M 282 340 Q 240 380 215 420" strokeWidth="1.8" />
               <path d="M 295 410 Q 340 440 360 465" strokeWidth="1.4" />
-            </g>
+            </g>}
 
+            {researchProjection ? <ResearchAhaBullseye projection={researchProjection} /> : <>
             {/* THE SCAR (Infarct Apex Zone) */}
             {/* The scar shrinks, lightens from necrotic gray to vascularized pink as timeline advances */}
             <path
@@ -547,11 +683,27 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
                 onClick={() => setSelectedHotspot('NANOGRID')}
               />
             </g>
+            </>}
             </g>
           </svg>
         </div>
 
         {/* Layman / Patient Explanatory Story Callout Box (Floating on the Left/Bottom) */}
+        {researchProjection ? (
+          <div className="absolute left-3 right-3 top-3 z-10 max-h-[28dvh] overflow-y-auto rounded-xl border border-amber-500/40 bg-slate-950/95 p-3 text-xs text-slate-200 shadow-2xl sm:left-auto sm:right-6 sm:top-6 sm:max-w-sm">
+            <h3 className="font-bold text-amber-200">Approximate segment summary</h3>
+            <p className="mt-1 leading-relaxed">
+              This view is a schematic projection of reference-mask label counts, not a reconstruction of the scan.
+              Segments with infarct: {affectedResearchSegments.filter((segment) => segment.infarctVoxels > 0).map((segment) => segment.segmentId).join(', ') || 'none'}.
+              {' '}Segments with no-reflow: {affectedResearchSegments.filter((segment) => segment.noReflowVoxels > 0).map((segment) => segment.segmentId).join(', ') || 'none'}.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-3 text-[11px]">
+              <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-red-500" />Infarct label</span>
+              <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-violet-400" />No-reflow label</span>
+              <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-slate-600" />No labels</span>
+            </div>
+          </div>
+        ) : (
         <div className="absolute bottom-3 left-3 right-3 max-h-[38dvh] overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/90 p-3 shadow-2xl backdrop-blur-md z-10 sm:bottom-24 sm:left-6 sm:right-auto sm:max-h-none sm:max-w-md sm:p-4">
           {viewMode === 'LAYMAN' ? (
             <div>
@@ -661,9 +813,10 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
             </div>
           )}
         </div>
+        )}
 
             {/* Real-time Vitals Floating Badge on Top Right */}
-            <div className="absolute top-4 right-6 rounded-xl border border-slate-800 bg-slate-950/85 p-3 font-mono text-xs shadow-2xl backdrop-blur-md hidden sm:block">
+            {!researchProjection && <div className="absolute top-4 right-6 rounded-xl border border-slate-800 bg-slate-950/85 p-3 font-mono text-xs shadow-2xl backdrop-blur-md hidden sm:block">
               <div className="text-[11px] text-slate-400 mb-1">Live Hemodynamics</div>
               <div className="flex items-center gap-3">
                 <div>
@@ -679,13 +832,13 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
                   <div className="text-teal-300 font-bold text-base">{dynamicEfPercent}%</div>
                 </div>
               </div>
-            </div>
+            </div>}
           </div>
         )}
       </div>
 
       {/* Bottom Timeline Scrubber: Day 0 (Heart Attack) -> Day 14 (Today) -> Day 45 (Full Recovery) */}
-      <div className="border-t border-slate-800 bg-slate-950/95 px-6 py-3 z-20">
+      {!researchProjection && <div className="border-t border-slate-800 bg-slate-950/95 px-6 py-3 z-20">
         <div className="flex flex-wrap items-center justify-between gap-3 max-w-6xl mx-auto">
           {/* Play/Pause & Reset */}
           <div className="flex items-center gap-2">
@@ -743,7 +896,40 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
             </div>
           </div>
         </div>
-      </div>
+      </div>}
+      {patientDetailsOpen && researchProjection?.patientDetails && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-sm sm:p-6">
+          <div
+            id="emidec-patient-details-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="emidec-patient-details-dialog-title"
+            tabIndex={-1}
+            className="max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-2xl border border-teal-300/20 bg-slate-950 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-6">
+              <div>
+                <h2 id="emidec-patient-details-dialog-title" className="text-lg font-semibold text-white">Patient Details</h2>
+                <p className="mt-1 text-sm text-slate-400">
+                  EMIDEC case {researchProjection.patientDetails.caseId} · source text record
+                </p>
+              </div>
+              <button
+                ref={patientDetailsCloseRef}
+                type="button"
+                onClick={() => setPatientDetailsOpen(false)}
+                aria-label="Close Patient Details"
+                className="rounded-lg border border-white/10 p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="max-h-[calc(92vh-5rem)] overflow-y-auto p-4 sm:p-6">
+              <EmidecPatientDetailsCard metadata={researchProjection.patientDetails} compact />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

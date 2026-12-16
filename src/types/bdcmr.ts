@@ -6,7 +6,7 @@
  * Type Definitions for Quantum-Stochastic Regeneration Engine (QSRE),
  * Electrophysiology Telemetry, Tensor Geometry, and Persona Policies.
  * 
- * Original Authors/Architecture: Ramanjanappa Ravikumar & Aarti S Ravikumar
+ * Creator: Aarti S Ravikumar
  */
 
 import type { InfarctPhenotype } from './mi/infarctPhenotype';
@@ -181,48 +181,43 @@ export interface PersonaProfile {
 // 1. Quantum Tunneling & Hamiltonian Types
 // ==========================================
 export interface QuantumTunnelingParams {
-  barrierDistanceNm: number; // Barrier thickness d in nanometers (0.5 to 5.0 nm)
-  barrierPotentialEv: number; // Barrier height V_0 in electron-volts (1.0 to 4.5 eV)
-  carrierEnergyEv: number; // Electron energy E in eV (0.2 to 2.5 eV)
-  couplingMatrixElement: number; // <psi_f | H' | psi_i> in eV (0.01 to 0.5)
-  densityOfStates: number; // rho(E) in states/eV
-  effectiveMassRatio: number; // m* / m_e (e.g. 0.8 for conductive polymers)
+  barrierDistanceNm: number;
+  barrierPotentialEv: number;
+  carrierEnergyEv: number;
+  effectiveMassRatio: number;
 }
 
 export interface QuantumTunnelingState {
-  probability: number; // P_if (dimensionless transmission coefficient, 0 to 1)
-  electronFluxPicoAmps: number; // Tunneling current flux across hydrogel-mitochondrial interface
-  wavefunctionDecayLengthNm: number; // 1 / kappa where kappa = sqrt(2m*(V0 - E))/hbar
-  coherenceTimeFs: number; // Quantum phase coherence time in femtoseconds
-  protonHoppingRateThz: number; // Grotthuss proton hopping rate in THz
+  barrierTransmissionProxy: number;
+  wavefunctionDecayLengthNm: number;
 }
 
 // ==========================================
-// 2. Multivariate Fokker-Planck Stochastic Types
+// 2. Illustrative stochastic-model types; parameters are not calibrated.
 // ==========================================
 export interface StochasticSystemState {
-  voltageMv: number; // V in mV (-90 to +30)
-  calciumMicroMolar: number; // [Ca2+]_i in uM (0.08 to 2.5)
-  sodiumMilliMolar: number; // [Na+]_i in mM (8 to 20)
-  intracellularPh: number; // pH (6.6 in ischemia to 7.2 in recovery)
+  voltageMv: number; // scenario voltage value in mV
+  calciumMicroMolar: number; // scenario calcium value in uM
+  sodiumMilliMolar: number; // scenario sodium value in mM
+  intracellularPh: number; // scenario pH value
 }
 
 export interface FokkerPlanckDriftDiffusion {
-  driftV: number; // D_V(x, t) deterministic ionic driving force
-  driftCa: number; // D_Ca(x, t) SERCA & NCX driving force
-  diffusionVV: number; // Q_VV thermal & gating noise
-  diffusionCaCa: number; // Q_CaCa stochastic Ryanodine receptor noise
-  diffusionVCa: number; // Q_VCa cross-fluctuation coupling
+  driftV: number; // illustrative voltage drift coefficient
+  driftCa: number; // illustrative calcium drift coefficient
+  diffusionVV: number; // illustrative voltage diffusion coefficient
+  diffusionCaCa: number; // illustrative calcium diffusion coefficient
+  diffusionVCa: number; // illustrative cross-diffusion coefficient
 }
 
-export interface FokkerPlanckGrid {
-  voltageAxis: number[]; // e.g. 25 points from -90 to +30 mV
-  calciumAxis: number[]; // e.g. 25 points from 0.05 to 2.5 uM
-  densityMatrix: number[][]; // p(V, Ca) normalized probability 2D array
-  metastableBasins: {
-    ischemicBasinWeight: number; // Probability of trapping in ischemic arrhythmogenic basin
-    regeneratedBasinWeight: number; // Probability of transitioning to healthy syncytial basin
-    escapeRateHz: number; // Kramers escape rate across activation barrier
+export interface IllustrativeStochasticGrid {
+  voltageAxis: number[]; // scenario values from -90 to -20 mV
+  calciumAxis: number[]; // scenario values from 0.05 to 2.4 uM
+  gridWeights: number[][]; // normalized illustrative point weights, not a probability density
+  scenarioBasins: {
+    ischemicScenarioWeight: number; // illustrative score, not a probability
+    regeneratedScenarioWeight: number; // illustrative score, not a probability
+    escapeRateProxy: number; // illustrative index, not a rate in Hz
   };
 }
 
@@ -348,7 +343,7 @@ export interface BDCMREngineState {
   quantumTunneling: QuantumTunnelingState;
   quantumParams: QuantumTunnelingParams;
   stochasticState: StochasticSystemState;
-  fokkerPlanckGrid: FokkerPlanckGrid;
+  fokkerPlanckGrid: IllustrativeStochasticGrid;
   tensorDeformation: {
     averageRicciCurvature: number;
     anisotropyRatio: number;

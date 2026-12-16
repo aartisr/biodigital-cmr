@@ -21,7 +21,7 @@ import { SyncEngineStatus } from '../../services/offlineSyncEngine';
 import { DashboardOverlayId } from './dashboardOverlayState';
 import { AssessmentWorkspaceHost } from '../assessment/AssessmentWorkspaceHost';
 import { DEFAULT_QUANTUM_PARAMS, calculateQuantumTunneling } from '../../services/qsre/quantumTunnelingEngine';
-import { solveFokkerPlanck2DGrid } from '../../services/qsre/stochasticFokkerPlanck';
+import { buildIllustrativeFokkerPlanckGrid } from '../../services/qsre/stochasticFokkerPlanck';
 import { buildMyocardialSyncytiumGraph } from '../../services/qsre/combinatorialTopology';
 import { createInitialBDCMRState } from '../../services/qsre/qsreKernel';
 
@@ -40,6 +40,7 @@ const PredictiveCellularRecoveryModel = lazy(() => import('../../components/qsre
 const RigorousMathDefense = lazy(() => import('../../components/math-defense/RigorousMathDefense').then(({ RigorousMathDefense }) => ({ default: RigorousMathDefense })));
 const PlugAndPlayGuide = lazy(() => import('../../components/integration/PlugAndPlayGuide').then(({ PlugAndPlayGuide }) => ({ default: PlugAndPlayGuide })));
 const TissueSimulationViewport = lazy(() => import('../../components/dashboard/TissueSimulationViewport').then(({ TissueSimulationViewport }) => ({ default: TissueSimulationViewport })));
+const ResearchWorkspace = lazy(() => import('../../components/research/ResearchWorkspace').then(({ ResearchWorkspace }) => ({ default: ResearchWorkspace })));
 
 export interface DashboardWorkspaceProps {
   activeWorkspace: WorkspaceId; currentRole: ClinicalRole; experience: PersonaExperience;
@@ -67,6 +68,7 @@ export const DashboardWorkspace = ({ activeWorkspace, currentRole, experience, p
     {activeWorkspace === 'MONITORING' && <FeatureErrorBoundary featureName="Monitoring workspace"><Suspense fallback={<FeatureLoading />}><MonitoringWorkspace timestamp={cellular.timestamp} alerts={alerts} onReviewAlerts={() => onOpenOverlay('alerts')}><PersonaExtensionSlot experience={experience} workspace="MONITORING" context={extensionContext} /><VitalsMonitor vitals={vitals} patient={patient} /><CellularMetricsGrid cellular={cellular} patient={patient} /><div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-12"><div className="xl:col-span-12"><MicroECGCanvas cellular={cellular} pacing={pacing} /></div></div></MonitoringWorkspace></Suspense></FeatureErrorBoundary>}
     {activeWorkspace === 'MI_SPECTRUM' && <FeatureErrorBoundary featureName="MI spectrum workspace"><AssessmentWorkspaceHost workspace={activeWorkspace} capabilities={experience.capabilities} /></FeatureErrorBoundary>}
     {activeWorkspace === 'IMAGING' && <FeatureErrorBoundary featureName="Imaging workspace"><Suspense fallback={<FeatureLoading />}><ImagingWorkspace onOpenReadiness={() => onOpenOverlay('imagingReadiness')} onOpenFullscreen={() => onOpenOverlay('heart')}><PersonaExtensionSlot experience={experience} workspace="IMAGING" context={extensionContext} /><DigitalTwinRemodeling patient={patient} cellular={cellular} dosing={dosing} pacing={pacing} vitals={vitals} onOpenHeartVisualizer={() => onOpenOverlay('heart')} /></ImagingWorkspace></Suspense></FeatureErrorBoundary>}
+    {activeWorkspace === 'RESEARCH' && <FeatureErrorBoundary featureName="Research workspace"><Suspense fallback={<FeatureLoading />}><ResearchWorkspace /></Suspense></FeatureErrorBoundary>}
     {activeWorkspace === 'REVIEW' && (
       <FeatureErrorBoundary featureName="Review workspace">
         <Suspense fallback={<FeatureLoading />}>
@@ -120,7 +122,7 @@ export const DashboardWorkspace = ({ activeWorkspace, currentRole, experience, p
             <QSREResponseVisualizer
               quantumParams={DEFAULT_QUANTUM_PARAMS}
               quantumState={calculateQuantumTunneling(DEFAULT_QUANTUM_PARAMS)}
-              fokkerPlanckGrid={solveFokkerPlanck2DGrid({ voltageMv: cellular.microECGNativeMv, calciumMicroMolar: cellular.calciumTransientAmplitude, sodiumMilliMolar: 14.5, intracellularPh: 6.95 }, pacing.subthresholdCurrentMA, patient.currentLVEF)}
+              fokkerPlanckGrid={buildIllustrativeFokkerPlanckGrid(pacing.subthresholdCurrentMA, patient.currentLVEF)}
               stochasticState={{ voltageMv: cellular.microECGNativeMv, calciumMicroMolar: cellular.calciumTransientAmplitude, sodiumMilliMolar: 14.5, intracellularPh: 6.95 }}
               topologyMetrics={buildMyocardialSyncytiumGraph(pacing.activePacingEnabled, 0.8).metrics}
               onUpdateQuantumParams={() => {}}
@@ -179,7 +181,6 @@ export const DashboardWorkspace = ({ activeWorkspace, currentRole, experience, p
                 simulationTimeMs={cellular.timestamp}
                 rescueProgressPercent={patient.iCMConversionRate}
                 isBioMeshActive={pacing.activePacingEnabled}
-                quantumFluxPicoAmps={calculateQuantumTunneling(DEFAULT_QUANTUM_PARAMS).electronFluxPicoAmps}
               />
               <ModelCouplingSummary patient={patient} pacing={pacing} onReviewAssumptions={() => onChangeWorkspace('MATH_DEFENSE')} />
             </div>

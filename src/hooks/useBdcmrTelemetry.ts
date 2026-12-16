@@ -10,7 +10,6 @@ import {
   EpigeneticDosingState,
   NanogridPacingState,
   NetworkLatencyProfile,
-  PatientProfile,
   SystemOperatingMode,
 } from '../types/bdcmr';
 import {
@@ -174,7 +173,6 @@ export function useBdcmrTelemetry() {
     adjustDosing: adjustDosingMutation.mutate,
     adjustPacing: adjustPacingMutation.mutate,
     setNetworkProfile: setNetworkProfileMutation.mutate,
-    loadExternalDatasetPatient: (override: Partial<PatientProfile>) => telemetryStreamService.loadExternalDatasetPatient(override),
     flushOfflineBuffer: () => offlineSyncEngine.flushBufferedPackets(),
     clearOfflineBuffer: () => offlineSyncEngine.clearBuffer(),
   };
