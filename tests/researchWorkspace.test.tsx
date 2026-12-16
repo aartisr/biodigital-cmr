@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { GuidedEvidenceJourney } from '../src/components/research/GuidedEvidenceJourney';
 import { ResearchWorkspace } from '../src/components/research/ResearchWorkspace';
 
 test('research workspace joins the library and imaging lab without unmounting local case state', () => {
@@ -16,4 +17,20 @@ test('research workspace joins the library and imaging lab without unmounting lo
   assert.match(html, /Choose an EMIDEC case/);
   assert.match(html, /Choose a case/);
   assert.match(html, /EMIDEC case catalog/);
+});
+
+test('guided evidence journey is reusable with any ordered step set', () => {
+  const html = renderToStaticMarkup(
+    <GuidedEvidenceJourney
+      steps={[
+        { id: 'one', kicker: '01 · Source', label: 'Start with source', description: 'Read the source first.' },
+        { id: 'two', kicker: '02 · Boundary', label: 'Keep the limit', description: 'Keep the limit visible.' },
+      ]}
+    />,
+  );
+
+  assert.match(html, /Start with source/);
+  assert.match(html, /Keep the limit/);
+  assert.match(html, /aria-current="step"/);
+  assert.match(html, /Play journey/);
 });

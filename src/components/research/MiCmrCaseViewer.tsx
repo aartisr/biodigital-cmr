@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { Material } from 'three';
 import * as THREE from '../../lib/threeRuntime';
 import {
@@ -22,6 +22,7 @@ import {
   type EmidecCaseMetadata,
 } from '../../services/miResearch/emidecCaseMetadata';
 import { EmidecPatientDetailsCard } from './EmidecPatientDetailsCard';
+import { GuidedEvidenceJourney, type GuidedEvidenceStep } from './GuidedEvidenceJourney';
 
 interface LoadedCase {
   readonly id: string;
@@ -38,6 +39,14 @@ const labelInfo = [
   { value: 2, title: 'Normal myocardium', color: '#fecaca', solidColor: [254, 202, 202] as const },
   { value: 3, title: 'Myocardial infarction', color: '#ef4444', solidColor: [239, 68, 68] as const },
   { value: 4, title: 'No-reflow area', color: '#a78bfa', solidColor: [167, 139, 250] as const },
+];
+
+const evidenceJourneySteps: readonly GuidedEvidenceStep[] = [
+  { id: 'source', kicker: '01 · Source', label: 'Read the MRI', description: 'Start with the grayscale source image exactly as supplied by the dataset. The viewer preserves the acquisition axes and does not interpolate the image.' },
+  { id: 'mask', kicker: '02 · Reference', label: 'Reveal the labels', description: 'Toggle the reference mask overlays to see myocardial infarction and no-reflow labels on the corresponding slice.' },
+  { id: 'surface', kicker: '03 · Shape', label: 'Rotate the 3D surface', description: 'The labeled voxels become a rotatable surface so you can inspect the reference geometry without mistaking it for a clinical segmentation review.' },
+  { id: 'schematic', kicker: '04 · Translation', label: 'Project cautiously', description: 'Only count-only segment summaries are passed to the procedural app heart. The schematic is an approximation, not the mask geometry.' },
+  { id: 'boundary', kicker: '05 · Boundary', label: 'Keep the limit', description: 'The result remains a research artifact: it does not diagnose, classify MI mechanism, or support treatment decisions.' },
 ];
 
 const getErrorMessage = (error: unknown): string =>
@@ -268,8 +277,12 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
   const [isScanningDataset, setIsScanningDataset] = useState(true);
   const [datasetWarnings, setDatasetWarnings] = useState<readonly string[]>([]);
   const [resetToken, setResetToken] = useState(0);
+  const [activeJourneyStep, setActiveJourneyStep] = useState('source');
   const sliceCanvasRef = useRef<HTMLCanvasElement>(null);
   const selectedCatalogCase = datasetCases.find((datasetCase) => datasetCase.caseId === selectedCaseId);
+  const handleJourneyStepChange = useCallback((step: GuidedEvidenceStep) => {
+    setActiveJourneyStep(step.id);
+  }, []);
 
   const loadedCaseMetadata = loadedCase?.metadata ?? null;
 
@@ -385,7 +398,8 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
       };
       setLoadedCase(nextCase);
       setSliceIndex(Math.floor(image.dimensions[2] / 2));
-      setStatus(`Loaded Case ${datasetCase.caseId}. Files were read from this device and were not uploaded.`);
+      setActiveJourneyStep('source');
+      setStatus(`Loaded Case ${datasetCase.caseId}. Files were read in this browser and were not uploaded.`);
     } catch (loadError) {
       setError(getErrorMessage(loadError));
       setStatus('');
@@ -513,7 +527,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
         {!loadedCase && selectedCatalogCase?.metadata && isHostedBuild && (
           <section aria-labelledby="hosted-case-details-heading" className="rounded-lg border border-teal-300/20 bg-teal-300/[0.04] p-4">
             <h5 id="hosted-case-details-heading" className="font-semibold text-white">Case {selectedCatalogCase.caseId} metadata</h5>
-            <p className="mt-1 text-sm leading-relaxed text-slate-300">This hosted preview exposes the source case record. Open the local app to inspect the MRI and annotation volumes.</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-300">The hosted viewer includes the matching MRI and annotation volumes. Choose Load case to inspect them in this browser.</p>
             <div className="mt-3"><EmidecPatientDetailsCard metadata={selectedCatalogCase.metadata} emptyMessage="No case text record was available." /></div>
           </section>
         )}
@@ -522,6 +536,15 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
           register, interpolate, or resample volumes. All files remain in this browser session and are cleared when the page closes.
         </p>
       </section>
+
+      {loadedCase && (
+        <GuidedEvidenceJourney
+          key={loadedCase.id}
+          steps={evidenceJourneySteps}
+          resetKey={loadedCase.id}
+          onStepChange={handleJourneyStepChange}
+        />
+      )}
 
         {loadedCase && (
           <section aria-labelledby="case-view-heading" className="space-y-5">
@@ -537,7 +560,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
               emptyMessage={`No case text record was found for ${loadedCase.id} in the repository dataset.`}
             />
             <h2 id="case-view-heading" className="sr-only">Two-dimensional and three-dimensional infarct views</h2>
-            <section aria-labelledby="schematic-projection-heading" className="rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-4">
+            <section aria-labelledby="schematic-projection-heading" className={`rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-4 transition-shadow ${activeJourneyStep === 'schematic' ? 'ring-2 ring-amber-300/50 shadow-[0_0_35px_rgba(252,211,77,.12)]' : ''}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="max-w-3xl space-y-1">
                   <h4 id="schematic-projection-heading" className="font-semibold text-amber-100">Optional app-heart schematic</h4>
@@ -572,7 +595,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
             </section>
 
             <div className="grid gap-5 xl:grid-cols-2">
-              <section aria-labelledby="slice-view-heading" className="space-y-4 rounded-xl border border-white/10 bg-slate-900/55 p-4 sm:p-5">
+              <section aria-labelledby="slice-view-heading" className={`space-y-4 rounded-xl border border-white/10 bg-slate-900/55 p-4 transition-shadow sm:p-5 ${activeJourneyStep === 'source' || activeJourneyStep === 'mask' ? 'ring-2 ring-cyan-300/40 shadow-[0_0_35px_rgba(34,211,238,.1)]' : ''}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 id="slice-view-heading" className="text-lg font-semibold">2D short-axis slice</h3>
                   <span className="text-sm text-slate-400">Slice {sliceIndex + 1} of {loadedCase.image.dimensions[2]}</span>
@@ -619,7 +642,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
                 </p>
               </section>
 
-              <section aria-labelledby="surface-view-heading" className="space-y-4 rounded-xl border border-white/10 bg-slate-900/55 p-4 sm:p-5">
+              <section aria-labelledby="surface-view-heading" className={`space-y-4 rounded-xl border border-white/10 bg-slate-900/55 p-4 transition-shadow sm:p-5 ${activeJourneyStep === 'surface' ? 'ring-2 ring-violet-300/40 shadow-[0_0_35px_rgba(167,139,250,.1)]' : ''}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 id="surface-view-heading" className="text-lg font-semibold">3D label-derived surface</h3>
                   <button
@@ -650,7 +673,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
         )}
       <p className="border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-500">
         Data source: EMIDEC. Cite the dataset paper and comply with the dataset&apos;s current license and conditions
-        for any use or adaptation. BD-CMR does not host or redistribute EMIDEC data through this viewer.
+        for any use or adaptation. The viewer does not upload user-selected files or make clinical claims.
       </p>
     </div>
   );
