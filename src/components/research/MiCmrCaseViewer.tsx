@@ -42,6 +42,9 @@ const labelInfo = [
 const getErrorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : 'An unexpected error occurred while loading the selected files.';
 
+const isLocalDatasetBuild = import.meta.env?.DEV === true;
+const isHostedBuild = import.meta.env?.PROD === true;
+
 const drawSlice = (
   canvas: HTMLCanvasElement,
   volume: NiftiVolume,
@@ -265,6 +268,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
   const [datasetWarnings, setDatasetWarnings] = useState<readonly string[]>([]);
   const [resetToken, setResetToken] = useState(0);
   const sliceCanvasRef = useRef<HTMLCanvasElement>(null);
+  const selectedCatalogCase = datasetCases.find((datasetCase) => datasetCase.caseId === selectedCaseId);
 
   const loadedCaseMetadata = loadedCase?.metadata ?? null;
 
@@ -281,10 +285,10 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
   useEffect(() => {
     const controller = new AbortController();
     setIsScanningDataset(true);
-    setStatus('Scanning the repository EMIDEC cases…');
+    setStatus(isLocalDatasetBuild ? 'Scanning the local EMIDEC cases…' : 'Loading the hosted EMIDEC case catalog…');
     void (async () => {
       try {
-        const response = await fetch('/__local/emidec/cases', { signal: controller.signal });
+        const response = await fetch(isLocalDatasetBuild ? '/__local/emidec/cases' : '/emidec-cases.json', { signal: controller.signal });
         if (!response.ok) {
           throw new Error(`The local dataset scanner returned HTTP ${response.status}.`);
         }
@@ -296,9 +300,9 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
         setDatasetWarnings(result.warnings);
         const pairedCount = result.cases.filter((entry) => entry.hasImage && entry.hasMask).length;
         const metadataCount = result.cases.filter((entry) => entry.hasMetadata).length;
-        setStatus(
-          `Scanned ${result.cases.length} case(s): ${pairedCount} matched MRI/mask pair(s), `
-          + `${metadataCount} readable case record(s).`,
+        setStatus(isLocalDatasetBuild
+          ? `Scanned ${result.cases.length} case(s): ${pairedCount} matched MRI/mask pair(s), ${metadataCount} readable case record(s).`
+          : `Loaded ${result.cases.length} EMIDEC case(s) from the hosted catalog. Select one to review its available metadata.`,
         );
         if (result.cases.length === 0) {
           setError('No EMIDEC cases were found in examples/mi-research/emidec-dataset-1.0.1.');
@@ -308,8 +312,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
         setDatasetCases([]);
         setDatasetWarnings([]);
         setError(
-          `Could not scan the repository's local EMIDEC directory: ${getErrorMessage(scanError)} `
-          + 'Run the app from this repository; a hosted static build does not include the dataset.',
+          `Could not load the EMIDEC case catalog: ${getErrorMessage(scanError)}`,
         );
         setStatus('');
       } finally {
@@ -320,6 +323,12 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
   }, []);
 
   const loadCase = async (datasetCase: EmidecCaseCatalogEntry | undefined) => {
+    if (datasetCase && isHostedBuild) {
+      setLoadedCase(null);
+      setError('');
+      setStatus(`Case ${datasetCase.caseId} selected. The hosted build includes the case catalog and metadata; MRI volumes remain available when running locally with the licensed EMIDEC files.`);
+      return;
+    }
     if (!datasetCase?.hasImage || !datasetCase.hasMask) {
       setError('This case does not have a matched MRI volume and label mask in the repository.');
       return;
@@ -407,8 +416,8 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-300">Public-data research and education · 02 Inspect</p>
           <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">CMR infarct case viewer</h3>
           <p className="text-base leading-relaxed text-slate-300">
-            The app scans the EMIDEC cases already in this repository. Choose a case to load its matching MRI, mask,
-            and patient details; files stay on this device and are never uploaded.
+            Choose an EMIDEC case from the hosted catalog. When running locally with the licensed dataset, the viewer
+            can also load its matching MRI and mask; files stay on this device and are never uploaded.
           </p>
           <div className="rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-4 text-sm leading-relaxed text-amber-100">
             Education and non-commercial research only. This viewer displays dataset annotations; it does not
@@ -445,11 +454,12 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
 
       <section aria-labelledby="load-cases-heading" className="space-y-5 rounded-xl border border-white/10 bg-slate-900/55 p-5 sm:p-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-300">Repository dataset</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-300">EMIDEC case catalog</p>
           <h4 id="load-cases-heading" className="mt-1 text-xl font-semibold text-white">Choose an EMIDEC case</h4>
           <p id="dataset-folder-help" className="mt-1 text-sm leading-relaxed text-slate-300">
-            Scanning <code className="rounded bg-slate-950 px-1.5 py-0.5 text-teal-100">examples/mi-research/emidec-dataset-1.0.1</code>.
-            Select a case to read only its matching files from <code>Images</code> and <code>Contours</code>.
+            {isLocalDatasetBuild
+              ? <>Scanning <code className="rounded bg-slate-950 px-1.5 py-0.5 text-teal-100">examples/mi-research/emidec-dataset-1.0.1</code>. Select a case to read its matching <code>Images</code> and <code>Contours</code> files.</>
+              : <>The hosted site includes the case list and metadata. MRI and mask volumes are available when the app is run locally with the licensed EMIDEC files.</>}
           </p>
         </div>
         <div>
@@ -473,7 +483,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
           >
             <option value="">
               {isScanningDataset
-                ? 'Scanning repository cases…'
+                ? 'Loading EMIDEC cases…'
                 : datasetCases.length === 0
                   ? 'No cases are available'
                   : 'Select a case to load its MRI, mask, and patient details'}
@@ -495,6 +505,13 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
           <ul className="space-y-1 rounded-lg border border-amber-300/25 bg-amber-300/[0.06] p-3 text-sm text-amber-100">
             {datasetWarnings.map((warning) => <li key={warning}>{warning}</li>)}
           </ul>
+        )}
+        {!loadedCase && selectedCatalogCase?.metadata && isHostedBuild && (
+          <section aria-labelledby="hosted-case-details-heading" className="rounded-lg border border-teal-300/20 bg-teal-300/[0.04] p-4">
+            <h5 id="hosted-case-details-heading" className="font-semibold text-white">Case {selectedCatalogCase.caseId} metadata</h5>
+            <p className="mt-1 text-sm leading-relaxed text-slate-300">This hosted preview exposes the source case record. Open the local app to inspect the MRI and annotation volumes.</p>
+            <div className="mt-3"><EmidecPatientDetailsCard metadata={selectedCatalogCase.metadata} emptyMessage="No case text record was available." /></div>
+          </section>
         )}
         <p className="text-xs leading-relaxed text-slate-400">
           The selected case is checked for matching dimensions and spatial transforms before display. The viewer does not

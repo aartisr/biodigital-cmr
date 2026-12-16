@@ -157,9 +157,21 @@ const catalogResponse = (dataset: ScannedEmidecDataset): EmidecCaseCatalog => ({
     hasMetadata: entry.metadata !== null,
     hasImage: entry.imagePath !== null,
     hasMask: entry.maskPath !== null,
+    metadata: entry.metadata,
   })),
   warnings: dataset.warnings,
 });
+
+const hostedCatalog = async (datasetRoot: string): Promise<EmidecCaseCatalog> => {
+  try {
+    return catalogResponse(await scanEmidecDataset(datasetRoot));
+  } catch (error) {
+    return {
+      cases: [],
+      warnings: [`The hosted EMIDEC catalog could not be generated: ${getErrorMessage(error)}`],
+    };
+  }
+};
 
 const createMiddleware = (datasetRoot: string): Connect.NextHandleFunction => (request, response, next) => {
   const requestUrl = new URL(request.url ?? '/', 'http://localhost');
@@ -248,6 +260,14 @@ const createMiddleware = (datasetRoot: string): Connect.NextHandleFunction => (r
 
 export const emidecLocalDatasetPlugin = (datasetRoot: string): Plugin => ({
   name: 'local-emidec-dataset',
+  async generateBundle() {
+    const catalog = await hostedCatalog(datasetRoot);
+    this.emitFile({
+      type: 'asset',
+      fileName: 'emidec-cases.json',
+      source: JSON.stringify(catalog),
+    });
+  },
   configureServer(server) {
     server.middlewares.use(createMiddleware(datasetRoot));
   },

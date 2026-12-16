@@ -25,6 +25,7 @@ export interface EmidecCaseCatalogEntry {
   readonly hasMetadata: boolean;
   readonly hasImage: boolean;
   readonly hasMask: boolean;
+  readonly metadata?: EmidecCaseMetadata | null;
 }
 
 export interface EmidecCaseCatalog {

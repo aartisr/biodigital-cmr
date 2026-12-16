@@ -15,5 +15,5 @@ test('research workspace joins the library and imaging lab without unmounting lo
   assert.match(html, /Open the imaging lab/);
   assert.match(html, /Choose an EMIDEC case/);
   assert.match(html, /Choose a case/);
-  assert.match(html, /emidec-dataset-1\.0\.1/);
+  assert.match(html, /EMIDEC case catalog/);
 });
