@@ -18,6 +18,7 @@ import {
   isEmidecCaseCatalog,
   isEmidecCaseFiles,
   type EmidecCaseCatalogEntry,
+  type EmidecCaseFiles,
   type EmidecCaseMetadata,
 } from '../../services/miResearch/emidecCaseMetadata';
 import { EmidecPatientDetailsCard } from './EmidecPatientDetailsCard';
@@ -323,12 +324,6 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
   }, []);
 
   const loadCase = async (datasetCase: EmidecCaseCatalogEntry | undefined) => {
-    if (datasetCase && isHostedBuild) {
-      setLoadedCase(null);
-      setError('');
-      setStatus(`Case ${datasetCase.caseId} selected. The hosted build includes the case catalog and metadata; MRI volumes remain available when running locally with the licensed EMIDEC files.`);
-      return;
-    }
     if (!datasetCase?.hasImage || !datasetCase.hasMask) {
       setError('This case does not have a matched MRI volume and label mask in the repository.');
       return;
@@ -338,17 +333,26 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
     setLoadedCase(null);
     setStatus(`Reading Case ${datasetCase.caseId} from the local repository…`);
     try {
-      const detailsResponse = await fetch(`/__local/emidec/cases/${datasetCase.caseId}`);
-      if (!detailsResponse.ok) {
-        throw new Error(`Could not read Case ${datasetCase.caseId} details (HTTP ${detailsResponse.status}).`);
+      let detailsValue: unknown;
+      if (isLocalDatasetBuild) {
+        const detailsResponse = await fetch(`/__local/emidec/cases/${datasetCase.caseId}`);
+        if (!detailsResponse.ok) {
+          throw new Error(`Could not read Case ${datasetCase.caseId} details (HTTP ${detailsResponse.status}).`);
+        }
+        detailsValue = await detailsResponse.json();
+      } else {
+        detailsValue = {
+          metadata: datasetCase.metadata ?? null,
+          imageName: datasetCase.imageName ?? null,
+          maskName: datasetCase.maskName ?? null,
+        } satisfies EmidecCaseFiles;
       }
-      const detailsValue: unknown = await detailsResponse.json();
       if (!isEmidecCaseFiles(detailsValue) || !detailsValue.imageName || !detailsValue.maskName) {
         throw new Error(`The repository does not have a complete MRI/mask pair for Case ${datasetCase.caseId}.`);
       }
       const [imageResponse, maskResponse] = await Promise.all([
-        fetch(`/__local/emidec/cases/${datasetCase.caseId}/image`),
-        fetch(`/__local/emidec/cases/${datasetCase.caseId}/mask`),
+        fetch(isLocalDatasetBuild ? `/__local/emidec/cases/${datasetCase.caseId}/image` : datasetCase.imageUrl ?? ''),
+        fetch(isLocalDatasetBuild ? `/__local/emidec/cases/${datasetCase.caseId}/mask` : datasetCase.maskUrl ?? ''),
       ]);
       if (!imageResponse.ok || !maskResponse.ok) {
         throw new Error(`Could not read the MRI and mask for Case ${datasetCase.caseId}.`);
@@ -511,26 +515,6 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
             <h5 id="hosted-case-details-heading" className="font-semibold text-white">Case {selectedCatalogCase.caseId} metadata</h5>
             <p className="mt-1 text-sm leading-relaxed text-slate-300">This hosted preview exposes the source case record. Open the local app to inspect the MRI and annotation volumes.</p>
             <div className="mt-3"><EmidecPatientDetailsCard metadata={selectedCatalogCase.metadata} emptyMessage="No case text record was available." /></div>
-          </section>
-        )}
-        {!loadedCase && selectedCatalogCase && isHostedBuild && (
-          <section aria-labelledby="hosted-schematic-heading" className="rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-5 sm:p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="max-w-4xl space-y-2">
-                <h4 id="hosted-schematic-heading" className="text-xl font-semibold text-amber-100">Optional app-heart schematic</h4>
-                <p className="text-sm leading-relaxed text-amber-100">
-                  This section is available in the hosted research workflow, but the schematic cannot be generated from
-                  case metadata alone. It requires the selected EMIDEC MRI and annotation mask volumes.
-                </p>
-                <p className="text-sm leading-relaxed text-amber-200/80">
-                  Run the app locally with the licensed EMIDEC files to calculate the count-only segment projection.
-                  The hosted catalog does not invent a projection when its source mask is unavailable.
-                </p>
-              </div>
-              <button type="button" disabled className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-400 disabled:cursor-not-allowed">
-                Available locally
-              </button>
-            </div>
           </section>
         )}
         <p className="text-xs leading-relaxed text-slate-400">

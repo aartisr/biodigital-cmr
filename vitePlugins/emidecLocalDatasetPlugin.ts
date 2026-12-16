@@ -158,6 +158,10 @@ const catalogResponse = (dataset: ScannedEmidecDataset): EmidecCaseCatalog => ({
     hasImage: entry.imagePath !== null,
     hasMask: entry.maskPath !== null,
     metadata: entry.metadata,
+    imageName: entry.imageName,
+    maskName: entry.maskName,
+    imageUrl: entry.imageName ? `/emidec/cases/${entry.caseId}/image/${entry.imageName}` : null,
+    maskUrl: entry.maskName ? `/emidec/cases/${entry.caseId}/mask/${entry.maskName}` : null,
   })),
   warnings: dataset.warnings,
 });
@@ -267,6 +271,23 @@ export const emidecLocalDatasetPlugin = (datasetRoot: string): Plugin => ({
       fileName: 'emidec-cases.json',
       source: JSON.stringify(catalog),
     });
+    const dataset = await scanEmidecDataset(datasetRoot);
+    for (const entry of dataset.cases) {
+      if (entry.imagePath && entry.imageName) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `emidec/cases/${entry.caseId}/image/${entry.imageName}`,
+          source: await readFile(entry.imagePath),
+        });
+      }
+      if (entry.maskPath && entry.maskName) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `emidec/cases/${entry.caseId}/mask/${entry.maskName}`,
+          source: await readFile(entry.maskPath),
+        });
+      }
+    }
   },
   configureServer(server) {
     server.middlewares.use(createMiddleware(datasetRoot));
