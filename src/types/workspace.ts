@@ -1,6 +1,7 @@
 export const workspaceIds = [
   'OVERVIEW',
   'MONITORING',
+  'EP_MAPPING',
   'IMAGING',
   'RESEARCH',
   'REVIEW',
@@ -18,6 +19,7 @@ export const isWorkspaceId = (value: string | null): value is WorkspaceId =>
 export const workspaceMetadata: Record<WorkspaceId, { label: string; description: string }> = {
   OVERVIEW: { label: 'Start here', description: 'What this prototype is and where to begin' },
   MONITORING: { label: 'Observe', description: 'Watch modeled signals and simulated alerts' },
+  EP_MAPPING: { label: 'EP mapping', description: 'Explore 3D activation, isochronal maps, re-entry detection, and virtual IEGMs' },
   IMAGING: { label: 'See the heart', description: 'Explore schematic anatomy and provenance' },
   RESEARCH: { label: 'Research', description: 'Explore reviewed evidence and local public imaging' },
   REVIEW: { label: 'Review', description: 'Compare trends and prepare research artifacts' },

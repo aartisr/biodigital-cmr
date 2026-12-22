@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Activity, Atom, BookOpen, FileCheck2, HeartPulse, Layers3, Package, SlidersHorizontal, Stethoscope } from 'lucide-react';
+import { Activity, Atom, BookOpen, FileCheck2, HeartPulse, Layers3, Package, SlidersHorizontal, Stethoscope, Zap } from 'lucide-react';
 import type { WorkspaceId } from '../types/workspace';
 
 export type WorkspaceNavigationGroup = 'CORE' | 'RESEARCH' | 'SYSTEM';
@@ -13,6 +13,7 @@ export interface WorkspaceNavigationDefinition {
 export const workspaceNavigation: Record<WorkspaceId, WorkspaceNavigationDefinition> = {
   OVERVIEW: { icon: HeartPulse, group: 'CORE' },
   MONITORING: { icon: Activity, group: 'CORE' },
+  EP_MAPPING: { icon: Zap, group: 'CORE' },
   MI_SPECTRUM: { icon: Stethoscope, group: 'RESEARCH' },
   QSRE_ENGINE: { icon: Atom, group: 'RESEARCH' },
   MATH_DEFENSE: { icon: BookOpen, group: 'RESEARCH' },

@@ -1,0 +1,318 @@
+{
+  "schemaVersion": "bdcmr-ep-emidec-benchmark/v2",
+  "disclaimer": "Simulation-only hypothesis-testing benchmark derived from EMIDEC 1.0.1 mask counts/geometry. Not validated against external openCARP/Chaste runs, PTB-XL ECGs, or clinical outcomes.",
+  "reproduction": {
+    "command": "npm run benchmark:ep-emidec",
+    "seed": 20260417,
+    "pairedMonteCarloTrials": 24,
+    "baselineAnisotropyRatio": 2
+  },
+  "datasetCounts": {
+    "totalDirectories": 100,
+    "processed": 100,
+    "skipped": 0,
+    "normal": 33,
+    "pathological": 67,
+    "pathologicalWithNoReflow": 40,
+    "pathologicalWithoutNoReflow": 27
+  },
+  "skippedCases": [],
+  "stage1aAha17": {
+    "normalTatMs": {
+      "count": 33,
+      "mean": 159.4,
+      "std": 0,
+      "min": 159.4,
+      "p5": 159.4,
+      "p25": 159.4,
+      "median": 159.4,
+      "p75": 159.4,
+      "p95": 159.4,
+      "max": 159.4
+    },
+    "pathNoMvoTatMs": {
+      "count": 27,
+      "mean": 170.3,
+      "std": 11.7,
+      "min": 157.6,
+      "p5": 158,
+      "p25": 159.8,
+      "median": 167.6,
+      "p75": 181.6,
+      "p95": 189.2,
+      "max": 191.5
+    },
+    "mvoPairedDeltaTatMs": {
+      "count": 40,
+      "mean": -0.2,
+      "std": 0.9,
+      "min": -5,
+      "p5": -0.4,
+      "p25": 0,
+      "median": 0,
+      "p75": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "mvoPairedDeltaSlowZones": {
+      "count": 40,
+      "mean": -15.8,
+      "std": 12.1,
+      "min": -58,
+      "p5": -36.1,
+      "p25": -23.2,
+      "median": -11.5,
+      "p75": -5.7,
+      "p95": -3.9,
+      "max": -2
+    },
+    "mvoPairedDeltaIsthmus": {
+      "count": 40,
+      "mean": -0.3,
+      "std": 0.7,
+      "min": -2,
+      "p5": -2,
+      "p25": -0.2,
+      "median": 0,
+      "p75": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "positiveDeltaTatCases": 0
+  },
+  "stage1bPolarUnwrap": {
+    "narrowChannelCellsPathological": {
+      "count": 67,
+      "mean": 5.8,
+      "std": 5.9,
+      "min": 0,
+      "p5": 0,
+      "p25": 1,
+      "median": 4,
+      "p75": 8,
+      "p95": 16,
+      "max": 28
+    },
+    "mvoRemoteDeltaTatMs": {
+      "count": 40,
+      "mean": -119.1,
+      "std": 101.9,
+      "min": -395.2,
+      "p5": -308.6,
+      "p25": -182,
+      "median": -95.3,
+      "p75": -36.9,
+      "p95": 0,
+      "max": 6.7
+    },
+    "mvoRimDeltaTatMs": {
+      "count": 40,
+      "mean": -123.5,
+      "std": 135.5,
+      "min": -511.2,
+      "p5": -391.3,
+      "p25": -165.9,
+      "median": -94.6,
+      "p75": -12.2,
+      "p95": 0,
+      "max": 106.9
+    },
+    "mvoRimDeltaSlowZones": {
+      "count": 40,
+      "mean": -125.7,
+      "std": 121.4,
+      "min": -540,
+      "p5": -290.8,
+      "p25": -192.5,
+      "median": -95,
+      "p75": -37.7,
+      "p95": 0,
+      "max": 0
+    },
+    "mvoRimDeltaIsthmus": {
+      "count": 40,
+      "mean": -24.7,
+      "std": 18.5,
+      "min": -62,
+      "p5": -55.1,
+      "p25": -38.2,
+      "median": -22.5,
+      "p75": -8.7,
+      "p95": 0,
+      "max": 4
+    },
+    "mvoRimPositiveDeltaTatCases": 1,
+    "mvoRimNegativeDeltaTatCases": 31,
+    "mvoRimZeroDeltaTatCases": 8,
+    "commonHealthyRemoteDeltaTatMs": {
+      "count": 40,
+      "mean": -21.6,
+      "std": 54.7,
+      "min": -192.9,
+      "p5": -180.5,
+      "p25": 0,
+      "median": 0,
+      "p75": 0,
+      "p95": 0,
+      "max": 0.3
+    },
+    "commonHealthyRimDeltaTatMs": {
+      "count": 40,
+      "mean": -75.2,
+      "std": 135.2,
+      "min": -511.2,
+      "p5": -385.9,
+      "p25": -95.5,
+      "median": 0,
+      "p75": 0,
+      "p95": 0.6,
+      "max": 55.6
+    },
+    "commonHealthyRimPositiveCases": 2,
+    "commonHealthyRimNegativeCases": 17,
+    "commonHealthyRimZeroCases": 21
+  },
+  "anisotropySweepPathological": {
+    "tatIso1xMs": {
+      "count": 67,
+      "mean": 185,
+      "std": 19.9,
+      "min": 165.6,
+      "p5": 166,
+      "p25": 170.6,
+      "median": 178.5,
+      "p75": 195,
+      "p95": 226,
+      "max": 259.9
+    },
+    "tatAniso2xMs": {
+      "count": 67,
+      "mean": 172.7,
+      "std": 17.3,
+      "min": 157.6,
+      "p5": 157.7,
+      "p25": 160.1,
+      "median": 166.2,
+      "p75": 182,
+      "p95": 211,
+      "max": 233.4
+    },
+    "tatAniso3xMs": {
+      "count": 67,
+      "mean": 152.8,
+      "std": 16,
+      "min": 138.6,
+      "p5": 139.2,
+      "p25": 140.9,
+      "median": 147.2,
+      "p75": 161.6,
+      "p95": 185.8,
+      "max": 207.6
+    }
+  },
+  "stage2bMitchellSchaefferPde": {
+    "convergence": {
+      "schemaVersion": "bdcmr-ep-pde-convergence/v1",
+      "model": "Mitchell-Schaeffer monodomain (1D cable verification)",
+      "params": {
+        "tauInMs": 0.3,
+        "tauOutMs": 6,
+        "tauOpenMs": 120,
+        "tauCloseMs": 150,
+        "vGate": 0.13,
+        "diffLongMm2PerMs": 0.18,
+        "diffTransMm2PerMs": 0.045
+      },
+      "points": [
+        {
+          "dxMm": 2,
+          "dtMs": 0.08,
+          "nodes": 18,
+          "conductionVelocityCmS": 37.31,
+          "apd90Ms": 284.2,
+          "stabilityNumber": 0.0036,
+          "isStable": true
+        },
+        {
+          "dxMm": 1,
+          "dtMs": 0.08,
+          "nodes": 36,
+          "conductionVelocityCmS": 41.44,
+          "apd90Ms": 285,
+          "stabilityNumber": 0.0144,
+          "isStable": true
+        },
+        {
+          "dxMm": 0.5,
+          "dtMs": 0.08,
+          "nodes": 72,
+          "conductionVelocityCmS": 43.77,
+          "apd90Ms": 285.4,
+          "stabilityNumber": 0.0576,
+          "isStable": true
+        }
+      ],
+      "fineToMediumCvDiffPct": 5.32,
+      "fineToCoarseCvDiffPct": 14.76,
+      "converged": true,
+      "note": "Monodomain explicit finite-difference verification run locally in TypeScript. Does not replace 3D tetrahedral openCARP/Chaste benchmarks."
+    },
+    "representative2DCase": {
+      "caseId": "P001",
+      "ctrlActivatedFraction": 0.819,
+      "mvoActivatedFraction": 0.951,
+      "ctrlTatMs": 219.8,
+      "mvoTatMs": 196.4,
+      "deltaTatMs": -23.4,
+      "mvoBlockDetected": false
+    }
+  },
+  "stage3bSobolGlobalSensitivity": {
+    "schemaVersion": "bdcmr-ep-sobol-lhs/v1",
+    "substrateId": "border-zone-vt",
+    "seed": 20260417,
+    "baseSamplesN": 28,
+    "totalModelEvaluations": 168,
+    "outputMetric": "totalActivationTimeMs",
+    "outputDistribution": {
+      "count": 56,
+      "mean": 177.9,
+      "std": 15.7,
+      "min": 152.8,
+      "p5": 156.6,
+      "p25": 167.4,
+      "median": 174.7,
+      "p75": 187.7,
+      "p95": 208,
+      "max": 221.6
+    },
+    "totalVariance": 246.98,
+    "indices": [
+      {
+        "parameter": "borderCvScale",
+        "label": "Border-zone CV (±25%)",
+        "firstOrderSi": 0.993,
+        "totalOrderSTi": 0.783
+      },
+      {
+        "parameter": "anisotropyRatio",
+        "label": "Fiber anisotropy ratio",
+        "firstOrderSi": 0.14,
+        "totalOrderSTi": 0.123
+      },
+      {
+        "parameter": "radiusScale",
+        "label": "Contour radius jitter (±12%)",
+        "firstOrderSi": 0.152,
+        "totalOrderSTi": 0.098
+      },
+      {
+        "parameter": "borderErpDeltaMs",
+        "label": "Border-zone ERP (±20 ms)",
+        "firstOrderSi": 0,
+        "totalOrderSTi": 0
+      }
+    ],
+    "note": "Stratified Latin Hypercube + Saltelli/Jansen Sobol indices (clipped to [0, 1] for finite-sample readability). Quantifies global variance share under stated synthetic priors."
+  }
+}

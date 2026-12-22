@@ -13,6 +13,8 @@ export * from './services/qsre/tensorDeformationField';
 export * from './services/qsre/combinatorialTopology';
 export * from './services/qsre/qsreKernel';
 export * from './services/telemetry/electrophysiologySim';
+export * from './services/ep';
+export { EpLabWorkspace, EpHeartViewport3D, EpSignalStrip } from './components/ep';
 export { LiveECGMonitor } from './components/dashboard/LiveECGMonitor';
 export { TissueSimulationViewport } from './components/dashboard/TissueSimulationViewport';
 export { ElectrophysiologyPanel } from './components/dashboard/ElectrophysiologyPanel';

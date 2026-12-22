@@ -26,6 +26,7 @@ export interface PersonaExtensionContext {
   imagingCase: ClinicalImagingCase;
   syncStatus: SyncEngineStatus;
   openMonitoring: () => void;
+  openEpMapping?: () => void;
   openTherapy: () => void;
   openReview: () => void;
   openAlerts: () => void;
@@ -44,7 +45,7 @@ type ExtensionRenderer = (context: PersonaExtensionContext, experience: PersonaE
 
 const extensions: Record<PersonaExtensionId, ExtensionRenderer> = {
   ATTENDING_DECISION: (context) => <AttendingDecisionPanel alerts={context.alerts} telemetryTimestamp={context.telemetryTimestamp} snapshotCount={context.snapshotCount} onOpenMonitoring={context.openMonitoring} onOpenReview={context.openReview} />,
-  ELECTROPHYSIOLOGY_FOCUS: (context) => <ElectrophysiologyFocusPanel cellular={context.cellular} pacing={context.pacing} onOpenTherapy={context.openTherapy} />,
+  ELECTROPHYSIOLOGY_FOCUS: (context) => <ElectrophysiologyFocusPanel cellular={context.cellular} pacing={context.pacing} onOpenTherapy={context.openTherapy} onOpenEpLab={context.openEpMapping} />,
   SYSTEM_HEALTH: (context, experience) => <SystemHealthPanel syncStatus={context.syncStatus} onOpenSyncConsole={context.openSyncConsole} onOpenIntegration={context.openIntegration} onOpenAudit={context.openAudit} mode={experience.role === 'INTEGRATION_ADMIN' ? 'INTEGRATION' : 'ENGINEERING'} />,
   AUDIT_EVIDENCE: (context) => <AuditEvidencePanel snapshotCount={context.snapshotCount} onOpenAudit={context.openAudit} onOpenSnapshots={context.openSnapshots} onOpenReport={context.openReport} />,
   BEDSIDE_MONITORING: (context) => <BedsideMonitoringPanel patient={context.patient} alerts={context.alerts} telemetryTimestamp={context.telemetryTimestamp} onOpenAlerts={context.openAlerts} onOpenReview={context.openReview} />,

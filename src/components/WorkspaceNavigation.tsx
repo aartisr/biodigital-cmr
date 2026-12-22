@@ -5,7 +5,7 @@ import { WorkspaceId, workspaceIds, workspaceMetadata } from '../types/workspace
 
 export const WorkspaceNavigation: React.FC<{ activeWorkspace: WorkspaceId; onChange: (workspace: WorkspaceId) => void; workspaces?: readonly WorkspaceId[] }> = ({ activeWorkspace, onChange, workspaces = workspaceIds }) => {
   const orderedWorkspaces = workspaceIds.filter((workspace) => workspaces.includes(workspace));
-  const primaryWorkspaceIds: readonly WorkspaceId[] = ['OVERVIEW', 'MONITORING', 'IMAGING', 'RESEARCH', 'REVIEW'];
+  const primaryWorkspaceIds: readonly WorkspaceId[] = ['OVERVIEW', 'MONITORING', 'EP_MAPPING', 'IMAGING', 'RESEARCH', 'REVIEW'];
   const primaryWorkspaces = primaryWorkspaceIds.filter((workspace) => orderedWorkspaces.includes(workspace));
   const advancedWorkspaces = orderedWorkspaces.filter((workspace) => !primaryWorkspaces.includes(workspace));
   const [isMoreOpen, setIsMoreOpen] = useState(false);

@@ -2,6 +2,7 @@ export type SimulationBoundaryKind =
   | 'ASSESSMENT'
   | 'REGENERATION'
   | 'SCHEMATIC_ANATOMY'
+  | 'EP_MAPPING'
   | 'PLATFORM'
   | 'TELEMETRY'
   | 'MATHEMATICAL_MODEL';
@@ -42,5 +43,10 @@ export const simulationBoundaryContent: Record<SimulationBoundaryKind, Simulatio
     label: 'Schematic anatomy',
     title: 'Research visualization',
     description: 'A simulated rendering that is not patient-specific anatomy without validated source imaging and review.',
+  },
+  EP_MAPPING: {
+    label: 'Simulation-only EP model',
+    title: 'Synthetic activation, re-entry, and virtual IEGM workbench',
+    description: 'Wavefront propagation, Eikonal isochronal maps, phase-singularity rotor detection, and ablation/Bio-Mesh comparisons run on a coarse procedural 2D manifold projected onto a schematic ventricle. Not validated for arrhythmia diagnosis or ablation planning.',
   },
 };

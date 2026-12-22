@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use BD-CMR or its Electrophysiology (EP) research module, please cite it using this metadata."
+title: "BD-CMR: Transparent Cardiovascular Simulation & Electrophysiology Research Platform"
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/aartisr/biodigital-cmr"
+abstract: >-
+  Open-source, simulation-only cardiovascular research platform coupling
+  de-identified cardiac MRI myocardial infarction masks (EMIDEC) with
+  reproducible Eikonal/excitable-media and Mitchell-Schaeffer monodomain
+  electrophysiology solvers, helical fiber anisotropy, Latin Hypercube / Sobol
+  global sensitivity analysis, and paired Common Random Numbers hypothesis testing.
+  Not intended for clinical diagnosis, ablation guidance, or treatment decisions.
+keywords:
+  - cardiac electrophysiology
+  - myocardial infarction
+  - microvascular obstruction
+  - no-reflow
+  - EMIDEC
+  - Mitchell-Schaeffer
+  - sensitivity analysis
+  - reproducible research
+authors:
+  - name: "BD-CMR Contributors"
+# Mint a Zenodo DOI upon creating the tagged archival release and add it here:
+# doi: 10.5281/zenodo.XXXXXXX
+version: 0.1.0-ep-research
+date-released: "2026-12-22"

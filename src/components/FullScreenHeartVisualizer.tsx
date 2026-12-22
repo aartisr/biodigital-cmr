@@ -439,7 +439,7 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
       </div>
 
       {/* Main Canvas Area: Interactive 3D Real Heart or 2D Story View with Callout Hotspots */}
-      <div className="relative flex-1 flex items-center justify-center bg-radial from-slate-900 via-slate-950 to-black p-0 overflow-hidden">
+      <div className="relative flex-1 min-h-0 flex items-center justify-center bg-radial from-slate-900 via-slate-950 to-black p-0 overflow-hidden">
         {dimensionMode === '3D' ? (
           <div className="w-full h-full relative">
             <Real3DHeartCanvas
@@ -464,15 +464,16 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
             />
           </div>
         ) : (
-          <div className="relative w-full h-full flex items-center justify-center p-4">
+          <div className="relative w-full h-full min-h-0 flex items-center justify-center p-3 sm:p-5">
             {/* Background Subtle Blood Flow Grid */}
             <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-25 pointer-events-none" />
 
-            {/* Large Anatomical Beating Heart SVG */}
-            <div className={`relative ${researchProjection ? 'h-full max-h-full max-w-full' : ''}`}>
+            {/* Large Anatomical Beating Heart SVG — constrained to fit both width and height */}
+            <div className="relative h-full w-full min-h-0 flex items-center justify-center">
           <svg
             viewBox="0 0 600 600"
-            className={`${researchProjection ? 'h-full w-auto max-w-full' : 'w-[85vw] max-w-[620px] h-auto'} drop-shadow-[0_20px_50px_rgba(225,29,72,0.25)]`}
+            preserveAspectRatio="xMidYMid meet"
+            className="h-full w-full max-h-[600px] max-w-[600px] drop-shadow-[0_20px_50px_rgba(225,29,72,0.25)]"
           >
             <defs>
               {/* Healthy Viable Myocardium Pink/Ruby Gradient */}

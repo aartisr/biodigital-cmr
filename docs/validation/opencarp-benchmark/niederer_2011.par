@@ -1,0 +1,40 @@
+# BD-CMR EP Verification Template — Adapted from Niederer et al. (2011)
+# Status: TEMPLATE ONLY (requires external openCARP installation to execute)
+# Geometry: 20 mm x 7 mm x 3 mm cuboid slab, stimulus 1.5 mm corner cube
+
+num_phys_regions = 1
+num_imp_regions  = 1
+
+# Monodomain Mitchell-Schaeffer ionic model
+imp_region[0].im       = MitchellSchaeffer
+imp_region[0].im_param = "tau_in=0.3,tau_out=6.0,tau_open=120.0,tau_close=150.0,V_gate=0.13"
+
+# Anisotropic longitudinal / transverse conductivity (matches DEFAULT_MS_PARAMS ratio 4:1)
+gregion[0].g_il = 0.18
+gregion[0].g_it = 0.045
+gregion[0].g_in = 0.045
+
+# Time integration
+tend = 360.0
+dt   = 20.0      # microseconds (0.02 ms)
+spacedt = 1.0    # output every 1 ms
+
+# Stimulus at corner (0..1.5 mm)^3
+num_stim = 1
+stimulus[0].stimtype = 0
+stimulus[0].start    = 0.0
+stimulus[0].duration = 2.0
+stimulus[0].strength = 85.0
+stimulus[0].x0 = 0.0
+stimulus[0].y0 = 0.0
+stimulus[0].z0 = 0.0
+stimulus[0].xd = 1500.0
+stimulus[0].yd = 1500.0
+stimulus[0].zd = 1500.0
+
+# Activation-time detection (50% upstroke)
+num_LATs = 1
+lats[0].measurand = 0
+lats[0].threshold = 0.5
+lats[0].mode      = 1
+lats[0].ID        = "LAT_50"
