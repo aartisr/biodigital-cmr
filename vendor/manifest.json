@@ -1,7 +1,7 @@
 {
   "schemaVersion": "ep-vendor/v1",
-  "sourceRepository": "https://github.com/aartisr/electro-physiology",
-  "sourceCommit": "9b4467170a01059f0576617c69dedb9862030b68",
+  "releaseTag": "v0.1.0",
+  "sourceCommit": "31eed1d01f9ca1fdf112b28fecab525241d57d05",
   "packages": [
     {
       "name": "@aartisr/ep-core",

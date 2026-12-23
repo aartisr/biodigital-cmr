@@ -2,7 +2,7 @@
 
 ## Current contract
 
-BD-CMR consumes three versioned first-party package tarballs from `vendor/`, pinned to electro-physiology commit `9b4467170a01059f0576617c69dedb9862030b68`. No package is published to a registry. A BD-CMR checkout can install and build without a sibling checkout, symlink, Git submodule or access to the EP website.
+BD-CMR consumes the three first-party package tarballs from formal release `v0.1.0`, pinned under `vendor/` by filename and SHA-256 hash. The release source commit is recorded in the vendor manifest. No package is published to a registry. A BD-CMR checkout can install and build without a sibling checkout, symlink, Git submodule or network access to the upstream project.
 
 | EP package | BD-CMR use |
 | --- | --- |
@@ -10,11 +10,11 @@ BD-CMR consumes three versioned first-party package tarballs from `vendor/`, pin
 | `@aartisr/ep-react` | Lazily loaded EP mapping workspace and Micro-ECG canvas. Package CSS loads alongside the component. `src/components/ep/index.ts` is a compatibility export. |
 | `@aartisr/research-theme` | Transitive theme styles for the EP workspace; the host passes `theme="night"` to match its current shell. |
 
-`src/features/dashboard/epPatientAdapter.ts` passes only the seven fields needed by the EP package. The `EP_MAPPING` registry ID, persona permissions, lazy loading and BD-CMR `SimulationBoundaryNotice` stay in the host. The monitoring canvas receives the existing structural `cellular` and `pacing` inputs. The copied EP engine, UI and separate research CLI implementation have been removed from BD-CMR; the canonical source, benchmarks, validation materials and methodology live in the [electro-physiology repository](https://github.com/aartisr/electro-physiology).
+`src/features/dashboard/epPatientAdapter.ts` passes only the seven fields needed by the EP package. The `EP_MAPPING` registry ID, persona permissions, lazy loading and BD-CMR `SimulationBoundaryNotice` stay in the host. The monitoring canvas receives the existing structural `cellular` and `pacing` inputs. The copied EP engine, UI and separate research CLI implementation have been removed from BD-CMR; the package archives are its only EP implementation dependency.
 
 ## Independent release and update
 
-Electro-physiology can change and deploy on its own. BD-CMR remains on its pinned tarballs until an intentional update. To upgrade, use the same package build/pack process described in [`vendor/README.md`](../vendor/README.md), record the new source commit and SHA-256 hashes, refresh the lockfile via corporate JFrog, and run the BD-CMR consumer gates. Do not replace the tarballs with a path to a sibling repository. The previous commit and tarballs remain the rollback path.
+Electro-physiology can change and deploy on its own. BD-CMR remains on its pinned release tarballs until an intentional update. To upgrade, verify the new tagged release and hashes, copy its archives as described in [`vendor/README.md`](../vendor/README.md), refresh the lockfile via corporate JFrog, and run the BD-CMR consumer gates. Do not replace the tarballs with a path to a sibling repository. The previous release tarballs and lockfile remain the rollback path.
 
 ## Install and deployment boundary
 
@@ -22,7 +22,7 @@ Local `npm ci` uses `.npmrc` to route third-party package reads through `tenant-
 
 ## Verification and open work
 
-- The EP tarballs match the recorded source commit and hashes.
+- The EP tarballs match formal release `v0.1.0` byte for byte and pass the local manifest and lockfile checks.
 - BD-CMR TypeScript checks, 147 automated tests, and the production Vite build passed after the consumer cutover.
 - A browser review of EP mapping and monitoring remains needed for WebGL fallback, keyboard operation, theme consistency and patient adapter display.
 - The root public API preserves EP exports through thin compatibility barrels. Downstream consumers should import from the standalone package for new work.
