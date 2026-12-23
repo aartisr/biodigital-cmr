@@ -7,25 +7,28 @@ This directory contains the reproducible configuration template to benchmark BD-
 ## How to run externally (Docker)
 
 ```bash
-# 1. Pull openCARP container image on a local Linux/macOS machine
-docker pull opencarp/opencarp:latest
+# 1. Run the turnkey mesh generation + openCARP benchmark script (dx = 0.5, 0.2, 0.1 mm)
+bash docs/validation/opencarp-benchmark/run_niederer_opencarp.sh
 
-# 2. Run the benchmark slab with the parameter template in this folder
-docker run --rm -v "$(pwd)":/work -w /work opencarp/opencarp:latest \
-  openCARP +F docs/validation/opencarp-benchmark/niederer_2011.par
+# 2. Export real activation times at P1..P8 and C (in ms) into:
+#    docs/validation/opencarp-benchmark/opencarp_lat_p1_p8.json
 
-# 3. Export activation times at P1..P8 and C (in ms) and compare using:
-#    compareActivationTimesAgainstReference('openCARP', refLatMs, candidateLatMs)
+# 3. Run the automated comparison CLI to emit comparison_report.json
+npm run validate:ep-opencarp -- docs/validation/opencarp-benchmark/opencarp_lat_p1_p8.json
 ```
 
 ## Required artifacts to close Stage 5a
 
 1. `opencarp_lat_p1_p8.json` — real activation times exported from `openCARP` at `dx = 0.5, 0.2, 0.1 mm`.
-2. `comparison_report.json` — output of `compareActivationTimesAgainstReference` reporting `maeMs`, `rmseMs`, `maxAbsErrorMs`, `meanBiasMs`, and `pearsonR`.
-3. `openCARP` version tag and exact commit SHA recorded alongside the output.
+2. `comparison_report.json` — output of `npm run validate:ep-opencarp` reporting `maeMs`, `rmseMs`, `maxAbsErrorMs`, `meanBiasMs`, and `pearsonR`.
+3. `runs/opencarp_version.txt` — exact `openCARP` version tag recorded automatically by `run_niederer_opencarp.sh`.
 
-## Required artifacts to close Stage 5b (PTB-XL)
+## Stage 5b status (PTB-XL 1.0.3 / PTB-XL+ 1.0.1) — Complete
 
-1. Download de-identified **PTB-XL** (`Wagner et al., Scientific Data, 2020`) from PhysioNet.
-2. Compute QRS duration & fragmentation statistics for normal (`NORM`) vs. anterior/inferior MI (`AMI`/`IMI`) subsets.
-3. Run `compareModeledMetricToExternalSummary` and document absolute and relative discrepancies honestly.
+Reproducible comparison executed against all `21,799` PhysioNet PTB-XL records (`21,497` paired GE 12SL / UniG QRS measurements) via:
+
+```bash
+PTBXL_DIR=/path/to/ptbxl npm run benchmark:ep-ptbxl
+```
+
+Real zero-PHI summary statistics and input SHA-256 checksums are saved in `docs/artifacts/ep-ptbxl-comparison-summary.json`.

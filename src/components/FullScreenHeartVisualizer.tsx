@@ -209,18 +209,22 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
 
-    const interval = setInterval(() => {
+    let dubTimer: number | null = null;
+    const interval = window.setInterval(() => {
       if (ctx.state === 'suspended') ctx.resume();
       // Lub (systole closure of AV valves)
       playHeartbeatThud(ctx, 65, 0.12, 0.15);
       // Dub (closure of semilunar valves 280ms later)
-      setTimeout(() => {
+      if (dubTimer !== null) window.clearTimeout(dubTimer);
+      dubTimer = window.setTimeout(() => {
         playHeartbeatThud(ctx, 80, 0.09, 0.12);
+        dubTimer = null;
       }, 260);
     }, (60 / (vitals.heartRateBpm || 72)) * 1000);
 
     return () => {
-      clearInterval(interval);
+      window.clearInterval(interval);
+      if (dubTimer !== null) window.clearTimeout(dubTimer);
       ctx.close().catch(() => {});
     };
   }, [isOpen, soundEnabled, vitals.heartRateBpm]);

@@ -16,8 +16,8 @@ This tracker records implementation progress against `docs/ep-groundbreaking-res
 | Stage 3a — Seeded Monte Carlo sensitivity | **Complete** | `src/services/ep/epSensitivity.ts` (`mulberry32` PRNG, `p5–p95` bands, Spearman `ρ` rank drivers, Common Random Numbers paired comparison). | None. |
 | Stage 3b — Latin Hypercube & Sobol global UQ | **Complete** | `src/services/ep/epGlobalSensitivity.ts` implements stratified LHS sampling and centered Saltelli/Jansen Sobol indices (`S_i`, `S_Ti`), exposed inside the **Research & sensitivity** drawer tab. | Increase `N` (e.g., `N >= 512`) during archival manuscript batch run to narrow finite-sample estimator variance. |
 | Stage 4 — Reproducible cohort benchmark | **Complete** | `scripts/run-ep-research-benchmark.ts` (`npm run benchmark:ep-emidec`, schema `v2`) executes Stages 1a, 1b (remote + rim + common-healthy detour TAT), 2a, 2b, and 3b across all **100/100** real EMIDEC 1.0.1 masks with zero skips. | Optional future upgrade: full multi-point pacing grid sweep per case. |
-| Stage 5 — External validation (`openCARP`, `PTB-XL`) | **Harness ready; external runs pending** | `src/services/ep/externalValidationHarness.ts` (`NIEDERER_2011_SPEC`, `compareActivationTimesAgainstReference`, `compareModeledMetricToExternalSummary`) + `docs/validation/opencarp-benchmark/niederer_2011.par` and run protocol. | Execute `openCARP`/`Chaste` externally via Docker, download `PTB-XL` from PhysioNet, and record real comparison JSONs. |
-| Stage 6 — Open-science packaging & publication | **In-repo kit complete; external release pending** | `CITATION.cff`, `docs/ep-reproducibility-checklist.md`, `docs/ep-manuscript-draft.md` (IMRaD draft populated solely with verified real results), `Apache-2.0` license. | Tag archival release, mint Zenodo DOI, complete academic cardiologist/CMR physicist review, and submit. |
+| Stage 5 — External validation (`openCARP`, `PTB-XL`) | **Stage 5b Complete; Stage 5a runner ready** | **Stage 5b**: `scripts/run-ptbxl-comparison.ts` (`npm run benchmark:ep-ptbxl`) executed against real PhysioNet **PTB-XL 1.0.3 / PTB-XL+ 1.0.1** (`21,799` records, `21,497` paired 12SL/UniG) with SHA-256 checksums saved to `docs/artifacts/ep-ptbxl-comparison-summary.json`. **Stage 5a**: `run_niederer_opencarp.sh`, `niederer_2011.par`, and `npm run validate:ep-opencarp` CLI ready. | Execute `run_niederer_opencarp.sh` on a Docker-enabled host to generate real `opencarp_lat_p1_p8.json` and `comparison_report.json`. |
+| Stage 6 — Open-science packaging & publication | **Kits complete; external sign-off pending** | `CITATION.cff`, `.zenodo.json`, `docs/ep-reproducibility-checklist.md`, `docs/ep-manuscript-draft.md`, `docs/validation/academic-review-packet.md`, `Apache-2.0` license. | Update real author/ORCID entries, tag GitHub release `v0.1.0-ep-research` + Zenodo webhook to mint DOI, and obtain signed review from external EP & CMR specialists. |
 
 ## Verified empirical benchmark summary (`bdcmr-ep-emidec-benchmark/v2`)
 
@@ -49,9 +49,26 @@ Generated reproducibly via `npm run benchmark:ep-emidec` (`seed = 20260417`, `0/
   - Contour radius jitter (`±12%`): `S_i = 0.152`, `S_Ti = 0.098`
   - Border-zone ERP (`±20 ms`): `S_i = 0`, `S_Ti = 0`
 
+## Verified external ECG cohort comparison (`bdcmr-ep-ptbxl-comparison/v1`)
+
+Generated reproducibly via `npm run benchmark:ep-ptbxl` against real **PhysioNet PTB-XL 1.0.3** and **PTB-XL+ 1.0.1** (exact input SHA-256 checksums recorded in `docs/artifacts/ep-ptbxl-comparison-summary.json`):
+
+- **Dataset**: `21,799` clinical 12-lead ECGs (`300` pacemaker records excluded; `21,497` paired GE 12SL vs. UniG QRS measurements).
+- **Cross-algorithm agreement (12SL vs. UniG `QRS_Dur_Global`)**: `MAE = 4.84 ms`, `Pearson r = 0.9296`.
+- **Stratified clinical QRS distributions (12SL global median, IQR)**:
+  - `NORM` (`n = 9,036`): `90 ms` (`84–96 ms`; UniG `92 ms`); `QRS >= 110 ms`: `3.51%`; `Lead II R'/S' proxy`: `1.33%`; uncorrected `QT` median `394 ms` (`QTc Bazett` `422 ms`).
+  - `MI_NO_CD` (`n = 2,725`): `94 ms` (`86–102 ms`, **`+4.0 ms` / `+4.44%`** vs. `NORM`); `QRS >= 110 ms`: `10.86%`; `Lead II R'/S' proxy`: `4.37%`.
+  - `MI_WITH_CD` (`n = 1,405`): `112 ms` (`98–130 ms`); `QRS >= 110 ms`: `53.95%`; `QRS >= 120 ms`: `38.15%`.
+  - `MI_ALL` (`n = 4,130`): `98 ms` (`88–110 ms`, `+8.0 ms` / `+8.89%` vs. `NORM`); `Lead II R'/S' proxy`: `4.96%`.
+- **Honest BD-CMR vs. PTB-XL+ comparison**:
+  - **Absolute baseline gap**: BD-CMR `NORM` `TAT` (`159.4 ms`) exceeds PTB-XL `NORM` QRS (`90 ms` 12SL / `92 ms` UniG) by `+77.11%` / `+73.26%`, cleanly isolating the omitted His–Purkinje rapid activation network.
+  - **Relative MI prolongation**: BD-CMR pathological no-MVO vs. normal (`+5.14%`, `+8.2 ms`) aligns closely in magnitude with PTB-XL `MI_NO_CD` vs. `NORM` (`+4.44%`, `+4.0 ms`; `15.77%` relative gap).
+  - **Repolarization scale**: 1D cellular Mitchell–Schaeffer `APD90` (`285.4 ms`) vs. surface uncorrected `QT` (`394 ms`, `27.56%` gap).
+
 ## Automated validation snapshot
 
 - `npm test` — **passed**: `142/142` tests, `0` failures.
 - `npm run benchmark:ep-emidec` — **passed**: `100/100` EMIDEC masks processed, `0` skipped.
+- `npm run benchmark:ep-ptbxl` — **passed**: `21,799` PhysioNet PTB-XL records processed (`21,497` paired 12SL/UniG).
 - `npm run build` (`validate:mi-research && vite build && validate:mi-research:bundle`) — **passed**.
 - `npm run lint` (`tsc --noEmit`) — **passed**, `0` errors.

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { Material } from 'three';
-import { getAnatomicalHeartPoint, DEFAULT_HEART_SURFACE_PARAMETERS } from '../../features/imaging/anatomy/heartSurfaceGeometry';
-import * as THREE from '../../lib/threeRuntime';
+import { getAnatomicalHeartPoint, DEFAULT_HEART_SURFACE_PARAMETERS } from './heartManifold';
+import * as THREE from './epThreeRuntime';
 import type {
   EpIsochronalMap,
   EpMapLayer,
@@ -156,7 +156,7 @@ export const EpHeartViewport3D = ({
   const rotorsRef = useRef(rotors);
   const showProbesRef = useRef(showProbes);
   const onPickRef = useRef(onSurfacePick);
-  const rotationRef = useRef({ x: 0.16, y: -0.62, zoom: 24.5 });
+  const rotationRef = useRef({ x: 0.16, y: -0.62, zoom: 28.5 });
 
   gridRef.current = grid;
   isoRef.current = isochronal;
@@ -169,7 +169,7 @@ export const EpHeartViewport3D = ({
   onPickRef.current = onSurfacePick;
 
   useEffect(() => {
-    rotationRef.current = { x: 0.16, y: -0.62, zoom: 24.5 };
+    rotationRef.current = { x: 0.16, y: -0.62, zoom: 28.5 };
   }, [resetToken]);
 
   useEffect(() => {
@@ -205,11 +205,13 @@ export const EpHeartViewport3D = ({
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 200);
-      camera.position.set(0, -1.6, rotationRef.current.zoom);
+      camera.position.set(0, 0, rotationRef.current.zoom);
+      camera.lookAt(0, 0, 0);
 
       const heartGroup = new THREE.Group();
-      heartGroup.position.set(0, 1.8, 0);
       scene.add(heartGroup);
+      const heartPivotOffset = new THREE.Group();
+      heartGroup.add(heartPivotOffset);
 
       // Studio lighting rig
       scene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
@@ -236,7 +238,7 @@ export const EpHeartViewport3D = ({
       });
       disposableMats.push(heartMat);
       const heartMesh = new THREE.Mesh(meshGeo, heartMat);
-      heartGroup.add(heartMesh);
+      heartPivotOffset.add(heartMesh);
 
       // Subtle anatomical basal silhouette (aortic arch + atrial crown) for unmistakable cardiac read
       const archCurve = new THREE.CatmullRomCurve3([
@@ -255,7 +257,7 @@ export const EpHeartViewport3D = ({
       });
       disposableGeos.push(archGeo);
       disposableMats.push(vesselMat);
-      heartGroup.add(new THREE.Mesh(archGeo, vesselMat));
+      heartPivotOffset.add(new THREE.Mesh(archGeo, vesselMat));
 
       // Subtle basal cap ring so the LV base reads finished from elevated camera angles
       const capPoints: THREE.Vector3[] = [];
@@ -266,7 +268,7 @@ export const EpHeartViewport3D = ({
       const capMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.6 });
       disposableGeos.push(capGeo);
       disposableMats.push(capMat);
-      heartGroup.add(new THREE.Line(capGeo, capMat));
+      heartPivotOffset.add(new THREE.Line(capGeo, capMat));
 
       // LAD-like subtle coronary reference trace for spatial orientation
       const ladPoints: THREE.Vector3[] = [];
@@ -279,7 +281,15 @@ export const EpHeartViewport3D = ({
       const ladMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.55 });
       disposableGeos.push(ladGeo);
       disposableMats.push(ladMat);
-      heartGroup.add(new THREE.Mesh(ladGeo, ladMat));
+      heartPivotOffset.add(new THREE.Mesh(ladGeo, ladMat));
+
+      // Center the sculpted heart & arch around the rotation origin so orbiting never swings off-screen
+      const heartBounds = new THREE.Box3().setFromObject(heartPivotOffset);
+      if (!heartBounds.isEmpty()) {
+        const heartCenter = new THREE.Vector3();
+        heartBounds.getCenter(heartCenter);
+        heartPivotOffset.position.copy(heartCenter).negate();
+      }
 
       // Pacing site beacon
       const paceGeo = new THREE.SphereGeometry(0.30, 16, 16);
@@ -290,8 +300,8 @@ export const EpHeartViewport3D = ({
       disposableMats.push(paceMat, paceRingMat);
       const paceMarker = new THREE.Mesh(paceGeo, paceMat);
       const paceRing = new THREE.Mesh(paceRingGeo, paceRingMat);
-      heartGroup.add(paceMarker);
-      heartGroup.add(paceRing);
+      heartPivotOffset.add(paceMarker);
+      heartPivotOffset.add(paceRing);
 
       // Virtual catheter probe markers (pool of 6)
       const probeGeo = new THREE.SphereGeometry(0.20, 12, 12);
@@ -302,7 +312,7 @@ export const EpHeartViewport3D = ({
         disposableMats.push(mat);
         const m = new THREE.Mesh(probeGeo, mat);
         m.visible = false;
-        heartGroup.add(m);
+        heartPivotOffset.add(m);
         probeMeshes.push(m);
       }
 
@@ -315,7 +325,7 @@ export const EpHeartViewport3D = ({
         disposableMats.push(mat);
         const m = new THREE.Mesh(rotorGeo, mat);
         m.visible = false;
-        heartGroup.add(m);
+        heartPivotOffset.add(m);
         rotorMeshes.push(m);
       }
 
@@ -388,7 +398,7 @@ export const EpHeartViewport3D = ({
 
       const onWheel = (e: WheelEvent) => {
         e.preventDefault();
-        rotationRef.current.zoom = Math.max(15, Math.min(36, rotationRef.current.zoom + e.deltaY * 0.015));
+        rotationRef.current.zoom = Math.max(18, Math.min(44, rotationRef.current.zoom + e.deltaY * 0.015));
       };
 
       renderer.domElement.addEventListener('pointerdown', onPointerDown);
@@ -596,7 +606,7 @@ export const EpHeartViewport3D = ({
     else if (event.key === 'ArrowRight') rotationRef.current.y += 0.2;
     else if (event.key === 'ArrowUp') rotationRef.current.x = Math.max(-0.95, rotationRef.current.x - 0.16);
     else if (event.key === 'ArrowDown') rotationRef.current.x = Math.min(1.05, rotationRef.current.x + 0.16);
-    else if (event.key.toLowerCase() === 'r') rotationRef.current = { x: 0.16, y: -0.62, zoom: 24.5 };
+    else if (event.key.toLowerCase() === 'r') rotationRef.current = { x: 0.16, y: -0.62, zoom: 28.5 };
     else return;
     event.preventDefault();
   };
@@ -637,7 +647,7 @@ export const EpHeartViewport3D = ({
         </div>
         <button
           type="button"
-          onClick={() => { rotationRef.current = { x: 0.16, y: -0.62, zoom: 24.5 }; }}
+          onClick={() => { rotationRef.current = { x: 0.16, y: -0.62, zoom: 28.5 }; }}
           aria-label="Reset 3D camera"
           className="pointer-events-auto flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/90 px-2.5 text-[11px] font-medium text-slate-200 hover:border-slate-500 hover:text-white"
         >

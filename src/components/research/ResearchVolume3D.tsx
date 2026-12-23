@@ -74,13 +74,34 @@ export const ResearchVolume3D = ({ mask, labels, resetToken }: ResearchVolume3DP
       }
 
       if (group.children.length === 0) throw new Error('The mask does not contain any renderable regions.');
-      const axes = new THREE.AxesHelper(Math.max(10, maxDimension * 0.55));
+      const surfaceBox = new THREE.Box3().setFromObject(group);
+      const surfaceCenter = new THREE.Vector3();
+      const surfaceSize = new THREE.Vector3(10, 10, 10);
+      if (!surfaceBox.isEmpty()) {
+        surfaceBox.getCenter(surfaceCenter);
+        surfaceBox.getSize(surfaceSize);
+        group.children.forEach((child) => {
+          child.position.sub(surfaceCenter);
+        });
+      }
+      const maxSurfaceDim = Math.max(1, surfaceSize.x, surfaceSize.y, surfaceSize.z, maxDimension * 0.2);
+      const fovRad = THREE.MathUtils.degToRad(camera.fov);
+      const halfTanFov = Math.tan(fovRad / 2);
+      const distV = (surfaceSize.y * 1.45) / (2 * halfTanFov);
+      const distH = (surfaceSize.x * 1.45) / (2 * halfTanFov * Math.max(0.4, camera.aspect));
+      const fitDistance = Math.max(20, distV, distH) + surfaceSize.z * 0.55;
+      camera.position.set(0, 0, fitDistance);
+      camera.lookAt(0, 0, 0);
+      camera.updateProjectionMatrix();
+
+      const axes = new THREE.AxesHelper(Math.max(8, maxSurfaceDim * 0.6));
       const axisMaterials = Array.isArray(axes.material) ? axes.material : [axes.material];
       axisMaterials.forEach((material) => {
         material.transparent = true;
         material.opacity = 0.35;
       });
       group.add(axes);
+      group.rotation.set(0.18, -0.55, 0);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

@@ -1,4 +1,4 @@
-import type { NiftiVolume } from '../miResearch/niftiVolume';
+import type { EpMaskVolumeInput } from './epInputPorts';
 import { DEFAULT_EP_GRID } from './epPresets';
 import type { EpSubstrateConfig, EpTissueGrid, EpTissueType, EpUvCoord } from './epTypes';
 
@@ -102,7 +102,7 @@ const resolveSliceBasis = (affine: readonly number[]) => {
  */
 export function unwrapEmidecMaskToPolarGrid(
   caseId: string,
-  mask: NiftiVolume,
+  mask: EpMaskVolumeInput,
   options?: PolarUnwrapOptions,
 ): PolarUnwrapResult {
   if (mask.affineSource === 'pixdim' || mask.affineCode === 0) {

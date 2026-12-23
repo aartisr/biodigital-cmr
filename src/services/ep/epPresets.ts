@@ -1,4 +1,4 @@
-import type { PatientProfile } from '../../types/bdcmr';
+import type { EpPatientInput } from './epInputPorts';
 import type { EpProbeConfig, EpSubstrateConfig, EpSubstrateRegionInput } from './epTypes';
 
 export const DEFAULT_EP_GRID = {
@@ -225,7 +225,7 @@ export const EP_SUBSTRATE_PRESETS: readonly EpSubstrateConfig[] = [
  * scar area, tissue stiffness, and recovery progress) into an executable EP
  * substrate configuration.
  */
-export function buildSubstrateFromPatientProfile(patient: PatientProfile): EpSubstrateConfig {
+export function buildSubstrateFromPatientProfile(patient: EpPatientInput): EpSubstrateConfig {
   const scarFraction = Math.max(0.04, Math.min(0.45, patient.currentScarAreaCm2 / 85));
   const severity = Math.max(0.15, Math.min(1, patient.tissueStiffnessKPa / 38));
   const borderCv = Math.round(Math.max(14, 34 - severity * 18));

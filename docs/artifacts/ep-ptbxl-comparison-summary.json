@@ -1,0 +1,732 @@
+{
+  "schemaVersion": "bdcmr-ep-ptbxl-comparison/v1",
+  "disclaimer": "Population-level distribution comparison only. PTB-XL records are independent of EMIDEC patients; modeled BD-CMR TAT omits a His-Purkinje rapid conduction network and therefore systematically overestimates absolute QRS width while testing relative MI prolongation.",
+  "sources": {
+    "ptbxlDatabase": "https://physionet.org/files/ptb-xl/1.0.3/ptbxl_database.csv",
+    "scpStatements": "https://physionet.org/files/ptb-xl/1.0.3/scp_statements.csv",
+    "features12sl": "https://physionet.org/files/ptb-xl-plus/1.0.1/features/12sl_features.csv",
+    "featuresUnig": "https://physionet.org/files/ptb-xl-plus/1.0.1/features/unig_features.csv",
+    "citations": [
+      "Wagner P. et al., PTB-XL, a large publicly available electrocardiography dataset, Scientific Data (2020) 7:154",
+      "Strodthoff N. et al., PTB-XL+, a comprehensive electrocardiographic feature dataset, Scientific Data (2023) 10:279"
+    ],
+    "inputSha256": {
+      "ptbxl_database.csv": "7600de9c1b27d181d850b3c6038a35d7c3ddb6bb33b702e3a20252a6859d216b",
+      "scp_statements.csv": "ad05b0b1fcae83bb1230755ad9cfc7c96f303feddc08a4a9ad5bdc9ca63bac8f",
+      "12sl_features.csv": "cd805ec672c305d0d5079bb87c83d629b91cf3534ce18d3717a960998d5e8b29",
+      "unig_features.csv": "f95ab01df5c9ed329485fd811578f0c39eabb0667a36ec37c7dda427d9d8f5a5"
+    },
+    "emidecBenchmarkSchema": "bdcmr-ep-emidec-benchmark/v2"
+  },
+  "recordCounts": {
+    "totalDatabaseRows": 21799,
+    "excludedPacemakerRecords": 300,
+    "paired12slAndUnigQrsRecords": 21497
+  },
+  "crossAlgorithmAgreement": {
+    "metric": "QRS_Dur_Global (12SL vs. UniG, ms)",
+    "pairedCount": 21497,
+    "maeMs": 4.84,
+    "pearsonR": 0.9296
+  },
+  "cohortSelectionCriteria": {
+    "scpLikelihoodThreshold": 50,
+    "pacemakerExcluded": true,
+    "fragmentationProxyDefinition": "Operational automated proxy: presence of secondary R' or S' deflections (Rp_Amp_* or Sp_Amp_* != 0) in 12SL features; not a manual cardiologist fQRS adjudication."
+  },
+  "cohorts": {
+    "NORM": {
+      "totalRecords": 9036,
+      "qrs12slGlobalMs": {
+        "count": 9036,
+        "mean": 90.32,
+        "std": 9.85,
+        "min": 56,
+        "p5": 76,
+        "p25": 84,
+        "median": 90,
+        "p75": 96,
+        "p95": 106.5,
+        "max": 184
+      },
+      "qrsUnigGlobalMs": {
+        "count": 9036,
+        "mean": 91.82,
+        "std": 9.18,
+        "min": 52,
+        "p5": 78,
+        "p25": 86,
+        "median": 92,
+        "p75": 98,
+        "p95": 108,
+        "max": 152
+      },
+      "qrsUnigLeadIIMs": {
+        "count": 9036,
+        "mean": 77.2,
+        "std": 13.1,
+        "min": 30,
+        "p5": 56,
+        "p25": 68,
+        "median": 78,
+        "p75": 86,
+        "p95": 98,
+        "max": 134
+      },
+      "heartRateBpm": {
+        "count": 9036,
+        "mean": 70.25,
+        "std": 13.01,
+        "min": 35,
+        "p5": 52,
+        "p25": 61,
+        "median": 69,
+        "p75": 77,
+        "p95": 94,
+        "max": 152
+      },
+      "qtGlobalMs": {
+        "count": 9036,
+        "mean": 394.83,
+        "std": 30.18,
+        "min": 270,
+        "p5": 346,
+        "p25": 376,
+        "median": 394,
+        "p75": 414,
+        "p95": 446,
+        "max": 546
+      },
+      "qtcBazettMs": {
+        "count": 9036,
+        "mean": 422.3,
+        "std": 23.16,
+        "min": 343,
+        "p5": 385,
+        "p25": 406,
+        "median": 422,
+        "p75": 438,
+        "p95": 461,
+        "max": 576
+      },
+      "qrsGte110Pct": 3.51,
+      "qrsGte120Pct": 0.45,
+      "leadIIFragmentationProxyPct": 1.33,
+      "multiLeadFragmentationProxyPct": 12.27
+    },
+    "MI_ALL": {
+      "totalRecords": 4130,
+      "qrs12slGlobalMs": {
+        "count": 4130,
+        "mean": 101.28,
+        "std": 19.65,
+        "min": 54,
+        "p5": 76,
+        "p25": 88,
+        "median": 98,
+        "p75": 110,
+        "p95": 144,
+        "max": 208
+      },
+      "qrsUnigGlobalMs": {
+        "count": 4130,
+        "mean": 103.89,
+        "std": 19.48,
+        "min": 60,
+        "p5": 80,
+        "p25": 90,
+        "median": 100,
+        "p75": 112,
+        "p95": 146,
+        "max": 210
+      },
+      "qrsUnigLeadIIMs": {
+        "count": 4129,
+        "mean": 90.11,
+        "std": 22.07,
+        "min": 32,
+        "p5": 58,
+        "p25": 76,
+        "median": 88,
+        "p75": 102,
+        "p95": 134,
+        "max": 202
+      },
+      "heartRateBpm": {
+        "count": 4130,
+        "mean": 76.76,
+        "std": 18.14,
+        "min": 31,
+        "p5": 53,
+        "p25": 64,
+        "median": 74,
+        "p75": 87,
+        "p95": 110,
+        "max": 185
+      },
+      "qtGlobalMs": {
+        "count": 4129,
+        "mean": 396.4,
+        "std": 44.01,
+        "min": 210,
+        "p5": 326,
+        "p25": 368,
+        "median": 396,
+        "p75": 422,
+        "p95": 470,
+        "max": 654
+      },
+      "qtcBazettMs": {
+        "count": 4128,
+        "mean": 440.36,
+        "std": 34.87,
+        "min": 334,
+        "p5": 390,
+        "p25": 417,
+        "median": 438,
+        "p75": 460,
+        "p95": 499.65,
+        "max": 748
+      },
+      "qrsGte110Pct": 25.52,
+      "qrsGte120Pct": 14.96,
+      "leadIIFragmentationProxyPct": 4.96,
+      "multiLeadFragmentationProxyPct": 15.59
+    },
+    "MI_NO_CD": {
+      "totalRecords": 2725,
+      "qrs12slGlobalMs": {
+        "count": 2725,
+        "mean": 94.32,
+        "std": 12.49,
+        "min": 54,
+        "p5": 76,
+        "p25": 86,
+        "median": 94,
+        "p75": 102,
+        "p95": 114,
+        "max": 166
+      },
+      "qrsUnigGlobalMs": {
+        "count": 2725,
+        "mean": 97.01,
+        "std": 12.43,
+        "min": 62,
+        "p5": 78,
+        "p25": 88,
+        "median": 96,
+        "p75": 104,
+        "p95": 118,
+        "max": 162
+      },
+      "qrsUnigLeadIIMs": {
+        "count": 2724,
+        "mean": 82.66,
+        "std": 16.24,
+        "min": 32,
+        "p5": 56,
+        "p25": 72,
+        "median": 82,
+        "p75": 94,
+        "p95": 108,
+        "max": 162
+      },
+      "heartRateBpm": {
+        "count": 2725,
+        "mean": 75.34,
+        "std": 17.49,
+        "min": 32,
+        "p5": 52.2,
+        "p25": 63,
+        "median": 72,
+        "p75": 85,
+        "p95": 108,
+        "max": 174
+      },
+      "qtGlobalMs": {
+        "count": 2724,
+        "mean": 395.02,
+        "std": 41.88,
+        "min": 210,
+        "p5": 328,
+        "p25": 369.5,
+        "median": 394,
+        "p75": 420,
+        "p95": 466,
+        "max": 622
+      },
+      "qtcBazettMs": {
+        "count": 2723,
+        "mean": 435.07,
+        "std": 32.97,
+        "min": 334,
+        "p5": 388,
+        "p25": 414,
+        "median": 433,
+        "p75": 453,
+        "p95": 488.9,
+        "max": 748
+      },
+      "qrsGte110Pct": 10.86,
+      "qrsGte120Pct": 3.01,
+      "leadIIFragmentationProxyPct": 4.37,
+      "multiLeadFragmentationProxyPct": 11.3
+    },
+    "MI_WITH_CD": {
+      "totalRecords": 1405,
+      "qrs12slGlobalMs": {
+        "count": 1405,
+        "mean": 114.79,
+        "std": 23.57,
+        "min": 54,
+        "p5": 82,
+        "p25": 98,
+        "median": 112,
+        "p75": 130,
+        "p95": 156,
+        "max": 208
+      },
+      "qrsUnigGlobalMs": {
+        "count": 1405,
+        "mean": 117.24,
+        "std": 23.35,
+        "min": 60,
+        "p5": 84,
+        "p25": 100,
+        "median": 114,
+        "p75": 134,
+        "p95": 160,
+        "max": 210
+      },
+      "qrsUnigLeadIIMs": {
+        "count": 1405,
+        "mean": 104.54,
+        "std": 24.59,
+        "min": 34,
+        "p5": 66,
+        "p25": 88,
+        "median": 104,
+        "p75": 120,
+        "p95": 148,
+        "max": 202
+      },
+      "heartRateBpm": {
+        "count": 1405,
+        "mean": 79.51,
+        "std": 19.02,
+        "min": 31,
+        "p5": 55,
+        "p25": 66,
+        "median": 78,
+        "p75": 90,
+        "p95": 113.8,
+        "max": 185
+      },
+      "qtGlobalMs": {
+        "count": 1405,
+        "mean": 399.09,
+        "std": 47.76,
+        "min": 234,
+        "p5": 324,
+        "p25": 368,
+        "median": 398,
+        "p75": 428,
+        "p95": 476,
+        "max": 654
+      },
+      "qtcBazettMs": {
+        "count": 1405,
+        "mean": 450.62,
+        "std": 36.16,
+        "min": 345,
+        "p5": 396.2,
+        "p25": 427,
+        "median": 448,
+        "p75": 472,
+        "p95": 512.8,
+        "max": 627
+      },
+      "qrsGte110Pct": 53.95,
+      "qrsGte120Pct": 38.15,
+      "leadIIFragmentationProxyPct": 6.12,
+      "multiLeadFragmentationProxyPct": 23.91
+    },
+    "AMI": {
+      "totalRecords": 2555,
+      "qrs12slGlobalMs": {
+        "count": 2555,
+        "mean": 101.85,
+        "std": 20.87,
+        "min": 54,
+        "p5": 76,
+        "p25": 88,
+        "median": 98,
+        "p75": 110,
+        "p95": 146,
+        "max": 208
+      },
+      "qrsUnigGlobalMs": {
+        "count": 2555,
+        "mean": 104.15,
+        "std": 20.84,
+        "min": 62,
+        "p5": 80,
+        "p25": 90,
+        "median": 100,
+        "p75": 112,
+        "p95": 150,
+        "max": 210
+      },
+      "qrsUnigLeadIIMs": {
+        "count": 2555,
+        "mean": 91.03,
+        "std": 23.46,
+        "min": 32,
+        "p5": 58,
+        "p25": 74,
+        "median": 88,
+        "p75": 104,
+        "p95": 138,
+        "max": 202
+      },
+      "heartRateBpm": {
+        "count": 2555,
+        "mean": 77.23,
+        "std": 18.58,
+        "min": 32,
+        "p5": 53,
+        "p25": 64,
+        "median": 74,
+        "p75": 88,
+        "p95": 112,
+        "max": 185
+      },
+      "qtGlobalMs": {
+        "count": 2554,
+        "mean": 395.98,
+        "std": 45.77,
+        "min": 210,
+        "p5": 324,
+        "p25": 366,
+        "median": 394,
+        "p75": 424,
+        "p95": 472,
+        "max": 654
+      },
+      "qtcBazettMs": {
+        "count": 2553,
+        "mean": 440.91,
+        "std": 35.8,
+        "min": 345,
+        "p5": 388,
+        "p25": 417,
+        "median": 438,
+        "p75": 462,
+        "p95": 501,
+        "max": 636
+      },
+      "qrsGte110Pct": 26.5,
+      "qrsGte120Pct": 16.56,
+      "leadIIFragmentationProxyPct": 4.58,
+      "multiLeadFragmentationProxyPct": 15.62
+    },
+    "IMI": {
+      "totalRecords": 2240,
+      "qrs12slGlobalMs": {
+        "count": 2240,
+        "mean": 101.01,
+        "std": 18.86,
+        "min": 54,
+        "p5": 76,
+        "p25": 88,
+        "median": 98,
+        "p75": 110,
+        "p95": 140.1,
+        "max": 208
+      },
+      "qrsUnigGlobalMs": {
+        "count": 2240,
+        "mean": 103.94,
+        "std": 18.56,
+        "min": 62,
+        "p5": 80,
+        "p25": 92,
+        "median": 100,
+        "p75": 112,
+        "p95": 144,
+        "max": 210
+      },
+      "qrsUnigLeadIIMs": {
+        "count": 2239,
+        "mean": 89.32,
+        "std": 20.94,
+        "min": 34,
+        "p5": 58,
+        "p25": 76,
+        "median": 88,
+        "p75": 102,
+        "p95": 128,
+        "max": 186
+      },
+      "heartRateBpm": {
+        "count": 2240,
+        "mean": 76.6,
+        "std": 17.65,
+        "min": 31,
+        "p5": 54,
+        "p25": 64,
+        "median": 74,
+        "p75": 86,
+        "p95": 108,
+        "max": 174
+      },
+      "qtGlobalMs": {
+        "count": 2240,
+        "mean": 396.69,
+        "std": 43.1,
+        "min": 234,
+        "p5": 328,
+        "p25": 370,
+        "median": 396,
+        "p75": 422,
+        "p95": 470,
+        "max": 644
+      },
+      "qtcBazettMs": {
+        "count": 2240,
+        "mean": 440.59,
+        "std": 35.08,
+        "min": 345,
+        "p5": 391,
+        "p25": 417,
+        "median": 438,
+        "p75": 460,
+        "p95": 499,
+        "max": 748
+      },
+      "qrsGte110Pct": 25.27,
+      "qrsGte120Pct": 14.02,
+      "leadIIFragmentationProxyPct": 5.63,
+      "multiLeadFragmentationProxyPct": 15.22
+    },
+    "AMI_NO_CD": {
+      "totalRecords": 1559,
+      "qrs12slGlobalMs": {
+        "count": 1559,
+        "mean": 93.35,
+        "std": 12.31,
+        "min": 58,
+        "p5": 74,
+        "p25": 86,
+        "median": 92,
+        "p75": 102,
+        "p95": 114,
+        "max": 166
+      },
+      "qrsUnigGlobalMs": {
+        "count": 1559,
+        "mean": 95.58,
+        "std": 12.39,
+        "min": 62,
+        "p5": 78,
+        "p25": 86,
+        "median": 94,
+        "p75": 104,
+        "p95": 116,
+        "max": 152
+      },
+      "qrsUnigLeadIIMs": {
+        "count": 1559,
+        "mean": 81.7,
+        "std": 16.33,
+        "min": 32,
+        "p5": 54,
+        "p25": 72,
+        "median": 82,
+        "p75": 92,
+        "p95": 108,
+        "max": 148
+      },
+      "heartRateBpm": {
+        "count": 1559,
+        "mean": 75.44,
+        "std": 17.81,
+        "min": 32,
+        "p5": 52,
+        "p25": 63,
+        "median": 72,
+        "p75": 86,
+        "p95": 109.1,
+        "max": 154
+      },
+      "qtGlobalMs": {
+        "count": 1558,
+        "mean": 394.52,
+        "std": 43.51,
+        "min": 210,
+        "p5": 324,
+        "p25": 368,
+        "median": 394,
+        "p75": 422,
+        "p95": 470,
+        "max": 574
+      },
+      "qtcBazettMs": {
+        "count": 1557,
+        "mean": 434.49,
+        "std": 33.18,
+        "min": 346,
+        "p5": 385.8,
+        "p25": 412,
+        "median": 433,
+        "p75": 454,
+        "p95": 489,
+        "max": 636
+      },
+      "qrsGte110Pct": 9.43,
+      "qrsGte120Pct": 2.37,
+      "leadIIFragmentationProxyPct": 4.11,
+      "multiLeadFragmentationProxyPct": 11.74
+    },
+    "IMI_NO_CD": {
+      "totalRecords": 1600,
+      "qrs12slGlobalMs": {
+        "count": 1600,
+        "mean": 95.4,
+        "std": 12.84,
+        "min": 54,
+        "p5": 76,
+        "p25": 86,
+        "median": 94,
+        "p75": 104,
+        "p95": 118,
+        "max": 156
+      },
+      "qrsUnigGlobalMs": {
+        "count": 1600,
+        "mean": 98.39,
+        "std": 12.68,
+        "min": 62,
+        "p5": 80,
+        "p25": 90,
+        "median": 98,
+        "p75": 106,
+        "p95": 120,
+        "max": 162
+      },
+      "qrsUnigLeadIIMs": {
+        "count": 1599,
+        "mean": 83.69,
+        "std": 16.59,
+        "min": 34,
+        "p5": 56,
+        "p25": 74,
+        "median": 84,
+        "p75": 94,
+        "p95": 110,
+        "max": 162
+      },
+      "heartRateBpm": {
+        "count": 1600,
+        "mean": 75.64,
+        "std": 17.18,
+        "min": 35,
+        "p5": 53,
+        "p25": 63,
+        "median": 73,
+        "p75": 85,
+        "p95": 107.05,
+        "max": 174
+      },
+      "qtGlobalMs": {
+        "count": 1600,
+        "mean": 394.95,
+        "std": 40.93,
+        "min": 266,
+        "p5": 329.9,
+        "p25": 370,
+        "median": 394,
+        "p75": 420,
+        "p95": 464,
+        "max": 622
+      },
+      "qtcBazettMs": {
+        "count": 1600,
+        "mean": 436.17,
+        "std": 33.82,
+        "min": 346,
+        "p5": 389,
+        "p25": 414,
+        "median": 434,
+        "p75": 454,
+        "p95": 489.05,
+        "max": 748
+      },
+      "qrsGte110Pct": 13.06,
+      "qrsGte120Pct": 4.13,
+      "leadIIFragmentationProxyPct": 4.81,
+      "multiLeadFragmentationProxyPct": 10.44
+    }
+  },
+  "relativeProlongation": {
+    "bdcmrPathNoMvoVsNormalMs": 8.2,
+    "bdcmrPathNoMvoVsNormalPct": 5.14,
+    "ptbxlMiNoCdVsNorm12slMs": 4,
+    "ptbxlMiNoCdVsNorm12slPct": 4.44,
+    "ptbxlMiAllVsNorm12slMs": 8,
+    "ptbxlMiAllVsNorm12slPct": 8.89,
+    "ptbxlNormQtcBazettMedianMs": 422
+  },
+  "harnessComparisons": [
+    {
+      "schemaVersion": "bdcmr-ep-ecg-comparison/v1",
+      "externalDatasetName": "PhysioNet PTB-XL 1.0.3 / PTB-XL+ 1.0.1 (12SL)",
+      "metricName": "NORM total activation time vs. global QRS duration (ms)",
+      "modeledMedian": 159.4,
+      "externalMedian": 90,
+      "relativeGapPct": 77.11,
+      "notes": "Requires documented lead geometry and matched cohort inclusion criteria before interpreting alignment as validation."
+    },
+    {
+      "schemaVersion": "bdcmr-ep-ecg-comparison/v1",
+      "externalDatasetName": "PhysioNet PTB-XL 1.0.3 / PTB-XL+ 1.0.1 (UniG)",
+      "metricName": "NORM total activation time vs. global QRS duration (ms)",
+      "modeledMedian": 159.4,
+      "externalMedian": 92,
+      "relativeGapPct": 73.26,
+      "notes": "Requires documented lead geometry and matched cohort inclusion criteria before interpreting alignment as validation."
+    },
+    {
+      "schemaVersion": "bdcmr-ep-ecg-comparison/v1",
+      "externalDatasetName": "PhysioNet PTB-XL 1.0.3 / PTB-XL+ 1.0.1 (12SL)",
+      "metricName": "MI (no CD) median QRS duration vs. BD-CMR pathological no-MVO TAT (ms)",
+      "modeledMedian": 167.6,
+      "externalMedian": 94,
+      "relativeGapPct": 78.3,
+      "notes": "Requires documented lead geometry and matched cohort inclusion criteria before interpreting alignment as validation."
+    },
+    {
+      "schemaVersion": "bdcmr-ep-ecg-comparison/v1",
+      "externalDatasetName": "PhysioNet PTB-XL 1.0.3 / PTB-XL+ 1.0.1 (12SL)",
+      "metricName": "Relative MI (no CD) vs. NORM prolongation (%)",
+      "modeledMedian": 5.14,
+      "externalMedian": 4.44,
+      "relativeGapPct": 15.77,
+      "notes": "Requires documented lead geometry and matched cohort inclusion criteria before interpreting alignment as validation."
+    },
+    {
+      "schemaVersion": "bdcmr-ep-ecg-comparison/v1",
+      "externalDatasetName": "PhysioNet PTB-XL 1.0.3 / PTB-XL+ 1.0.1 (12SL)",
+      "metricName": "Mitchell-Schaeffer 1D APD90 vs. NORM uncorrected QT interval (ms)",
+      "modeledMedian": 285.4,
+      "externalMedian": 394,
+      "relativeGapPct": 27.56,
+      "notes": "Requires documented lead geometry and matched cohort inclusion criteria before interpreting alignment as validation."
+    }
+  ],
+  "interpretationNotes": [
+    "Absolute baseline gap (~70+ ms) reflects single-site epicardial/surface Eikonal pacing in BD-CMR versus rapid bilateral His-Purkinje activation in human 12-lead ECGs.",
+    "Excluding concomitant conduction disturbances (CD: LBBB/RBBB/fascicular blocks) isolates infarct-related QRS widening from macro-branch block.",
+    "Mitchell-Schaeffer 1D APD90 (285.4 ms) is a cellular repolarization duration, whereas surface QT reflects ventricular activation plus dispersion of repolarization."
+  ]
+}

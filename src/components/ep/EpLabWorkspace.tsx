@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Activity,
   Check,
@@ -18,7 +18,6 @@ import {
   Upload,
   Zap,
 } from 'lucide-react';
-import type { PatientProfile } from '../../types/bdcmr';
 import {
   DEFAULT_EP_PROBES,
   EP_SUBSTRATE_PRESETS,
@@ -41,23 +40,25 @@ import {
   type EpMapLayer,
   type EpMonteCarloResult,
   type EpPairedComparisonResult,
+  type EpPatientInput,
   type EpReentryReport,
   type EpSubstrateConfig,
   type EpUvCoord,
   type PdeConvergenceReport,
   type SobolGlobalSensitivityResult,
 } from '../../services/ep';
-import { SimulationBoundaryNotice } from '../ui/SimulationBoundaryNotice';
 import { EpHeartViewport3D, type EpClickTool } from './EpHeartViewport3D';
 import { EpSignalStrip } from './EpSignalStrip';
 
 export interface EpLabWorkspaceProps {
-  /** Optional BD-CMR patient profile to adapt into a live EP substrate. */
-  readonly patient?: PatientProfile;
+  /** Optional host patient profile (structurally compatible with BD-CMR PatientProfile). */
+  readonly patient?: EpPatientInput;
   /** Optional initial substrate config (makes this module 100% plug-and-play). */
   readonly initialSubstrate?: EpSubstrateConfig;
   /** Optional initial bio-mesh pacing state from parent host. */
   readonly initialBioMeshActive?: boolean;
+  /** Optional host-provided boundary notice banner slot. */
+  readonly noticeSlot?: ReactNode;
   /** Compact embedding mode hides outer research-story chrome for external hosts. */
   readonly compact?: boolean;
 }
@@ -116,6 +117,7 @@ export const EpLabWorkspace = ({
   patient,
   initialSubstrate,
   initialBioMeshActive = false,
+  noticeSlot,
   compact = false,
 }: EpLabWorkspaceProps) => {
   const patientSubstrate = useMemo(
@@ -409,7 +411,24 @@ export const EpLabWorkspace = ({
 
   return (
     <div className="flex flex-col gap-4">
-      {!compact && <SimulationBoundaryNotice kind="EP_MAPPING" />}
+      {!compact && (noticeSlot ?? (
+        <aside
+          aria-label="Synthetic activation, re-entry, and virtual IEGM workbench"
+          className="rounded-xl border border-sky-400/25 bg-sky-500/[0.07] p-3 text-sky-100"
+        >
+          <div className="flex items-start gap-2">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" aria-hidden="true" />
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-sky-200">
+                Simulation-only EP model · Synthetic activation, re-entry, and virtual IEGM workbench
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-sky-100/85">
+                Wavefront propagation, Eikonal isochronal maps, phase-singularity rotor detection, and ablation/Bio-Mesh comparisons run on a coarse procedural 2D manifold projected onto a schematic ventricle. Not validated for arrhythmia diagnosis or ablation planning.
+              </p>
+            </div>
+          </div>
+        </aside>
+      ))}
 
       {/* Guided 4-step prize-winning research story bar */}
       {!compact && (

@@ -20,6 +20,8 @@
     "reproduce:mi-research-demo": "tsx examples/mi-research/synthetic-demo/generate.ts",
     "verify:mi-research-demo": "tsx examples/mi-research/synthetic-demo/generate.ts --verify",
     "benchmark:ep-emidec": "tsx scripts/run-ep-research-benchmark.ts",
+    "benchmark:ep-ptbxl": "tsx scripts/run-ptbxl-comparison.ts",
+    "validate:ep-opencarp": "tsx scripts/compare-opencarp-results.ts",
     "audit:production": "npm audit --omit=dev --audit-level=high",
     "generate:sitemap": "node scripts/generate-sitemap.mjs"
   },

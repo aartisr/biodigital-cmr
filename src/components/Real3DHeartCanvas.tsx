@@ -56,6 +56,82 @@ export type TextureMode = 'REALISTIC' | 'STIFFNESS_HEATMAP' | 'REGENERATION_VELO
 const SCHEMATIC_SCAR_AREA_CM2 = 10.4;
 const SCHEMATIC_SCAR_THICKNESS_MM = 4.1;
 
+function getOrganPresetRotation(angle: ViewAngle): [number, number, number] {
+  switch (angle) {
+    case 'APICAL':
+      return [-Math.PI / 2.3, 0, 0];
+    case 'POSTERIOR':
+      return [0, Math.PI + 0.25, -0.15];
+    case 'SHORT_AXIS':
+      return [Math.PI / 3.8, Math.PI / 3.5, 0];
+    case 'LAO_OBLIQUE':
+      return [0, -Math.PI / 4, -0.15];
+    case 'RAO_OBLIQUE':
+      return [0, Math.PI / 3.5, -0.15];
+    case 'ANTERIOR':
+    default:
+      return [0, 0.25, -0.15];
+  }
+}
+
+function computeVisibleBounds(root: THREE.Group): THREE.Box3 {
+  const bounds = new THREE.Box3();
+  const childBox = new THREE.Box3();
+  root.updateMatrixWorld(true);
+  root.traverse((obj) => {
+    if (!obj.visible) return;
+    let ancestor = obj.parent;
+    while (ancestor) {
+      if (!ancestor.visible) return;
+      ancestor = ancestor.parent;
+    }
+    if ((obj as THREE.Mesh).isMesh) {
+      childBox.setFromObject(obj);
+      if (!childBox.isEmpty()) {
+        bounds.union(childBox);
+      }
+    }
+  });
+  return bounds;
+}
+
+function frameOrganCamera(
+  group: THREE.Group,
+  cam: THREE.PerspectiveCamera,
+  angle: ViewAngle,
+  targetOut: THREE.Vector3,
+  applyPresetRotation: boolean,
+): void {
+  if (applyPresetRotation) {
+    const [rx, ry, rz] = getOrganPresetRotation(angle);
+    group.rotation.set(rx, ry, rz);
+  }
+  const box = computeVisibleBounds(group);
+  const size = new THREE.Vector3(12, 19, 10);
+  if (box.isEmpty()) {
+    targetOut.set(0, 0.4, 0);
+  } else {
+    box.getSize(size);
+    box.getCenter(targetOut);
+  }
+
+  // Slight upward target bias nudges the heart gently below floating top toolbars.
+  targetOut.y += size.y * 0.04;
+
+  const fovRad = THREE.MathUtils.degToRad(cam.fov);
+  const aspect = Math.max(0.4, cam.aspect || 1);
+  const halfTanFov = Math.tan(fovRad / 2);
+  const verticalMargin = angle === 'APICAL' || angle === 'SHORT_AXIS' ? 1.34 : 1.44;
+  const horizontalMargin = 1.25;
+  const distV = (size.y * verticalMargin) / (2 * halfTanFov);
+  const distH = (size.x * horizontalMargin) / (2 * halfTanFov * aspect);
+  const distance = THREE.MathUtils.clamp(Math.max(distV, distH) + size.z * 0.5, 18, 84);
+
+  cam.position.set(targetOut.x, targetOut.y, targetOut.z + distance);
+  cam.lookAt(targetOut);
+  cam.updateProjectionMatrix();
+}
+
 // =========================================================================
 // MODULE-LEVEL CACHED TEXTURES
 // =========================================================================
@@ -251,6 +327,10 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
   const electrodeMeshesRef = useRef<{ id: number; mesh: THREE.Mesh }[]>([]);
   const researchMarkerMeshesRef = useRef<THREE.Mesh[]>([]);
   const clipPlaneRef = useRef<THREE.Plane | null>(null);
+  const cameraTargetRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0.4, 0));
+  const viewAngleRef = useRef<ViewAngle>('ANTERIOR');
+  const userAdjustedCameraRef = useRef<boolean>(false);
+  viewAngleRef.current = viewAngle;
 
   // Physics State
   const physicsStateRef = useRef({
@@ -374,9 +454,10 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
     sceneRef.current = scene;
     scene.background = new THREE.Color(0x020617);
 
-    // 2. Camera with Anatomical Framing
+    // 2. Camera with Anatomical Framing (refined via visible bounding box after organ assembly)
     const camera = new THREE.PerspectiveCamera(36, width / heightPx, 0.1, 1000);
-    camera.position.set(0, -1.0, 32);
+    camera.position.set(0, 0.4, 38);
+    camera.lookAt(cameraTargetRef.current);
     cameraRef.current = camera;
 
     // 3. Renderer with Strict 100% Dimensions (Absolute Zero Layout Shifting)
@@ -802,21 +883,25 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
     // =========================================================================
     let isDragging = false;
     let previousMousePosition = { x: 0, y: 0 };
+    const pointerRaycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
 
     const handleMouseDown = (e: MouseEvent) => {
       isDragging = true;
+      userAdjustedCameraRef.current = true;
       previousMousePosition = { x: e.clientX, y: e.clientY };
     };
 
     const handleMouseMove = (e: MouseEvent) => {
       if (!container) return;
       const rect = container.getBoundingClientRect();
-      const mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const mouseY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      pointerNdc.set(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+      );
 
-      const raycaster = new THREE.Raycaster();
-      raycaster.setFromCamera(new THREE.Vector2(mouseX, mouseY), camera);
-      const intersects = raycaster.intersectObjects([
+      pointerRaycaster.setFromCamera(pointerNdc, camera);
+      const intersects = pointerRaycaster.intersectObjects([
         ...researchMarkerMeshesRef.current,
         ...(researchProjection ? [] : nanogridGroup.children),
         ...(!researchProjection ? [ladMesh, rcaMesh] : []),
@@ -886,11 +971,12 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
 
     const handleClick = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
-      const mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const mouseY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      const raycaster = new THREE.Raycaster();
-      raycaster.setFromCamera(new THREE.Vector2(mouseX, mouseY), camera);
-      const intersects = raycaster.intersectObjects(nanogridGroup.children, true);
+      pointerNdc.set(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      pointerRaycaster.setFromCamera(pointerNdc, camera);
+      const intersects = pointerRaycaster.intersectObjects(nanogridGroup.children, true);
       if (intersects.length > 0 && intersects[0].object.userData?.nodeId && onSelectNode) {
         onSelectNode(intersects[0].object.userData.nodeId);
       }
@@ -898,7 +984,14 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
 
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
-      camera.position.z = Math.max(16, Math.min(54, camera.position.z + e.deltaY * 0.035));
+      userAdjustedCameraRef.current = true;
+      const target = cameraTargetRef.current;
+      const offset = camera.position.clone().sub(target);
+      const currentDist = Math.max(0.001, offset.length());
+      const nextDist = Math.max(14, Math.min(84, currentDist + e.deltaY * 0.035));
+      offset.multiplyScalar(nextDist / currentDist);
+      camera.position.copy(target).add(offset);
+      camera.lookAt(target);
     };
 
     container.addEventListener('mousedown', handleMouseDown);
@@ -1018,6 +1111,10 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       renderer.render(scene, camera);
     };
 
+    // Frame the fully assembled organ using its visible world bounding box.
+    userAdjustedCameraRef.current = false;
+    frameOrganCamera(organRootGroup, camera, viewAngleRef.current, cameraTargetRef.current, true);
+
     animate(performance.now());
 
     // Continuous ResizeObserver to guarantee rock-solid size matching at all times
@@ -1028,6 +1125,9 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
           camera.aspect = currentW / currentH;
           camera.updateProjectionMatrix();
           renderer.setSize(currentW, currentH, false);
+          if (!userAdjustedCameraRef.current) {
+            frameOrganCamera(organRootGroup, camera, viewAngleRef.current, cameraTargetRef.current, false);
+          }
         }
       }
     });
@@ -1055,6 +1155,26 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       container.removeEventListener('click', handleClick);
       container.removeEventListener('wheel', handleWheel);
       window.removeEventListener('resize', handleWindowResize);
+      // Dispose per-mount GPU geometries and materials (module-cached textures stay reused).
+      const disposedMaterials = new Set<unknown>();
+      organRootGroup.traverse((obj) => {
+        const renderable = obj as unknown as {
+          geometry?: { dispose?: () => void };
+          material?: { dispose?: () => void } | Array<{ dispose?: () => void }>;
+        };
+        if (renderable.geometry?.dispose) renderable.geometry.dispose();
+        const mats = Array.isArray(renderable.material)
+          ? renderable.material
+          : renderable.material
+            ? [renderable.material]
+            : [];
+        mats.forEach((mat) => {
+          if (mat && !disposedMaterials.has(mat) && typeof mat.dispose === 'function') {
+            disposedMaterials.add(mat);
+            mat.dispose();
+          }
+        });
+      });
       renderer.dispose();
       contractileVentricleGroupRef.current = null;
       unifiedOrganGroupRef.current = null;
@@ -1063,36 +1183,10 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
 
   const setCameraView = (angle: ViewAngle) => {
     setViewAngle(angle);
+    viewAngleRef.current = angle;
+    userAdjustedCameraRef.current = false;
     if (!unifiedOrganGroupRef.current || !cameraRef.current) return;
-    const group = unifiedOrganGroupRef.current;
-    const cam = cameraRef.current;
-
-    switch (angle) {
-      case 'ANTERIOR':
-        group.rotation.set(0, 0.25, -0.15);
-        cam.position.set(0, -1.0, 32);
-        break;
-      case 'APICAL':
-        group.rotation.set(-Math.PI / 2.3, 0, 0);
-        cam.position.set(0, -13, 26);
-        break;
-      case 'POSTERIOR':
-        group.rotation.set(0, Math.PI + 0.25, -0.15);
-        cam.position.set(0, -1.0, 32);
-        break;
-      case 'SHORT_AXIS':
-        group.rotation.set(Math.PI / 3.8, Math.PI / 3.5, 0);
-        cam.position.set(0, 3, 30);
-        break;
-      case 'LAO_OBLIQUE':
-        group.rotation.set(0, -Math.PI / 4, -0.15);
-        cam.position.set(5, -1.0, 30);
-        break;
-      case 'RAO_OBLIQUE':
-        group.rotation.set(0, Math.PI / 3.5, -0.15);
-        cam.position.set(-5, -1.0, 30);
-        break;
-    }
+    frameOrganCamera(unifiedOrganGroupRef.current, cameraRef.current, angle, cameraTargetRef.current, true);
   };
 
   useEffect(() => {

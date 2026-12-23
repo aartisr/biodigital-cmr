@@ -10,6 +10,7 @@ export {
   AdditiveBlending,
   AmbientLight,
   AxesHelper,
+  Box3,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,

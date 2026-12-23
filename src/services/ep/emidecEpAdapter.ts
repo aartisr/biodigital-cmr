@@ -1,4 +1,4 @@
-import type { Aha17SegmentId, AhaSegmentProjection } from '../miResearch/ahaSegmentProjection';
+import type { EpAha17SegmentId, EpAhaSegmentProjectionInput } from './epInputPorts';
 import { DEFAULT_EP_GRID } from './epPresets';
 import type { EpSubstrateConfig, EpSubstrateRegionInput, EpUvCoord } from './epTypes';
 
@@ -25,12 +25,12 @@ export interface PairedEmidecSubstrates {
   readonly totalInfarctVoxels: number;
   readonly noReflowVoxels: number;
   readonly noReflowRatio: number;
-  readonly affectedSegmentIds: readonly Aha17SegmentId[];
+  readonly affectedSegmentIds: readonly EpAha17SegmentId[];
   readonly infarctOnly: EpSubstrateConfig;
   readonly infarctPlusNoReflow: EpSubstrateConfig;
 }
 
-const AHA17_SEGMENT_LABELS: Readonly<Record<Aha17SegmentId, string>> = {
+const AHA17_SEGMENT_LABELS: Readonly<Record<EpAha17SegmentId, string>> = {
   1: 'Basal anterior',
   2: 'Basal anteroseptal',
   3: 'Basal inferoseptal',
@@ -56,7 +56,7 @@ const AHA17_SEGMENT_LABELS: Readonly<Record<Aha17SegmentId, string>> = {
  * `u` wraps circumferentially (0 = anterior, increasing counter-clockwise via septal -> inferior -> lateral).
  * `v` runs from base (`0.0`) to apex (`1.0`).
  */
-export function ahaSegmentToUv(segmentId: Aha17SegmentId): EpUvCoord {
+export function ahaSegmentToUv(segmentId: EpAha17SegmentId): EpUvCoord {
   if (segmentId === 17) return { u: 0.25, v: 0.89 };
   if (segmentId <= 6) {
     return { u: ((segmentId - 1) / 6) % 1, v: 0.24 };
@@ -87,7 +87,7 @@ const EMIDEC_LIMITATIONS = [
  */
 export function buildSubstrateFromAha17(params: {
   readonly caseId: string;
-  readonly projection: AhaSegmentProjection;
+  readonly projection: EpAhaSegmentProjectionInput;
   readonly noReflowMode: EmidecNoReflowMode;
   readonly options?: EmidecEpAdapterOptions;
 }): EpSubstrateConfig {
@@ -112,7 +112,7 @@ export function buildSubstrateFromAha17(params: {
   const segRefCapacity = Math.max(60, refVoxels / 17);
 
   const regions: EpSubstrateRegionInput[] = [];
-  const affectedSegments: Aha17SegmentId[] = [];
+  const affectedSegments: EpAha17SegmentId[] = [];
 
   for (const seg of projection.segments) {
     const segTotal = seg.infarctVoxels + seg.noReflowVoxels;
@@ -235,7 +235,7 @@ export function buildSubstrateFromAha17(params: {
  */
 export function buildPairedEmidecSubstrates(
   caseId: string,
-  projection: AhaSegmentProjection,
+  projection: EpAhaSegmentProjectionInput,
   options?: EmidecEpAdapterOptions,
 ): PairedEmidecSubstrates {
   const totalDamaged = projection.infarctVoxels + projection.noReflowVoxels;

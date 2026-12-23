@@ -4,7 +4,7 @@
  * High-Frequency Telemetry Oscilloscopes, and HIPAA-Compliant Architecture.
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useBdcmrTelemetry } from './hooks/useBdcmrTelemetry';
 import { useClinicalAlerts } from './hooks/useClinicalAlerts';
@@ -12,6 +12,7 @@ import { Header } from './components/Header';
 import { Camera } from 'lucide-react';
 import { WorkspaceNavigation } from './components/WorkspaceNavigation';
 import { PersonaAccessState } from './components/persona/PersonaAccessState';
+import { FeatureErrorBoundary } from './components/ui/FeatureErrorBoundary';
 import { getPersonaExperience } from './config/personaExperiences';
 import { usePersonaSession } from './hooks/usePersonaSession';
 import { createResearchImagingCase } from './services/clinicalImagingCaseService';
@@ -106,7 +107,14 @@ function BdcmrDashboard() {
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceId>(getInitialWorkspace);
   const [snapshots, setSnapshots] = useState<ClinicalSnapshot[]>([]);
   const [snapshotToast, setSnapshotToast] = useState<string | null>(null);
+  const snapshotToastTimerRef = useRef<number | null>(null);
   const [researchProjectionHandoff] = useState<ResearchHeartProjectionHandoff>(getInitialResearchHeartProjection);
+
+  useEffect(() => () => {
+    if (snapshotToastTimerRef.current !== null) {
+      window.clearTimeout(snapshotToastTimerRef.current);
+    }
+  }, []);
 
   const { currentPatient, operatingMode, dosing, pacing, vitals, cellular } = telemetryState;
   const isEmergencyRest = operatingMode === 'EMERGENCY_REST_MODE';
@@ -188,7 +196,13 @@ function BdcmrDashboard() {
     };
     setSnapshots((prev) => [...prev, newSnapshot]);
     setSnapshotToast(`Quick-Save: "${newSnapshot.label}" captured at ${displayTime}`);
-    setTimeout(() => setSnapshotToast(null), 3500);
+    if (snapshotToastTimerRef.current !== null) {
+      window.clearTimeout(snapshotToastTimerRef.current);
+    }
+    snapshotToastTimerRef.current = window.setTimeout(() => {
+      setSnapshotToast(null);
+      snapshotToastTimerRef.current = null;
+    }, 3500);
   };
 
   const handleDeleteSnapshot = (id: string) => {
@@ -400,8 +414,10 @@ function BdcmrDashboard() {
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BdcmrDashboard />
-    </QueryClientProvider>
+    <FeatureErrorBoundary featureName="BD-CMR" variant="app">
+      <QueryClientProvider client={queryClient}>
+        <BdcmrDashboard />
+      </QueryClientProvider>
+    </FeatureErrorBoundary>
   );
 }
