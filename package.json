@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "verify:ep-vendor": "node scripts/verify-ep-vendor.mjs",
+    "prebuild": "npm run verify:ep-vendor",
     "build": "npm run validate:mi-research && vite build && npm run validate:mi-research:bundle",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

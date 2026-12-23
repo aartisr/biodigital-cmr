@@ -8,15 +8,15 @@ This deployment publishes a static, research-only frontend. A successful Vercel 
 
 - Node 22.x (`package.json` declares `>=22.6.0 <23`; `.nvmrc` records the local 22.6.0 baseline)
 - `package-lock.json` committed with `package.json`
-- The project `.npmrc` points third-party installs at the corporate JFrog mirror. The three first-party EP packages are versioned tarballs under `vendor/`; no registry publish or electro-physiology checkout is needed at build time.
-- Set `JFROG_NPM_TOKEN` as a Vercel build secret with read-only access to `tenant-compass-npm-vir`. The value is not placed in Git or a browser-visible `VITE_*` variable. A build without this token stops before installing dependencies.
+- The project `.npmrc` points third-party installs at public npm. The three first-party EP packages are versioned tarballs under `vendor/`; no registry publish or electro-physiology checkout is needed at build time.
+- No package-registry secret is needed. Keep all other secrets out of browser-visible `VITE_*` variables.
 - No secrets in browser-visible `VITE_*` variables. This frontend contains simulated/research-only data and is not a clinical data-processing service.
 
 ## Deploy
 
 1. Import the repository into Vercel.
 2. Keep the repository root as the project root.
-3. Vercel reads `vercel.json`. Its install command verifies the vendored EP tarball hashes, writes a temporary npm user configuration from `JFROG_NPM_TOKEN`, runs `npm ci` against JFrog, then deletes that temporary file.
+3. Vercel reads `vercel.json` and runs `npm ci` against public npm. The build's `prebuild` script then verifies the vendored EP tarballs and lockfile URLs.
 4. The static Vite bundle is published from `dist`.
 
 The SPA rewrite in `vercel.json` serves `index.html` for direct visits to client-side paths.

@@ -14,11 +14,11 @@ BD-CMR consumes the three first-party package tarballs from formal release `v0.1
 
 ## Independent release and update
 
-Electro-physiology can change and deploy on its own. BD-CMR remains on its pinned release tarballs until an intentional update. To upgrade, verify the new tagged release and hashes, copy its archives as described in [`vendor/README.md`](../vendor/README.md), refresh the lockfile via corporate JFrog, and run the BD-CMR consumer gates. Do not replace the tarballs with a path to a sibling repository. The previous release tarballs and lockfile remain the rollback path.
+Electro-physiology can change and deploy on its own. BD-CMR remains on its pinned release tarballs until an intentional update. To upgrade, verify the new tagged release and hashes, copy its archives as described in [`vendor/README.md`](../vendor/README.md), refresh the lockfile through public npm, and run the BD-CMR consumer gates. Do not replace the tarballs with a path to a sibling repository. The previous release tarballs and lockfile remain the rollback path.
 
 ## Install and deployment boundary
 
-Local `npm ci` uses `.npmrc` to route third-party package reads through `tenant-compass-npm-vir`. The clean install for this cutover fetched only from `centraluhg.jfrog.io` and the checked-in first-party tarballs. Vercel needs a read-only `JFROG_NPM_TOKEN` build secret; `scripts/install-corporate-deps.mjs` creates a temporary user npm configuration, runs `npm ci`, and deletes it. No token is checked into Git. The Vercel build has been compiled locally, but a live Vercel install/deployment has not been observed with that secret.
+Local and Vercel `npm ci` use the public npm registry configured in `.npmrc` for third-party dependencies. The three first-party EP packages install from the checked-in archives. Vercel uses `npm ci` directly; no package-registry token or access to the upstream project is required. `prebuild` verifies archive hashes, package versions, workspace dependencies and lockfile URLs.
 
 ## Verification and open work
 

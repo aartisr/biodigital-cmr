@@ -16,6 +16,12 @@ export function verifyEpVendor() {
       !/^[a-f0-9]{40}$/.test(manifest.sourceCommit)) {
     throw new Error('EP release tag or source commit is invalid.');
   }
+  for (const [name, entry] of Object.entries(lock.packages)) {
+    if (entry.resolved?.startsWith('https:') &&
+        new URL(entry.resolved).origin !== 'https://registry.npmjs.org') {
+      throw new Error(`Non-public dependency URL in lockfile: ${name}`);
+    }
+  }
   for (const entry of manifest.packages) {
     const dependency = `file:${entry.file}`;
     const locked = lock.packages[`node_modules/${entry.name}`];
