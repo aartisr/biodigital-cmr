@@ -7,6 +7,7 @@
  */
 
 export * from './types/bdcmr';
+export type { ECGDataPoint, ElectrophysiologyTelemetry } from './types/bdcmr';
 export * from './services/qsre/quantumTunnelingEngine';
 export * from './services/qsre/stochasticFokkerPlanck';
 export * from './services/qsre/tensorDeformationField';

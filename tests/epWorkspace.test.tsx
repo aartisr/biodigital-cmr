@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { EpLabWorkspace } from '../src/components/ep';
+import { MicroECGCanvas } from '@aartisr/ep-react';
+import { toEpPatientInput } from '../src/features/dashboard/epPatientAdapter';
 import { WorkspaceNavigation } from '../src/components/WorkspaceNavigation';
 import { PATIENT_COHORTS } from '../src/config/patientCohorts';
 import { personaExperiences } from '../src/config/personaExperiences';
@@ -18,14 +20,29 @@ test('EP_MAPPING is registered as a primary workspace for relevant personas', ()
   assert.match(navHtml, /EP mapping/);
 });
 
-test('EpLabWorkspace renders the guided research journey, boundary notice, and plug-and-play controls', () => {
-  const html = renderToStaticMarkup(<EpLabWorkspace patient={PATIENT_COHORTS[0]} />);
-  assert.match(html, /Simulation-only EP model/);
-  assert.match(html, /Why two similar scars produce radically different arrhythmia risk/);
-  assert.match(html, /Active patient · PAT-7721-BC/);
-  assert.match(html, /Isochronal LAT/);
-  assert.match(html, /Automated mechanism detector/);
-  assert.match(html, /S1–S2 pacing protocol/);
-  assert.match(html, /Bio-Mesh conduction bridge/);
-  assert.match(html, /Plug-and-play SDK/);
+test('the package workspace keeps the BD-CMR patient adapter and detailed controls', () => {
+  const patient = toEpPatientInput(PATIENT_COHORTS[0]);
+  assert.deepEqual(Object.keys(patient).sort(), [
+    'admissionDiagnosis', 'currentScarAreaCm2', 'iCMConversionRate', 'id',
+    'infarctLocation', 'mrnTokenized', 'tissueStiffnessKPa',
+  ]);
+  const html = renderToStaticMarkup(<EpLabWorkspace patient={patient} theme="night" />);
+  for (const expected of [
+    'A model experiment, not a patient result',
+    'How might a tissue pattern change an electrical wave?',
+    'Active patient · PAT-7721-BC',
+    'Isochronal LAT',
+    'Automated mechanism detector',
+    'S1–S2 pacing protocol',
+    'Bio-Mesh conduction bridge',
+    'Plug-and-play &amp; custom JSON',
+  ]) assert.ok(html.includes(expected), `Missing package workspace content: ${expected}`);
+});
+
+test('the package Micro-ECG canvas accepts BD-CMR monitoring inputs', () => {
+  const html = renderToStaticMarkup(<MicroECGCanvas
+    cellular={{ microECGNativeMv: 0.2, microECGShieldedMv: 0.1 }}
+    pacing={{ conductionVelocityMs: 0.7, impedanceOhms: 420, pulseWidthMs: 1.2, reentrySuppressionRate: 0, subthresholdCurrentMA: 0.8 }}
+  />);
+  assert.ok(html.includes('Micro-ECG Oscilloscope'));
 });

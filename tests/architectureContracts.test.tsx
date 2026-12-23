@@ -58,7 +58,7 @@ test('FeatureErrorBoundary app variant renders shell recovery UI when tripped', 
   assert.match(html, /Retry application/);
 });
 
-test('EP core and EP UI modules stay decoupled for standalone package extraction', () => {
+test('EP implementations come from the vendored package, with only host barrels kept locally', () => {
   const importRegex = /(?:from|import)\s+['"](\.\.\/[^'"]+)['"]/g;
   const listSourceFiles = (dir: string): string[] =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -68,6 +68,7 @@ test('EP core and EP UI modules stay decoupled for standalone package extraction
     });
 
   const epCoreDir = path.resolve(process.cwd(), 'src/services/ep');
+  assert.deepEqual(fs.readdirSync(epCoreDir), ['index.ts']);
   for (const filePath of listSourceFiles(epCoreDir)) {
     const source = fs.readFileSync(filePath, 'utf8');
     const matches = [...source.matchAll(importRegex)].map((match) => match[1]);
@@ -79,6 +80,7 @@ test('EP core and EP UI modules stay decoupled for standalone package extraction
   }
 
   const epUiDir = path.resolve(process.cwd(), 'src/components/ep');
+  assert.deepEqual(fs.readdirSync(epUiDir), ['index.ts']);
   for (const filePath of listSourceFiles(epUiDir)) {
     const source = fs.readFileSync(filePath, 'utf8');
     const disallowed = [...source.matchAll(importRegex)]

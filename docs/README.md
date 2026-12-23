@@ -7,6 +7,7 @@ This directory is a working research dossier for BD-CMR. It separates what the p
 | Document | Use it for |
 | --- | --- |
 | [Architecture](./architecture.md) | Current code boundaries, extension conventions, performance expectations, and maintenance constraints. |
+| [Electrophysiology package consumer](./electrophysiology-consumer.md) | Pinned standalone EP packages, host adapters, release updates, and deployment requirements. |
 | [Extensibility architecture](./extensibility-architecture.md) | Adding a persona, workspace, or optional feature without weakening the composition boundary. |
 | [Myocardial infarction representation and regeneration plan](./myocardial-infarction-regeneration-implementation-plan.md) | Research scope, data model, safety controls, phased delivery, and traceability. |
 | [MI representation and regeneration progress](./myocardial-infarction-regeneration-implementation-progress.md) | Delivered safeguards, validation evidence, known risks, and next work. |

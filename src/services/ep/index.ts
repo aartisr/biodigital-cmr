@@ -1,10 +1,2 @@
-export * from './epInputPorts';
-export * from './epTypes';
-export * from './epPresets';
-export * from './epEngine';
-export * from './emidecEpAdapter';
-export * from './emidecPolarUnwrap';
-export * from './mitchellSchaefferPde';
-export * from './epSensitivity';
-export * from './epGlobalSensitivity';
-export * from './externalValidationHarness';
+/** Compatibility entry: the EP package owns the implementation and types. */
+export * from '@aartisr/ep-core';

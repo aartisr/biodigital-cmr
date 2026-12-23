@@ -25,11 +25,12 @@ import type { WorkspaceId } from '../../types/workspace';
 import type { SyncEngineStatus } from '../../services/offlineSyncEngine';
 import type { DashboardOverlayId } from './dashboardOverlayState';
 import { AssessmentWorkspaceHost } from '../assessment/AssessmentWorkspaceHost';
+import { toEpPatientInput } from './epPatientAdapter';
 
 // Lazy plug-and-play feature modules (loaded on demand only when the workspace opens)
 const VitalsMonitor = lazy(() => import('../../components/VitalsMonitor').then(({ VitalsMonitor }) => ({ default: VitalsMonitor })));
 const CellularMetricsGrid = lazy(() => import('../../components/CellularMetricsGrid').then(({ CellularMetricsGrid }) => ({ default: CellularMetricsGrid })));
-const MicroECGCanvas = lazy(() => import('../../components/MicroECGCanvas').then(({ MicroECGCanvas }) => ({ default: MicroECGCanvas })));
+const MicroECGCanvas = lazy(() => Promise.all([import('@aartisr/ep-react'), import('@aartisr/ep-react/styles.css')]).then(([{ MicroECGCanvas }]) => ({ default: MicroECGCanvas })));
 const DigitalTwinRemodeling = lazy(() => import('../../components/DigitalTwinRemodeling').then(({ DigitalTwinRemodeling }) => ({ default: DigitalTwinRemodeling })));
 const ClosedLoopController = lazy(() => import('../../components/ClosedLoopController').then(({ ClosedLoopController }) => ({ default: ClosedLoopController })));
 const PatientTrendAnalysis = lazy(() => import('../../components/PatientTrendAnalysis').then(({ PatientTrendAnalysis }) => ({ default: PatientTrendAnalysis })));
@@ -37,7 +38,7 @@ const MultiPeriodTrendComparison = lazy(() => import('../../components/dashboard
 const PredictiveCellularRecoveryModel = lazy(() => import('../../components/qsre/PredictiveCellularRecoveryModel').then(({ PredictiveCellularRecoveryModel }) => ({ default: PredictiveCellularRecoveryModel })));
 const RigorousMathDefense = lazy(() => import('../../components/math-defense/RigorousMathDefense').then(({ RigorousMathDefense }) => ({ default: RigorousMathDefense })));
 const ResearchWorkspace = lazy(() => import('../../components/research/ResearchWorkspace').then(({ ResearchWorkspace }) => ({ default: ResearchWorkspace })));
-const EpLabWorkspace = lazy(() => import('../../components/ep/EpLabWorkspace').then(({ EpLabWorkspace }) => ({ default: EpLabWorkspace })));
+const EpLabWorkspace = lazy(() => Promise.all([import('@aartisr/ep-react'), import('@aartisr/ep-react/styles.css')]).then(([{ EpLabWorkspace }]) => ({ default: EpLabWorkspace })));
 const QsreEngineWorkspace = lazy(() => import('./QsreEngineWorkspace').then(({ QsreEngineWorkspace }) => ({ default: QsreEngineWorkspace })));
 const IntegrationHubWorkspace = lazy(() => import('./IntegrationHubWorkspace').then(({ IntegrationHubWorkspace }) => ({ default: IntegrationHubWorkspace })));
 
@@ -151,9 +152,10 @@ export const workspaceRegistry: Record<WorkspaceId, WorkspaceModuleDefinition> =
     boundaryLabel: 'Electrophysiology mapping workspace',
     render: (ctx) => (
       <EpLabWorkspace
-        patient={ctx.patient}
+        patient={toEpPatientInput(ctx.patient)}
         initialBioMeshActive={ctx.pacing.activePacingEnabled}
         noticeSlot={<SimulationBoundaryNotice kind="EP_MAPPING" />}
+        theme="night"
       />
     ),
   },

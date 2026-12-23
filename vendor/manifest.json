@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "ep-vendor/v1",
+  "sourceRepository": "https://github.com/aartisr/electro-physiology",
+  "sourceCommit": "9b4467170a01059f0576617c69dedb9862030b68",
+  "packages": [
+    {
+      "name": "@aartisr/ep-core",
+      "version": "0.1.0",
+      "file": "vendor/aartisr-ep-core-0.1.0.tgz",
+      "sha256": "cde47b6470ae38cd04ca01a4bca042bb1f1de573f0dd041df224ae1856cc8105"
+    },
+    {
+      "name": "@aartisr/ep-react",
+      "version": "0.1.0",
+      "file": "vendor/aartisr-ep-react-0.1.0.tgz",
+      "sha256": "f1db38701ee16512474d4ff9f05b3011b5322f6ef60b5dca383efe7d95f0af56"
+    },
+    {
+      "name": "@aartisr/research-theme",
+      "version": "0.1.0",
+      "file": "vendor/aartisr-research-theme-0.1.0.tgz",
+      "sha256": "271a548a5edf2acbb3fe3464d9fa7604f6ac02744b0dd559dc19fffe21bd3837"
+    }
+  ]
+}

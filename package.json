@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
+    "verify:ep-vendor": "node scripts/verify-ep-vendor.mjs",
     "build": "npm run validate:mi-research && vite build && npm run validate:mi-research:bundle",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
@@ -19,13 +20,13 @@
     "check:mi-research-links": "tsx scripts/check-mi-research-links.ts",
     "reproduce:mi-research-demo": "tsx examples/mi-research/synthetic-demo/generate.ts",
     "verify:mi-research-demo": "tsx examples/mi-research/synthetic-demo/generate.ts --verify",
-    "benchmark:ep-emidec": "tsx scripts/run-ep-research-benchmark.ts",
-    "benchmark:ep-ptbxl": "tsx scripts/run-ptbxl-comparison.ts",
-    "validate:ep-opencarp": "tsx scripts/compare-opencarp-results.ts",
     "audit:production": "npm audit --omit=dev --audit-level=high",
     "generate:sitemap": "node scripts/generate-sitemap.mjs"
   },
   "dependencies": {
+    "@aartisr/ep-core": "file:vendor/aartisr-ep-core-0.1.0.tgz",
+    "@aartisr/ep-react": "file:vendor/aartisr-ep-react-0.1.0.tgz",
+    "@aartisr/research-theme": "file:vendor/aartisr-research-theme-0.1.0.tgz",
     "@google/genai": "^2.4.0",
     "@tanstack/react-query": "5.102.8",
     "d3": "^7.9.0",
