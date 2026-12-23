@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "ep-release-consumer/v1",
+  "releaseTag": "v0.1.0",
+  "sourceCommit": "31eed1d01f9ca1fdf112b28fecab525241d57d05",
+  "packages": [
+    {
+      "name": "@aartisr/ep-core",
+      "version": "0.1.0",
+      "url": "https://github.com/aartisr/electro-physiology/releases/download/v0.1.0/aartisr-ep-core-0.1.0.tgz",
+      "integrity": "sha512-dpxBh4wANtw/NWPvlRh7fZO147HSMQRoEfHid8Rz4UQNZ3jvJvZ7da2+pJCQEymyjrHA5Ggmg9bodCpawle+aQ==",
+      "sha256": "cde47b6470ae38cd04ca01a4bca042bb1f1de573f0dd041df224ae1856cc8105"
+    },
+    {
+      "name": "@aartisr/ep-react",
+      "version": "0.1.0",
+      "url": "https://github.com/aartisr/electro-physiology/releases/download/v0.1.0/aartisr-ep-react-0.1.0.tgz",
+      "integrity": "sha512-5qvIGdm5iUmiOLeeEVOO91yqWViRsBxl3c07gwRepA72plUeV3es8x6CBrL1z45G3v6ofq4R6mUJNhpOkLo5xQ==",
+      "sha256": "f1db38701ee16512474d4ff9f05b3011b5322f6ef60b5dca383efe7d95f0af56"
+    },
+    {
+      "name": "@aartisr/research-theme",
+      "version": "0.1.0",
+      "url": "https://github.com/aartisr/electro-physiology/releases/download/v0.1.0/aartisr-research-theme-0.1.0.tgz",
+      "integrity": "sha512-FlriecZyVr+VggeQnwrRg90RVS3rw00EMrgfEqA7+XTlGHOtCEtIacOycHUmzidDhvtXIjnCinJZ9hMcdJD9cA==",
+      "sha256": "271a548a5edf2acbb3fe3464d9fa7604f6ac02744b0dd559dc19fffe21bd3837"
+    }
+  ]
+}

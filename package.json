@@ -9,8 +9,8 @@
   },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "verify:ep-vendor": "node scripts/verify-ep-vendor.mjs",
-    "prebuild": "npm run verify:ep-vendor",
+    "verify:ep-release": "node scripts/verify-ep-release.mjs",
+    "prebuild": "npm run verify:ep-release",
     "build": "npm run validate:mi-research && vite build && npm run validate:mi-research:bundle",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
@@ -25,9 +25,9 @@
     "generate:sitemap": "node scripts/generate-sitemap.mjs"
   },
   "dependencies": {
-    "@aartisr/ep-core": "file:vendor/aartisr-ep-core-0.1.0.tgz",
-    "@aartisr/ep-react": "file:vendor/aartisr-ep-react-0.1.0.tgz",
-    "@aartisr/research-theme": "file:vendor/aartisr-research-theme-0.1.0.tgz",
+    "@aartisr/ep-core": "https://github.com/aartisr/electro-physiology/releases/download/v0.1.0/aartisr-ep-core-0.1.0.tgz",
+    "@aartisr/ep-react": "https://github.com/aartisr/electro-physiology/releases/download/v0.1.0/aartisr-ep-react-0.1.0.tgz",
+    "@aartisr/research-theme": "https://github.com/aartisr/electro-physiology/releases/download/v0.1.0/aartisr-research-theme-0.1.0.tgz",
     "@google/genai": "^2.4.0",
     "@tanstack/react-query": "5.102.8",
     "d3": "^7.9.0",

@@ -8,7 +8,7 @@ This deployment publishes a static, research-only frontend. A successful Vercel 
 
 - Node 22.x (`package.json` declares `>=22.6.0 <23`; `.nvmrc` records the local 22.6.0 baseline)
 - `package-lock.json` committed with `package.json`
-- The project `.npmrc` points third-party installs at public npm. The three first-party EP packages are versioned tarballs under `vendor/`; no registry publish or electro-physiology checkout is needed at build time.
+- The project `.npmrc` points third-party installs at public npm. The three first-party EP packages install from versioned, public GitHub release tarballs; no registry publish or electro-physiology source checkout is needed at build time.
 - No package-registry secret is needed. Keep all other secrets out of browser-visible `VITE_*` variables.
 - No secrets in browser-visible `VITE_*` variables. This frontend contains simulated/research-only data and is not a clinical data-processing service.
 
@@ -16,18 +16,18 @@ This deployment publishes a static, research-only frontend. A successful Vercel 
 
 1. Import the repository into Vercel.
 2. Keep the repository root as the project root.
-3. Vercel reads `vercel.json` and runs `npm ci` against public npm. The build's `prebuild` script then verifies the vendored EP tarballs and lockfile URLs.
+3. Vercel reads `vercel.json` and runs `npm ci` against public npm and the pinned GitHub release URLs. The build's `prebuild` script then verifies EP release URLs, versions, and integrity values.
 4. The static Vite bundle is published from `dist`.
 
 The SPA rewrite in `vercel.json` serves `index.html` for direct visits to client-side paths.
 
-This repository builds from its own checkout. The EP version and source commit are recorded in [`vendor/manifest.json`](../vendor/manifest.json). Update EP separately, then intentionally replace the pinned tarballs and lockfile here. See the [EP consumer contract](electrophysiology-consumer.md).
+This repository builds from its own checkout. The EP version and source commit are recorded in [the release manifest](ep-release-manifest.json). Update EP separately, then intentionally update the pinned release URLs and lockfile here. See the [EP consumer contract](electrophysiology-consumer.md).
 
 ## Pre-deploy check
 
 ```bash
 npm ci
-npm run verify:ep-vendor
+npm run verify:ep-release
 npm run lint
 npm test
 npm run build

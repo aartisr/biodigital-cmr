@@ -58,7 +58,7 @@ test('FeatureErrorBoundary app variant renders shell recovery UI when tripped', 
   assert.match(html, /Retry application/);
 });
 
-test('EP implementations come from the vendored package, with only host barrels kept locally', () => {
+test('EP implementations come from release packages, with only host barrels kept locally', () => {
   const importRegex = /(?:from|import)\s+['"](\.\.\/[^'"]+)['"]/g;
   const listSourceFiles = (dir: string): string[] =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
