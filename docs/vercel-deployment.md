@@ -16,7 +16,7 @@ This deployment publishes a static, research-only frontend. A successful Vercel 
 
 1. Import the repository into Vercel.
 2. Keep the repository root as the project root.
-3. Vercel reads `vercel.json` and runs `npm ci` against public npm and the pinned GitHub release URLs. The build's `prebuild` script then verifies EP release URLs, versions, and integrity values.
+3. Vercel reads `vercel.json` and runs `npm ci --replace-registry-host=never` against public npm and the pinned GitHub release URLs. The flag prevents a machine-level npm configuration from redirecting GitHub URLs to a registry. The build's `prebuild` script then verifies EP release URLs, versions, and integrity values.
 4. The static Vite bundle is published from `dist`.
 
 The SPA rewrite in `vercel.json` serves `index.html` for direct visits to client-side paths.

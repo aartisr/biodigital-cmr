@@ -9,9 +9,13 @@ export function verifyEpRelease() {
   const manifest = readJson('docs/ep-release-manifest.json');
   const app = readJson('package.json');
   const lock = readJson('package-lock.json');
+  const vercel = readJson('vercel.json');
   const npmrc = readFileSync(resolve(root, '.npmrc'), 'utf8');
   if (!/^replace-registry-host=never$/m.test(npmrc)) {
     throw new Error('npm must preserve GitHub release asset URLs.');
+  }
+  if (vercel.installCommand !== 'npm ci --replace-registry-host=never') {
+    throw new Error('Vercel must install pinned EP packages directly from GitHub.');
   }
   if (manifest.schemaVersion !== 'ep-release-consumer/v1' ||
       !/^v\d+\.\d+\.\d+$/.test(manifest.releaseTag) ||
