@@ -55,7 +55,7 @@ const htmlFor = (page) => {
 
 await mkdir('public/learn', { recursive: true });
 for (const page of pages) await writeFile(`public${page.path}`, htmlFor(page));
-const urls = ['/', ...pages.map((page) => page.path)];
+const urls = ['/', ...pages.map((page) => page.path), '/bd-cmr-research-manuscript.pdf'];
 await writeFile('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join('\n')}\n</urlset>\n`);
 await writeFile('public/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 await writeFile('public/llms.txt', `# ${discovery.name}\n\n> ${discovery.summary}\n\n## Start here\n\n- [Project home](${origin}/)\n- [Guided research workflow](${origin}/learn/index.html)\n- [Source versus model](${origin}/learn/source-vs-model.html)\n- [QSRE scope and validation](${origin}/learn/qsre.html)\n- [Research manuscript (Markdown)](${origin}/bd-cmr-research-manuscript.md)\n- [EMIDEC dataset and terms](https://www.emidec.com/dataset)\n\n## Attribution and boundaries\n\nCreated by [${discovery.creator}](${discovery.creatorUrl}). EMIDEC case images, records, and annotations are supplied by the dataset's investigators and retain their own citation and access terms. The generic twin heart, EP signals, telemetry, and QSRE scenarios are modeled outputs. This project is not a medical device and does not give diagnosis or treatment advice. This file is a navigation aid; the linked pages and source documentation carry the detailed evidence.\n`);

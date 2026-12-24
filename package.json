@@ -25,7 +25,8 @@
     "verify:mi-research-demo": "tsx examples/mi-research/synthetic-demo/generate.ts --verify",
     "audit:production": "npm audit --omit=dev --audit-level=high",
     "generate:sitemap": "node scripts/generate-discoverability.mjs",
-    "generate:discoverability": "node scripts/generate-discoverability.mjs"
+    "generate:discoverability": "node scripts/generate-discoverability.mjs",
+    "submit:indexnow": "node scripts/submit-indexnow.mjs"
   },
   "dependencies": {
     "@aartisr/ep-core": "https://github.com/aartisr/electro-physiology/releases/download/v0.1.0/aartisr-ep-core-0.1.0.tgz",

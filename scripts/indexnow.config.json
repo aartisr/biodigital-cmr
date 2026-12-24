@@ -1,0 +1,17 @@
+{
+  "endpoint": "https://api.indexnow.org/indexnow",
+  "sites": [
+    {
+      "id": "main",
+      "sitemap": "public/sitemap.xml",
+      "keyFile": "public/8537f470993301945e4dd784962bb015.txt",
+      "keyLocation": "https://bdcmr.ai-aarti.com/8537f470993301945e4dd784962bb015.txt"
+    },
+    {
+      "id": "pages",
+      "sitemap": "pages/sitemap.xml",
+      "keyFile": "pages/32bc0813cec50e5f04f861e03c04dd88.txt",
+      "keyLocation": "https://aartisr.github.io/biodigital-cmr/32bc0813cec50e5f04f861e03c04dd88.txt"
+    }
+  ]
+}

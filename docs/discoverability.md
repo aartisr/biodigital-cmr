@@ -31,7 +31,20 @@ After deployment, verify that `/`, `/learn/index.html`, `/learn/source-vs-model.
 3. Link to the guides from the public project site, the author's site, and relevant genuine research references where appropriate. The homepage already links to them.
 4. Validate the JSON-LD against the rendered page and use rich-result tests only for supported types. No rich display is guaranteed.
 5. Revisit the guides whenever the software, dataset access terms, or evidence changes. Keep the manuscript and public summary aligned.
-6. IndexNow can be added after proving control of the host and creating a host-specific key. Do not publish a fake key or submit URLs to an unverified host.
+6. After changing an indexable page, use the IndexNow workflow below to notify participating engines. Do not repeatedly submit unchanged pages.
+
+### IndexNow submission
+
+The main-site key file is in `public/`; the GitHub Pages key file is in `pages/`. Each host has its own key and `keyLocation` in `scripts/indexnow.config.json`. The Pages key is scoped to `/biodigital-cmr/` on the shared `aartisr.github.io` host. The reusable script reads each site's sitemap, rejects URLs outside that key's host and path, checks that the deployed key file and pages are live, and sends one batch per site to `https://api.indexnow.org/indexnow`.
+
+```bash
+npm run submit:indexnow -- --dry-run
+npm run submit:indexnow
+# Or just one site after its deployment:
+npm run submit:indexnow -- --site=pages
+```
+
+For another site, pass `--config=path/to/config.json` with its own sitemap, publicly hosted key file, and HTTPS key location. Do not submit GitHub Wiki pages: they are on `github.com`, whose IndexNow verification file this project cannot control. A response of 200 means URLs were received; 202 means key validation is pending. Neither guarantees crawling or indexing. See the [IndexNow protocol](https://www.indexnow.org/documentation) and [FAQ](https://www.indexnow.org/faq).
 
 Google's [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says foundational search practices and original, helpful content matter for AI search; it does not require `llms.txt` or special AI markup. Bing's [webmaster guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) emphasize crawlable links, canonical sitemaps, accurate metadata, and content quality for search and grounding. `llms.txt` is a convenience navigation file for systems that choose to read it, not an indexing guarantee.
 
