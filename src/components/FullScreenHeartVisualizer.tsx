@@ -296,13 +296,13 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
       className="fixed inset-0 z-50 flex flex-col bg-slate-950 text-white select-none overflow-hidden"
     >
       {/* Top Floating Control Bar */}
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/90 px-6 py-3 backdrop-blur z-20">
-        <div className="flex items-center gap-3">
+      <div className="z-20 flex max-h-[38dvh] flex-wrap items-center justify-between gap-2 overflow-y-auto border-b border-slate-800 bg-slate-950/90 px-3 py-2 backdrop-blur sm:max-h-none sm:px-6 sm:py-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/30">
             <Heart className="h-5 w-5 fill-rose-500/30 animate-pulse" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-bold text-white">
                 {researchProjection ? 'EMIDEC reference-mask heart schematic' : 'Live Patient Cardiac Twin Visualizer'}
               </h2>
@@ -312,7 +312,7 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
                 </span>
               )}
             </div>
-            <div className="text-xs text-slate-400 flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
               {researchProjection
                 ? <span>Approximate segment summary only · no anatomical registration</span>
                 : <>
@@ -325,7 +325,7 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
         </div>
 
         {/* Center: 2D vs 3D Dimension Switch & Layman vs Clinical Mode Switch */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="order-3 flex w-full flex-nowrap items-center gap-2 overflow-x-auto xl:order-none xl:w-auto xl:flex-wrap">
           {/* 2D / 3D Dimension Switch */}
           <div className="flex items-center rounded-lg border border-teal-500/40 bg-slate-900 p-0.5 text-xs font-semibold">
             <button
@@ -394,11 +394,11 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
         </div>
 
         {/* Right Controls: Audio, Fullscreen, Close */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {/* Sound Toggle */}
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+            className={`flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               soundEnabled
                 ? 'border-teal-500/40 bg-teal-500/15 text-teal-300'
                 : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
@@ -412,7 +412,8 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
           {/* Browser Fullscreen Toggle */}
           <button
             onClick={toggleBrowserFullscreen}
-            className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-300 hover:text-white transition"
+            className="flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-300 hover:text-white transition"
+            aria-label="Toggle fullscreen"
             title="Toggle True Fullscreen"
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -421,7 +422,8 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
           {/* Close */}
           <button
             onClick={onClose}
-            className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            className="flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            aria-label="Close heart visualizer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -429,7 +431,7 @@ export const FullScreenHeartVisualizer: React.FC<FullScreenHeartVisualizerProps>
       </div>
 
       {researchProjection && (
-        <div role="status" className="border-b border-amber-500/40 bg-amber-950/70 px-4 py-2 text-center text-xs leading-relaxed text-amber-100 sm:text-sm">
+        <div role="status" className="max-h-[18dvh] overflow-y-auto border-b border-amber-500/40 bg-amber-950/70 px-4 py-2 text-center text-xs leading-relaxed text-amber-100 sm:max-h-none sm:text-sm">
           <strong>Research-only schematic; not patient-specific or clinically reviewed.</strong>{' '}
           The EMIDEC mask was coarsely binned into AHA-style segments and drawn as schematic patches on BD-CMR&apos;s procedural heart.
           Patch footprints do not represent the mask shape or lesion size. This is not registration, a validated segment assignment,

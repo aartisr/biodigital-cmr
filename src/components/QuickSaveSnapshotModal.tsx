@@ -159,16 +159,16 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 backdrop-blur-sm sm:p-4">
       <div className="viewport-modal flex h-[92vh] w-full max-w-6xl flex-col rounded-xl border border-slate-800 bg-slate-900 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-6 py-4">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-950 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/30">
               <Camera className="h-5 w-5" />
             </div>
-            <div>
-              <h3 className="text-base font-semibold text-white flex items-center gap-2">
+            <div className="min-w-0">
+              <h3 className="flex flex-wrap items-center gap-2 text-base font-semibold text-white">
                 <span>Clinical Session Quick-Save &amp; Telemetry Comparator</span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30">
                   {snapshots.length} SAVED SNAPSHOTS
@@ -180,10 +180,10 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => onTakeSnapshot()}
-              className="flex items-center gap-1.5 rounded-lg border border-teal-500/50 bg-teal-500/20 px-3 py-1.5 text-xs font-semibold text-teal-300 hover:bg-teal-500/30 transition shadow-sm"
+              className="flex min-h-10 items-center gap-1.5 rounded-lg border border-teal-500/50 bg-teal-500/20 px-3 py-1.5 text-xs font-semibold text-teal-300 hover:bg-teal-500/30 transition shadow-sm"
               title="Capture granular snapshot of current state"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -191,7 +191,8 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
             </button>
             <button
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+              className="flex min-h-10 min-w-10 items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+              aria-label="Close snapshots"
             >
               <X className="h-5 w-5" />
             </button>
@@ -199,9 +200,9 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
           {/* Left Panel: Snapshot Timeline History (4 cols) */}
-          <div className="w-80 border-r border-slate-800 bg-slate-950/80 p-4 flex flex-col justify-between overflow-y-auto">
+          <div className="flex max-h-[32dvh] w-full shrink-0 flex-col justify-between overflow-y-auto border-b border-slate-800 bg-slate-950/80 p-4 md:max-h-none md:w-80 md:border-b-0 md:border-r">
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-semibold text-slate-300 pb-2 border-b border-slate-800">
                 <span>Session Timeline</span>
@@ -257,7 +258,7 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
                             </div>
                           )}
 
-                          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                          <div className="flex items-center gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -304,7 +305,7 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
           </div>
 
           {/* Right Panel: Side-by-Side Comparison Workspace */}
-          <div className="flex-1 flex flex-col justify-between overflow-y-auto p-6 space-y-5">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-between space-y-5 overflow-y-auto p-4 sm:p-6">
             {appliedNotification && (
               <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs text-emerald-300 flex items-center gap-2">
                 <Check className="h-4 w-4 text-emerald-400" />
@@ -315,12 +316,12 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
             {/* Comparison Setup Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs">
               {/* Snapshot A Selector */}
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="font-bold text-teal-300 font-mono">Reference [A]:</span>
                 <select
                   value={selectedSnapshotIdA || ''}
                   onChange={(e) => setSelectedSnapshotIdA(e.target.value)}
-                  className="rounded-lg border border-teal-500/30 bg-slate-900 px-3 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-teal-400"
+                  className="min-h-10 max-w-full rounded-lg border border-teal-500/30 bg-slate-900 px-3 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-teal-400"
                 >
                   {snapshots.map((s, idx) => (
                     <option key={s.id} value={s.id}>
@@ -336,12 +337,12 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
               </div>
 
               {/* Snapshot B / Live State Selector */}
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="font-bold text-amber-300 font-mono">Comparator [B]:</span>
                 <select
                   value={selectedSnapshotIdB}
                   onChange={(e) => setSelectedSnapshotIdB(e.target.value)}
-                  className="rounded-lg border border-amber-500/30 bg-slate-900 px-3 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-amber-400"
+                  className="min-h-10 max-w-full rounded-lg border border-amber-500/30 bg-slate-900 px-3 py-1 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-amber-400"
                 >
                   <option value="LIVE">Live Telemetry State (Now)</option>
                   {snapshots
@@ -357,9 +358,10 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
 
             {/* Granular Parameter Side-by-Side Comparison Tables */}
             {snapshotA && sideBMetrics ? (
-              <div className="space-y-4">
+              <div className="space-y-4 overflow-x-auto" role="region" aria-label="Snapshot comparison tables" tabIndex={0}>
+                <p className="text-xs text-slate-400 sm:hidden">Swipe sideways to compare all columns.</p>
                 {/* 1. Cellular Remodeling & Tissue Mechanics */}
-                <div className="rounded-lg border border-slate-800 bg-slate-950 p-4 space-y-3">
+                <div className="min-w-[560px] space-y-3 rounded-lg border border-slate-800 bg-slate-950 p-4">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                     <div className="flex items-center gap-2 font-semibold text-slate-200">
                       <Heart className="h-4 w-4 text-rose-400" />
@@ -436,7 +438,7 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
                 </div>
 
                 {/* 2. Nanogrid Bio-Pacing Electronics */}
-                <div className="rounded-lg border border-slate-800 bg-slate-950 p-4 space-y-3">
+                <div className="min-w-[560px] space-y-3 rounded-lg border border-slate-800 bg-slate-950 p-4">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                     <div className="flex items-center gap-2 font-semibold text-slate-200">
                       <Zap className="h-4 w-4 text-teal-400" />
@@ -486,7 +488,7 @@ export const QuickSaveSnapshotModal: React.FC<QuickSaveSnapshotModalProps> = ({
                 </div>
 
                 {/* 3. Epigenetic Micro-Infusion Delivery */}
-                <div className="rounded-lg border border-slate-800 bg-slate-950 p-4 space-y-3">
+                <div className="min-w-[560px] space-y-3 rounded-lg border border-slate-800 bg-slate-950 p-4">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                     <div className="flex items-center gap-2 font-semibold text-slate-200">
                       <Syringe className="h-4 w-4 text-sky-400" />

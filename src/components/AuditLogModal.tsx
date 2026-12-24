@@ -33,15 +33,15 @@ export const AuditLogModal: React.FC<AuditLogModalProps> = ({ isOpen, onClose })
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 backdrop-blur-sm sm:p-4">
       <div className="viewport-modal flex h-[85vh] w-full max-w-4xl flex-col rounded-xl border border-slate-800 bg-slate-900 shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
               <ShieldCheck className="h-4.5 w-4.5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h3 className="text-base font-semibold text-white">
                 Cryptographic Audit Trail & HIPAA Compliance Ledger
               </h3>
@@ -52,14 +52,15 @@ export const AuditLogModal: React.FC<AuditLogModalProps> = ({ isOpen, onClose })
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            aria-label="Close audit trail"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Audit Status Bar */}
-        <div className="grid grid-cols-3 gap-4 border-b border-slate-800 bg-slate-950 px-6 py-3 text-xs">
+        <div className="grid max-h-[30dvh] grid-cols-1 gap-3 overflow-y-auto border-b border-slate-800 bg-slate-950 px-4 py-3 text-xs sm:max-h-none sm:grid-cols-3 sm:gap-4 sm:px-6">
           <div>
             <div className="text-slate-400">Hash Algorithm</div>
             <div className="font-mono font-semibold text-teal-300">SHA-256 (NIST FIPS 180-4)</div>
@@ -78,14 +79,14 @@ export const AuditLogModal: React.FC<AuditLogModalProps> = ({ isOpen, onClose })
         </div>
 
         {/* Ledger Entries */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-3">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-6">
           {logs.map((entry, idx) => (
             <div
               key={entry.id}
               className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5 text-xs transition hover:border-slate-700"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <span className="font-mono font-bold text-teal-300">{entry.id}</span>
                   <span className="text-slate-400">·</span>
                   <span className="text-slate-300 font-medium">{entry.action}</span>

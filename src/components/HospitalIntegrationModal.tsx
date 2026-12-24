@@ -57,15 +57,15 @@ export const HospitalIntegrationModal: React.FC<HospitalIntegrationModalProps> =
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 backdrop-blur-sm sm:p-4">
       <div className="viewport-modal flex h-[90vh] w-full max-w-4xl flex-col rounded-xl border border-slate-800 bg-slate-900 shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/30">
               <Database className="h-4.5 w-4.5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h3 className="text-base font-semibold text-white">
                 Interoperability Architecture Preview
               </h3>
@@ -76,14 +76,15 @@ export const HospitalIntegrationModal: React.FC<HospitalIntegrationModalProps> =
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            aria-label="Close integration preview"
+            className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Adapter Tabs */}
-        <div className="flex border-b border-slate-800 bg-slate-950 px-6 text-xs">
+        <div className="flex min-w-0 overflow-x-auto border-b border-slate-800 bg-slate-950 px-4 text-xs sm:px-6">
           {[
             { id: 'FHIR', label: 'HL7 FHIR R4 Bundle' },
             { id: 'EPIC', label: 'Epic Systems Cosmos / Interconnect' },
@@ -94,7 +95,7 @@ export const HospitalIntegrationModal: React.FC<HospitalIntegrationModalProps> =
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`border-b-2 py-3 px-4 font-medium transition ${
+              className={`shrink-0 border-b-2 py-3 px-4 font-medium transition ${
                 activeTab === tab.id
                   ? 'border-teal-400 text-teal-300 bg-slate-900/60'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -106,7 +107,7 @@ export const HospitalIntegrationModal: React.FC<HospitalIntegrationModalProps> =
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-6 text-xs">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 text-xs">
           {activeTab === 'FHIR' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
@@ -215,7 +216,7 @@ export const HospitalIntegrationModal: React.FC<HospitalIntegrationModalProps> =
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-800 bg-slate-950 px-6 py-3 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-950 px-4 py-3 text-xs text-slate-400 sm:px-6">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
             <span>256-Bit TLS In-Transit Encryption · HIPAA & BAA Validated</span>

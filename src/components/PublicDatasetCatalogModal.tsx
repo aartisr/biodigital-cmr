@@ -14,15 +14,15 @@ export const PublicDatasetCatalogModal: React.FC<PublicDatasetCatalogModalProps>
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 backdrop-blur-sm sm:p-4">
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="public-dataset-catalog-title"
-        className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-2xl"
+        className="viewport-modal flex w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-2xl"
       >
-        <header className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
-          <div className="flex items-center gap-3">
+        <header className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
             <Database className="h-5 w-5 text-teal-300" />
             <div>
               <h2 id="public-dataset-catalog-title" className="font-semibold text-white">
@@ -35,13 +35,13 @@ export const PublicDatasetCatalogModal: React.FC<PublicDatasetCatalogModalProps>
             type="button"
             onClick={onClose}
             aria-label="Close MI dataset sources"
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         </header>
 
-        <div className="overflow-y-auto p-5 sm:p-6">
+        <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
           <p className="mb-5 rounded-lg border border-amber-400/30 bg-amber-400/10 p-4 text-sm leading-relaxed text-amber-100">
             Catalogue only. BD-CMR does not fetch or include these datasets, analyze records,
             benchmark a model, or validate clinical performance here. Review each source&apos;s

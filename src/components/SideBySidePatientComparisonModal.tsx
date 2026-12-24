@@ -222,16 +222,16 @@ export const SideBySidePatientComparisonModal: React.FC<SideBySidePatientCompari
   const icmDelta = patientB.iCMConversionRate - patientA.iCMConversionRate;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 backdrop-blur-sm sm:p-4">
       <div className="viewport-modal flex h-[92vh] w-full max-w-6xl flex-col rounded-xl border border-slate-800 bg-slate-900 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-6 py-4">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-800 bg-slate-950 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/30">
               <GitCompare className="h-5 w-5" />
             </div>
-            <div>
-              <h3 className="text-base font-semibold text-white flex items-center gap-2">
+            <div className="min-w-0">
+              <h3 className="flex flex-wrap items-center gap-2 text-base font-semibold text-white">
                 <span>Side-by-Side Dual-Patient Telemetry Overlay &amp; Efficacy Benchmarking</span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30">
                   REAL-TIME BENCHMARK
@@ -244,22 +244,23 @@ export const SideBySidePatientComparisonModal: React.FC<SideBySidePatientCompari
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            aria-label="Close comparison"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Patient Selection Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/80 px-6 py-3">
+        <div className="flex max-h-[36dvh] flex-wrap items-center justify-between gap-3 overflow-y-auto border-b border-slate-800 bg-slate-950/80 px-4 py-3 sm:max-h-none sm:px-6">
           {/* Patient A Dropdown */}
-          <div className="flex items-center gap-2">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
             <div className="h-3 w-3 rounded-full bg-teal-400 animate-pulse" />
             <span className="font-bold text-xs text-teal-300 font-mono">Patient A (Reference):</span>
             <select
               value={patientAId}
               onChange={(e) => setPatientAId(e.target.value)}
-              className="rounded-lg border border-teal-500/30 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-teal-400"
+              className="min-h-10 w-full min-w-0 rounded-lg border border-teal-500/30 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-teal-400 sm:w-52"
             >
               {PATIENT_COHORTS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -273,20 +274,20 @@ export const SideBySidePatientComparisonModal: React.FC<SideBySidePatientCompari
           <button
             onClick={handleSwap}
             title="Swap Patient A and Patient B"
-            className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-700 hover:text-white transition"
+            className="flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-700 hover:text-white transition"
           >
             <ArrowRightLeft className="h-3.5 w-3.5 text-teal-400" />
             <span>Swap Comparison</span>
           </button>
 
           {/* Patient B Dropdown */}
-          <div className="flex items-center gap-2">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
             <div className="h-3 w-3 rounded-full bg-amber-400 animate-pulse" />
             <span className="font-bold text-xs text-amber-300 font-mono">Patient B (Comparator):</span>
             <select
               value={patientBId}
               onChange={(e) => setPatientBId(e.target.value)}
-              className="rounded-lg border border-amber-500/30 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-amber-400"
+              className="min-h-10 w-full min-w-0 rounded-lg border border-amber-500/30 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-amber-400 sm:w-52"
             >
               {PATIENT_COHORTS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -298,11 +299,11 @@ export const SideBySidePatientComparisonModal: React.FC<SideBySidePatientCompari
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 text-xs sm:p-6">
           {/* Synchronized Real-Time Dual-ECG Oscilloscope Overlay */}
           <div className="rounded-lg border border-slate-800 bg-slate-950 p-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <Activity className="h-4 w-4 text-teal-400" />
                 <span className="font-bold text-sm text-slate-100">
                   Real-Time Dual-Lead Action Potential &amp; Micro-ECG Oscilloscope Overlay
@@ -311,7 +312,7 @@ export const SideBySidePatientComparisonModal: React.FC<SideBySidePatientCompari
               </div>
 
               {/* Legend */}
-              <div className="flex items-center gap-4 text-xs font-mono">
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2.5 w-5 rounded bg-teal-400 inline-block" />
                   <span className="text-teal-300 font-semibold">{patientA.mrnTokenized} (Day {patientA.postInfarcDay})</span>
@@ -330,14 +331,14 @@ export const SideBySidePatientComparisonModal: React.FC<SideBySidePatientCompari
               className="w-full h-44 rounded-md border border-slate-800"
             />
 
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-mono text-[11px] text-slate-400">
               <span>Conduction Delay: {patientA.postInfarcDay > patientB.postInfarcDay ? '-38ms (Faster in Patient A)' : '+42ms (Faster in Patient B)'}</span>
               <span>Re-Entry Wavefront Collision: Blocked &amp; Quenched</span>
             </div>
           </div>
 
           {/* Metric Comparison Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {/* LVEF Card */}
             <div className="rounded-lg border border-slate-800 bg-slate-950 p-3.5 font-mono">
               <div className="text-[11px] font-sans font-semibold text-slate-400">

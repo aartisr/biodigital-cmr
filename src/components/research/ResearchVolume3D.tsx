@@ -160,7 +160,7 @@ export const ResearchVolume3D = ({ mask, labels, resetToken }: ResearchVolume3DP
   return (
     <div
       ref={hostRef}
-      className="relative h-[22rem] touch-none overflow-hidden rounded-lg border border-slate-700 bg-slate-950 sm:h-[28rem]"
+      className="relative h-[min(22rem,55vh)] min-h-64 touch-pan-y overflow-hidden rounded-lg border border-slate-700 bg-slate-950 sm:h-[28rem]"
       role="group"
       aria-label="Three-dimensional surface reconstructed from the loaded label mask. Use arrow keys or drag to rotate."
       tabIndex={0}
@@ -181,7 +181,7 @@ export const ResearchVolume3D = ({ mask, labels, resetToken }: ResearchVolume3DP
       onPointerCancel={() => { dragState.current = null; }}
     >
       {error && <p role="status" className="absolute inset-x-3 top-3 z-10 rounded-lg border border-amber-400/40 bg-slate-950/90 p-3 text-sm text-amber-100">3D rendering unavailable: {error}</p>}
-      <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded bg-slate-950/80 px-2 py-1 text-xs text-slate-300">Drag or use arrow keys to rotate</p>
+      <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded bg-slate-950/80 px-2 py-1 text-xs text-slate-300">Drag to rotate; swipe sideways on touch</p>
     </div>
   );
 };

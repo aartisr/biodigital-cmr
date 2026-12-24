@@ -57,7 +57,7 @@ export function EmidecTwinHeart({ sourceCase }: { readonly sourceCase: LoadedEmi
           <h3 className="text-base font-semibold">AHA 17 segment map</h3>
           <p className="mt-1 text-xs text-slate-400">Schematic assignment of source mask voxel counts; position and area are not registered to the MRI.</p>
           <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <svg viewBox="0 0 400 480" className="mx-auto h-[480px] max-w-full" role="img" aria-label={`Schematic 2D heart with EMIDEC ${sourceCase.id} infarct and no-reflow segment markers`}>
+            <svg viewBox="0 0 400 480" className="mx-auto h-auto max-h-[480px] w-full max-w-[400px]" role="img" aria-label={`Schematic 2D heart with EMIDEC ${sourceCase.id} infarct and no-reflow segment markers`}>
               <defs><linearGradient id="twin-heart-fill" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#0e7490"/><stop offset="1" stopColor="#1e293b"/></linearGradient></defs>
               <path d="M160 90 C125 45 65 85 70 155 C72 230 130 340 200 420 C270 340 328 230 330 155 C335 85 275 45 240 90 C220 110 180 110 160 90Z" fill="url(#twin-heart-fill)" stroke="#67e8f9" strokeWidth="3" />
               <path d="M155 98 C145 55 145 35 165 25 M245 98 C255 55 255 35 235 25" fill="none" stroke="#155e75" strokeWidth="20" strokeLinecap="round" />
@@ -89,7 +89,7 @@ export function EmidecTwinHeart({ sourceCase }: { readonly sourceCase: LoadedEmi
             researchProjection={projection}
             presentationMode
             allowCrossSection={false}
-            height={600}
+            height="clamp(280px, 58vh, 600px)"
           />
         </div>
       ) : !projection && <p role="alert" className="text-amber-200">The source mask could not be projected onto the schematic heart: {sourceCase.ahaProjectionError}</p>}

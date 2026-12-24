@@ -40,6 +40,8 @@ canvas {
  */
 .math-formula {
   color: #0f172a;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .math-formula .katex,

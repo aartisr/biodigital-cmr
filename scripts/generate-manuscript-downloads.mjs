@@ -1,4 +1,5 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { jsPDF } from 'jspdf';
 
@@ -48,6 +49,8 @@ for (const raw of markdown.split(/\r?\n/)) {
 
 const pdf = new jsPDF({ unit: 'pt', format: 'letter', compress: true });
 pdf.setProperties({ title: 'BD-CMR Research Manuscript', subject: 'Software design and research perspective', creator: 'BD-CMR manuscript export' });
+pdf.setCreationDate(new Date(0));
+pdf.setFileId(createHash('sha256').update(markdown).digest('hex').slice(0, 32));
 const pageWidth = 612;
 const pageHeight = 792;
 const margin = 54;
