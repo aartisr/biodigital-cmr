@@ -10,7 +10,7 @@ Vercel marks the raw `/emidec/` data files `noindex, nofollow` through an HTTP h
 
 The structured data describes research and education software. Do not add clinical efficacy claims, ratings, review stars, fake FAQ markup, or patient-specific claims without evidence. The guide text is intentionally useful to a reader without visiting the app.
 
-The repository also contains a short GitHub Pages orientation guide in `/pages` and GitHub Wiki source in `/wiki`. Each page links prominently to `https://bdcmr.ai-aarti.com/`. The Pages guide has its own canonical URL because it is a distinct orientation page; the main site remains the destination for the interactive experience and current manuscript. The Pages workflow deploys `/pages` after a push to `main` once GitHub Pages is configured for Actions. Wiki publication uses GitHub's separate Wiki Git repository and is not accomplished by copying Markdown into `/wiki` alone.
+The repository also contains a [live GitHub Pages orientation guide](https://aartisr.github.io/biodigital-cmr/) sourced from `/pages` and a [live GitHub Wiki](https://github.com/aartisr/biodigital-cmr/wiki) sourced from `/wiki`. Each page links prominently to `https://bdcmr.ai-aarti.com/`. The Pages guide has its own canonical URL because it is a distinct orientation page; the main site remains the destination for the interactive experience and current manuscript. The Pages workflow deploys `/pages` after a push to `main`. Wiki publication uses GitHub's separate Wiki Git repository: changes in `/wiki` must also be committed and pushed to that repository.
 
 ## Reuse and deployment
 

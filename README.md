@@ -62,10 +62,10 @@ npm run build
 - [Deployment](./docs/vercel-deployment.md)
 - [Real-world readiness plan](./docs/real-world-readiness-plan.md)
 - [Research integrity and scope](./wiki/Research-Integrity-and-Scope.md)
-- [GitHub Pages research guide](./pages/index.html)
-- [GitHub Wiki source](./wiki/Home.md)
+- [Live GitHub Pages research guide](https://aartisr.github.io/biodigital-cmr/)
+- [Live GitHub Wiki](https://github.com/aartisr/biodigital-cmr/wiki)
 
-The Pages guide is a concise entry point with prominent links to the [main BD-CMR website](https://bdcmr.ai-aarti.com/). The wiki source in this repository describes the current EMIDEC journey and its limits. GitHub Pages and the GitHub Wiki are separate publication targets; their source files do not become public pages until those targets are configured and published. See [discoverability and publication notes](./docs/discoverability.md).
+The Pages guide is a concise entry point with prominent links to the [main BD-CMR website](https://bdcmr.ai-aarti.com/). The wiki describes the current EMIDEC journey and its limits. Their sources are in [`pages/`](./pages/index.html) and [`wiki/`](./wiki/Home.md). GitHub Pages deploys from the Pages workflow; the Wiki is a separate Git repository that must be synced when its source changes. See [discoverability and publication notes](./docs/discoverability.md).
 
 Older progress and planning documents preserve implementation history. Use the current implementation guide when an older document describes the viewer as local-only or says EMIDEC is absent from production assets.
 

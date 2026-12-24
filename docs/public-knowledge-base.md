@@ -8,7 +8,7 @@ The only public project destination is [https://bdcmr.ai-aarti.com](https://bdcm
 
 The main BD-CMR site is the canonical source for product use and public explanations. The repository can publish source code, a GitHub Wiki, and a small GitHub Pages orientation guide; those pages must send readers to the main site for the current interactive experience.
 
-The Markdown in `/wiki` is the intended GitHub Wiki source. `/pages` is the GitHub Pages orientation source. Both link to `https://bdcmr.ai-aarti.com/`; neither should imply that a GitHub mirror is the clinical or canonical app. GitHub Wiki publication requires its separate Wiki Git repository to be initialized and updated. GitHub Pages requires repository Pages configuration and a successful deployment workflow.
+The Markdown in `/wiki` is the [GitHub Wiki](https://github.com/aartisr/biodigital-cmr/wiki) source. `/pages` is the [GitHub Pages orientation guide](https://aartisr.github.io/biodigital-cmr/) source. Both link to `https://bdcmr.ai-aarti.com/`; neither should imply that a GitHub mirror is the clinical or canonical app. The Wiki is a separate Git repository and must be synced when its source changes. The Pages workflow deploys its guide after a push to `main`.
 
 ## Editorial standard
 
