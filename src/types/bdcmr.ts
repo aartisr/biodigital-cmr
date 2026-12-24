@@ -290,7 +290,7 @@ export interface SyncytialTopologyMetrics {
   conductionFidelity: number; // F(S) = sum w_uv * prod P_conduction
   syncytialPercolationThreshold: number; // Critical threshold for macroscopic wave propagation
   isPercolationAchieved: boolean;
-  maxReentryCycleRisk: number; // 0 (safe) to 1 (high ventricular tachycardia risk)
+  maxReentryCycleRisk: number; // Illustrative graph index, not a clinical VT risk or safety scale.
 }
 
 // ==========================================

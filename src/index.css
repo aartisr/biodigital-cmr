@@ -12,6 +12,14 @@ body {
   overflow-x: hidden;
 }
 
+/* The global synthetic-patient switcher does not control the EMIDEC EP cases. */
+header[data-ep-research="true"] button[aria-controls="patient-switcher"],
+header[data-ep-research="true"] button[aria-controls="patient-switcher-desktop"],
+header[data-ep-research="true"] #patient-switcher,
+header[data-ep-research="true"] #patient-switcher-desktop {
+  display: none;
+}
+
 img,
 svg,
 canvas {
@@ -51,6 +59,43 @@ canvas {
 :focus-visible {
   outline: 3px solid #2dd4bf;
   outline-offset: 3px;
+}
+
+/* One brief cue per step; the evidence labels and cards remain stationary. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes home-evidence-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .home-evidence-link {
+    animation: home-evidence-draw 550ms ease-out both;
+  }
+
+  .home-evidence-link--second {
+    animation-delay: 320ms;
+  }
+
+  .home-evidence-wave {
+    animation: home-evidence-draw 760ms ease-out 650ms both;
+  }
+
+  @keyframes home-icon-settle {
+    from { transform: translateY(4px) scale(0.94); }
+    to { transform: translateY(0) scale(1); }
+  }
+
+  .home-stage-icon svg,
+  .home-journey-icon svg {
+    animation: home-icon-settle 420ms ease-out both;
+  }
+
+  .home-stage-card:nth-child(2) .home-stage-icon svg { animation-delay: 100ms; }
+  .home-stage-card:nth-child(3) .home-stage-icon svg { animation-delay: 200ms; }
+  .home-journey-step:nth-child(2) .home-journey-icon svg { animation-delay: 70ms; }
+  .home-journey-step:nth-child(3) .home-journey-icon svg { animation-delay: 140ms; }
+  .home-journey-step:nth-child(4) .home-journey-icon svg { animation-delay: 210ms; }
+  .home-journey-step:nth-child(5) .home-journey-icon svg { animation-delay: 280ms; }
 }
 
 /* Do not let decorative telemetry motion compete with reading or task completion. */

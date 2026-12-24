@@ -1,11 +1,17 @@
 # BD-CMR Research Documentation
 
-This directory is a working research dossier for BD-CMR. It separates what the prototype currently implements from proposed work, validation still required, and non-negotiable safety boundaries. A plan is not evidence of completion; a successful build is not clinical validation.
+This directory is a working research dossier for BD-CMR. Start with the current implementation guide; many progress logs below describe earlier states. A plan is not evidence of completion, and a successful build is not clinical validation.
 
 ## Start here
 
 | Document | Use it for |
 | --- | --- |
+| [Current implementation and evidence boundary](./current-implementation.md) | Authoritative map of today's 100-case browser, 2D/3D twin heart, source data, simulations, production assets, and verification limits. |
+| [Guided user journey](./user-journey.md) | The five visible steps from choosing a case to interpreting source and simulated evidence. |
+| [Guided journey design research](./guided-journey-design-research.md) | Website precedents, screen blueprint, interaction rules, and evaluation plan. |
+| [Homepage benchmark and design](./homepage-benchmark-and-design.md) | Five comparable sites, adopted interaction patterns, evidence boundaries, and homepage evaluation criteria. |
+| [Research manuscript draft](./bd-cmr-research-manuscript.md) | APA-style software research perspective, contribution inventory, working example, limitations, and proposed studies. |
+| [QSRE value and validation](./qsre-value-and-validation.md) | Complete source-to-EP-to-QSRE story, reproducible software demonstration, honest offering claim, and a comparative study that could establish additive research value. |
 | [Architecture](./architecture.md) | Current code boundaries, extension conventions, performance expectations, and maintenance constraints. |
 | [Electrophysiology package consumer](./electrophysiology-consumer.md) | Pinned standalone EP packages, host adapters, release updates, and deployment requirements. |
 | [Extensibility architecture](./extensibility-architecture.md) | Adding a persona, workspace, or optional feature without weakening the composition boundary. |
@@ -14,7 +20,7 @@ This directory is a working research dossier for BD-CMR. It separates what the p
 | [Full MI spectrum plan](./full-mi-spectrum-implementation-plan.md) | Reusable assessment-kernel design and the simulation-only MI learning module. |
 | [MI spectrum progress](./mi-spectrum-implementation-progress.md) | Implemented module capabilities and intentionally gated future integration work. |
 | [MI research knowledge platform plan](./mi-research-platform-plan.md) | Phased plan for an evidence atlas, terminology crosswalk, curated resources, reproducibility, research questions, editorial governance, and strict data separation. |
-| [MI research platform progress](./mi-research-platform-progress.md) | Current phase, completed work, evidence, the local-only EMIDEC NIfTI viewer, and decisions needed to advance the platform plan. |
+| [MI research platform progress](./mi-research-platform-progress.md) | Historical phase record through 2026-12-15. Its local-only EMIDEC statements are superseded by the current implementation guide. |
 | [MI research content model](./mi-research-content-model.md) | Typed records, review lifecycle, page/record integrity, approved revision history, and validation limits. |
 | [MI research editorial policy draft](./mi-research-editorial-policy.md) | Proposed review, publication, correction, and data-boundary rules; not formally adopted. |
 | [Source and attribution audit](./source-attribution-audit.md) | Verified source citations, reuse boundaries, license declarations, and unresolved asset provenance. |

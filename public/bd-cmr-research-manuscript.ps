@@ -1,0 +1,697 @@
+%!PS-Adobe-3.0
+%%Title: BD-CMR Research Manuscript
+%%Creator: BD-CMR manuscript export
+%%Pages: 8
+%%BoundingBox: 0 0 612 792
+%%EndComments
+%%Page: 1 1
+/Times-Bold findfont 17 scalefont setfont
+54 730 moveto (From Observed Infarct to Simulated Electrical Wave: An) show
+/Times-Bold findfont 17 scalefont setfont
+54 708 moveto (Evidence-Bound Research Interface for Cardiac MRI) show
+/Times-Roman findfont 10 scalefont setfont
+54 670 moveto (Manuscript type: Software design and research perspective; APA 7 style draft) show
+/Times-Roman findfont 10 scalefont setfont
+54 649 moveto (Project: BD-CMR \(BioDigital CMR\) and the independently released electro-physiology packages) show
+/Times-Roman findfont 10 scalefont setfont
+54 628 moveto (Prepared from repository checkout: December 23, 2026) show
+/Times-Roman findfont 10 scalefont setfont
+54 607 moveto (Authorship note: BD-CMR credits Aarti S Ravikumar as its creator. This draft is a repository-based synthesis, not an) show
+/Times-Roman findfont 10 scalefont setfont
+54 593 moveto (approved submission or a claim of authorship on anyone's behalf. Confirm author order, affiliations, contributions,) show
+/Times-Roman findfont 10 scalefont setfont
+54 579 moveto (permissions, and journal requirements before submission.) show
+/Times-Roman findfont 10 scalefont setfont
+54 558 moveto (Status: Not peer reviewed. No clinical validation or human-subject evaluation is reported here. Statements about) show
+/Times-Roman findfont 10 scalefont setfont
+54 544 moveto (implementation refer to this working tree, which contains uncommitted changes; a commit hash alone does not reproduce it.) show
+/Times-Bold findfont 13 scalefont setfont
+54 523 moveto (Abstract) show
+/Times-Roman findfont 10 scalefont setfont
+54 493 moveto (Background. Delayed-enhancement cardiac MRI and infarct annotations can support structural inquiry, but they do not) show
+/Times-Roman findfont 10 scalefont setfont
+54 479 moveto (measure electrical propagation. A visual research interface risks making modeled propagation appear observed. Objective. To) show
+/Times-Roman findfont 10 scalefont setfont
+54 465 moveto (implement and critically characterize a source-first workflow that separates patient-derived evidence from schematic and) show
+/Times-Roman findfont 10 scalefont setfont
+54 451 moveto (simulated outputs, and to define a testable role for QSRE. Methods. We inspected the current BD-CMR code, its local) show
+/Times-Roman findfont 10 scalefont setfont
+54 437 moveto (EMIDEC training-case catalog, the published dataset description, upstream electrophysiology package boundary, and) show
+/Times-Roman findfont 10 scalefont setfont
+54 423 moveto (software checks. We traced one case through source viewing, structural projection, electrophysiology \(EP\) simulation, and) show
+/Times-Roman findfont 10 scalefont setfont
+54 409 moveto (optional QSRE exploration. Results. The catalog exposes 100 anonymized training records; 86 image-mask pairs pass the) show
+/Times-Roman findfont 10 scalefont setfont
+54 395 moveto (app's limited grid-compatibility gate and 14 remain record only. Case P069 includes 4,263 myocardium, 1,309 infarct, and) show
+/Times-Roman findfont 10 scalefont setfont
+54 381 moveto (356 no-reflow labeled voxels in the current generated catalog. The interface links that source to generic 2D/3D anatomy and) show
+/Times-Roman findfont 10 scalefont setfont
+54 367 moveto (modeled electrical behavior, but the graph, stochastic, barrier, and tensor demonstrations in QSRE do not provide) show
+/Times-Roman findfont 10 scalefont setfont
+54 353 moveto (patient-specific physiology or feed the EP solver. Automated software checks establish implementation behavior, not) show
+/Times-Roman findfont 10 scalefont setfont
+54 339 moveto (biological validity. Conclusion. BD-CMR is an inspectable research interface with a falsifiable proposition: its staged) show
+/Times-Roman findfont 10 scalefont setfont
+54 325 moveto (provenance may improve hypothesis formation and reduce confusion between observation and simulation. No user or clinical) show
+/Times-Roman findfont 10 scalefont setfont
+54 311 moveto (study has yet tested that proposition. Neither QSRE benefit nor diagnostic utility is established.) show
+/Times-Roman findfont 10 scalefont setfont
+54 290 moveto (Keywords: cardiac MRI; myocardial infarction; EMIDEC; cardiac electrophysiology; simulation; data provenance; research) show
+/Times-Roman findfont 10 scalefont setfont
+54 276 moveto (interface; cognitive accessibility) show
+/Times-Bold findfont 13 scalefont setfont
+54 255 moveto (Introduction) show
+/Times-Roman findfont 10 scalefont setfont
+54 225 moveto (A delayed-enhancement MRI can show infarct-associated tissue and microvascular obstruction patterns. EMIDEC provides) show
+/Times-Roman findfont 10 scalefont setfont
+54 211 moveto (real, anonymized examinations, case information, and expert-reviewed masks for research on these patterns \(Lalande et al.,) show
+/Times-Roman findfont 10 scalefont setfont
+54 197 moveto (2020\). Electrical reentry is a distinct phenomenon: scar architecture can shape potential conduction pathways, but observing a) show
+/Times-Roman findfont 10 scalefont setfont
+54 183 moveto (scar mask does not by itself reveal an individual's conduction velocity, pacing response, phase singularity, or future) show
+/Times-Roman findfont 10 scalefont setfont
+54 169 moveto (ventricular tachycardia \(Cronin et al., 2020; Clayton et al., 2020\). Computational EP work necessarily adds assumptions) show
+/Times-Roman findfont 10 scalefont setfont
+54 155 moveto (about geometry, tissue behavior, and model parameters \(Lopez-Perez et al., 2019\).) show
+/Times-Roman findfont 10 scalefont setfont
+54 134 moveto (The design problem is therefore epistemic as well as technical. A vivid heart animation can be useful for asking mechanistic) show
+/Times-Roman findfont 10 scalefont setfont
+54 120 moveto (questions, while also inviting an unwarranted inference that the animation is a patient measurement. BD-CMR's research) show
+/Times-Roman findfont 10 scalefont setfont
+54 106 moveto (proposition is to make that inference inspectable. The interface lets a reader begin with a source image, pass through a stated) show
+/Times-Roman findfont 10 scalefont setfont
+54 92 moveto (abstraction, perturb a model, and then return to a compact account of what remains unknown. This follows guidance to show) show
+/Times-Roman findfont 10 scalefont setfont
+54 78 moveto (task steps, current location, and the next action clearly \(World Wide Web Consortium [W3C], 2021\), and to present complex) show
+/Helvetica findfont 8 scalefont setfont
+54 28 moveto (BD-CMR research manuscript | Not peer reviewed) show
+548 28 moveto (1) show
+showpage
+%%Page: 2 2
+/Times-Roman findfont 10 scalefont setfont
+54 730 moveto (controls at the point of need rather than as an undifferentiated feature list \(Whitenton, 2021\).) show
+/Times-Roman findfont 10 scalefont setfont
+54 709 moveto (Research question. Can one browser workflow make a real source record, a schematic structural projection, and a simulated) show
+/Times-Roman findfont 10 scalefont setfont
+54 695 moveto (EP response explorable together while preserving users' ability to distinguish them? The present paper reports the) show
+/Times-Roman findfont 10 scalefont setfont
+54 681 moveto (implementation and its evidence boundaries. It does not answer that question with a user study or clinical endpoint.) show
+/Times-Roman findfont 10 scalefont setfont
+54 660 moveto (Testable propositions. \(H1\) Compared with an otherwise equivalent interface lacking explicit provenance and sequence, this) show
+/Times-Roman findfont 10 scalefont setfont
+54 646 moveto (workflow will reduce the proportion of users who classify a simulated EP output as a patient measurement. \(H2\) Adding) show
+/Times-Roman findfont 10 scalefont setfont
+54 632 moveto (QSRE and Advanced Math to the source-and-EP workflow will increase the number of independently judged, discriminating) show
+/Times-Roman findfont 10 scalefont setfont
+54 618 moveto (experimental hypotheses without increasing that same source/model error. Neither proposition is a result of the present study.) show
+/Times-Roman findfont 10 scalefont setfont
+54 604 moveto (A failure on source/model comprehension defeats the intended value even if engagement or hypothesis counts rise.) show
+/Times-Bold findfont 13 scalefont setfont
+54 583 moveto (Design basis and methods) show
+/Times-Bold findfont 11 scalefont setfont
+54 553 moveto (Source material) show
+/Times-Roman findfont 10 scalefont setfont
+54 528 moveto (The EMIDEC dataset comprises 100 training cases: 33 in the non-infarct group and 67 in the infarct group. The training files) show
+/Times-Roman findfont 10 scalefont setfont
+54 514 moveto (include case text, NIfTI image volumes, and label masks; the mask codes cover background, cavity, myocardium, infarct, and) show
+/Times-Roman findfont 10 scalefont setfont
+54 500 moveto (no-reflow \(Lalande et al., 2020\). These are research cases collected retrospectively, not a live patient feed. EMIDEC's site) show
+/Times-Roman findfont 10 scalefont setfont
+54 486 moveto (describes personal registration and noncommercial scientific-research conditions under CC BY-NC-SA 4.0. The code license) show
+/Times-Roman findfont 10 scalefont setfont
+54 472 moveto (does not supersede those conditions. The repository's current implementation guide records which files are packaged into a) show
+/Times-Roman findfont 10 scalefont setfont
+54 458 moveto (production build and the resulting redistribution concern.) show
+/Times-Roman findfont 10 scalefont setfont
+54 437 moveto (BD-CMR computes a catalog of file availability, case-text fields, label voxel counts, and image-mask grid compatibility. It) show
+/Times-Roman findfont 10 scalefont setfont
+54 423 moveto (does not register or resample mismatched pairs. Its gate requires equal image dimensions and checks corresponding affine) show
+/Times-Roman findfont 10 scalefont setfont
+54 409 moveto (values to a tolerance of 0.01; passing cannot establish anatomical registration or annotation quality \(grid check\). The image) show
+/Times-Roman findfont 10 scalefont setfont
+54 395 moveto (and mask are combined only when that check passes. In this checkout, 86 cases pass and 14 are marked record only. The) show
+/Times-Roman findfont 10 scalefont setfont
+54 381 moveto (denominator is all 100 local training records; this is an implementation compatibility result, not a quality score for EMIDEC) show
+/Times-Roman findfont 10 scalefont setfont
+54 367 moveto (or a clinical adjudication. Search uses the compact catalog; the selected MRI volume loads on demand \(case metadata, case) show
+/Times-Roman findfont 10 scalefont setfont
+54 353 moveto (search, case loader, catalog plugin\).) show
+/Times-Bold findfont 11 scalefont setfont
+54 332 moveto (Claim and evidence protocol) show
+/Times-Roman findfont 10 scalefont setfont
+54 307 moveto (We classify every result by its evidential origin before interpreting it. Source means an EMIDEC image, mask, or case-text) show
+/Times-Roman findfont 10 scalefont setfont
+54 293 moveto (field; an annotation is a supplied expert label, not an infallible biological truth. Derived source summary means a) show
+/Times-Roman findfont 10 scalefont setfont
+54 279 moveto (deterministic count or compatibility decision calculated from those files. Schematic means a generic visual geometry) show
+/Times-Roman findfont 10 scalefont setfont
+54 265 moveto (informed by source summaries. Simulation means an output of assumed equations, parameters, or rules. Proposed validation) show
+/Times-Roman findfont 10 scalefont setfont
+54 251 moveto (means a study design with no collected result. This classification prevents a software test, visually persuasive rendering, or) show
+/Times-Roman findfont 10 scalefont setfont
+54 237 moveto (published result from a different system from becoming an unsupported patient-level claim. It also follows the context-of-use) show
+/Times-Roman findfont 10 scalefont setfont
+54 223 moveto (and credibility discipline in FDA modeling guidance \(Food and Drug Administration, 2023\), without suggesting this) show
+/Times-Roman findfont 10 scalefont setfont
+54 209 moveto (prototype has regulatory clearance.) show
+/Times-Roman findfont 10 scalefont setfont
+54 188 moveto (For the present report, we inspected the local catalog and relevant implementation paths, traced P069 through the interface,) show
+/Times-Roman findfont 10 scalefont setfont
+54 174 moveto (and reviewed automated checks. We did not independently re-annotate images, measure users, run a clinical EP comparison,) show
+/Times-Roman findfont 10 scalefont setfont
+54 160 moveto (or audit all physical image registrations. The ten highlighted cases are a convenience set chosen to exercise contrasting labels;) show
+/Times-Roman findfont 10 scalefont setfont
+54 146 moveto (they are not a random sample or a test cohort \(selection\).) show
+/Times-Bold findfont 11 scalefont setfont
+54 125 moveto (Five-stage research path) show
+/Times-Roman findfont 10 scalefont setfont
+54 100 moveto (The working interface now tells one coherent story for a selected case \(research shell, journey indicator\):) show
+/Times-Roman findfont 10 scalefont setfont
+54 79 moveto (1. Choose a case. Search all 100 training records or filter to ten contrasting examples. The case record provides source fields,) show
+/Helvetica findfont 8 scalefont setfont
+54 28 moveto (BD-CMR research manuscript | Not peer reviewed) show
+548 28 moveto (2) show
+showpage
+%%Page: 3 3
+/Times-Roman findfont 10 scalefont setfont
+54 730 moveto (mask counts, and whether combined imaging is available.) show
+/Times-Roman findfont 10 scalefont setfont
+54 710 moveto (2. Inspect the MRI. Look at the actual source image and supplied annotations before interpreting any model. The source) show
+/Times-Roman findfont 10 scalefont setfont
+54 696 moveto (viewer distinguishes 2D overlays from a 3D rendering of mask labels \(viewer\).) show
+/Times-Roman findfont 10 scalefont setfont
+54 676 moveto (3. See the twin heart. View the selected mask's count-based regional summary on a generic 2D or 3D heart. Shape, beat, and) show
+/Times-Roman findfont 10 scalefont setfont
+54 662 moveto (marker placement remain illustrations, not MRI reconstruction \(projection, twin\).) show
+/Times-Roman findfont 10 scalefont setfont
+54 642 moveto (4. Explore electrical activity. Use an EMIDEC-mask-derived substrate in the standalone EP package to explore pacing,) show
+/Times-Roman findfont 10 scalefont setfont
+54 628 moveto (propagation, rotor heuristics, and virtual electrograms. These are modeled responses, not recorded electroanatomic maps) show
+/Times-Roman findfont 10 scalefont setfont
+54 614 moveto (\(adapter, EP consumer contract\).) show
+/Times-Roman findfont 10 scalefont setfont
+54 594 moveto (5. Interpret the evidence. The app recaps observed mask counts, the model steps, and open questions. A previous-step control) show
+/Times-Roman findfont 10 scalefont setfont
+54 580 moveto (preserves context; other simulation workspaces are an optional branch rather than a required jump.) show
+/Times-Roman findfont 10 scalefont setfont
+54 560 moveto (The path is intentionally short and visible. It borrows the explicit step and progress pattern from W3C cognitive accessibility) show
+/Times-Roman findfont 10 scalefont setfont
+54 546 moveto (guidance \(W3C, 2021\). It also uses an expert escape hatch: optional tools remain reachable without replacing the primary) show
+/Times-Roman findfont 10 scalefont setfont
+54 532 moveto (next action, consistent with guidance for complex applications \(Kaplan, 2020\). After interpretation, named branches open) show
+/Times-Roman findfont 10 scalefont setfont
+54 518 moveto (QSRE and Advanced Math while retaining the selected case context. Our World in Data's interactive chart redesign is a useful) show
+/Times-Roman findfont 10 scalefont setfont
+54 504 moveto (reference for placing essential reading controls first and deeper settings and provenance near the object being explored) show
+/Times-Roman findfont 10 scalefont setfont
+54 490 moveto (\(Boukarim et al., 2023\). These sources informed design choices; they do not validate BD-CMR's usability.) show
+/Times-Bold findfont 11 scalefont setfont
+54 469 moveto (Model and software boundaries) show
+/Times-Roman findfont 10 scalefont setfont
+54 444 moveto (The standalone @aartisr/ep-core and @aartisr/ep-react packages are pinned to release artifacts, and BD-CMR consumes them) show
+/Times-Roman findfont 10 scalefont setfont
+54 430 moveto (through a compatibility layer \(manifest, consumer notes\). The current EP detector bundle is stabilized at installation so a) show
+/Times-Roman findfont 10 scalefont setfont
+54 416 moveto (transient finding must persist for consecutive samples before it is reported; the reported event remains observable for the run) show
+/Times-Roman findfont 10 scalefont setfont
+54 402 moveto (while current rotor count continues to update. This is a user-interface stability correction, not evidence of detector sensitivity) show
+/Times-Roman findfont 10 scalefont setfont
+54 388 moveto (or specificity \(patch\).) show
+/Times-Roman findfont 10 scalefont setfont
+54 367 moveto (Other workspaces include monitoring, therapy, regeneration projections, mathematical exploration, review, and integration) show
+/Times-Roman findfont 10 scalefont setfont
+54 353 moveto (concepts. The EMIDEC case ID and some source fields are carried into those workspaces, but their telemetry, treatment, and) show
+/Times-Roman findfont 10 scalefont setfont
+54 339 moveto (outcome displays are generated scenarios \(simulation bridge\). They cannot be cited as EMIDEC outcomes. The current) show
+/Times-Roman findfont 10 scalefont setfont
+54 325 moveto (release lacks real-time physiology, patient-specific EP calibration, EHR/PACS connectivity, authenticated clinical) show
+/Times-Roman findfont 10 scalefont setfont
+54 311 moveto (authorization, and prospective outcome validation.) show
+/Times-Bold findfont 11 scalefont setfont
+54 290 moveto (QSRE as an additive research hypothesis lab) show
+/Times-Roman findfont 10 scalefont setfont
+54 265 moveto (The QSRE modules add a different class of question to the source viewer and EP solver: sensitivity of an idealized) show
+/Times-Roman findfont 10 scalefont setfont
+54 251 moveto (electron-barrier proxy, a hand-built stochastic state grid, a procedural conductivity field, and a fixed small connectivity graph.) show
+/Times-Roman findfont 10 scalefont setfont
+54 237 moveto (Advanced Math makes candidate equations and validation conditions inspectable. WKB-style barrier modeling,) show
+/Times-Roman findfont 10 scalefont setfont
+54 223 moveto (stochastic-state descriptions, tensors, and graph analysis are established mathematical ideas; their presence in QSRE is an) show
+/Times-Roman findfont 10 scalefont setfont
+54 209 moveto (implementation choice, not a claim to have discovered those ideas. The current software can demonstrate that these) show
+/Times-Roman findfont 10 scalefont setfont
+54 195 moveto (formula-driven outputs respond to scenario inputs, but it cannot show that they correspond to myocardial tissue, explain this) show
+/Times-Roman findfont 10 scalefont setfont
+54 181 moveto (EMIDEC case, improve EP predictions, or regenerate cells. In particular, QSRE outputs do not feed the EP solver; the graph's) show
+/Times-Roman findfont 10 scalefont setfont
+54 167 moveto (selected bridge edges do not improve its currently sampled path-fidelity score in the fixed demonstration. The QSRE value) show
+/Times-Roman findfont 10 scalefont setfont
+54 153 moveto (and validation dossier gives the exact software demonstration, comparator, and proposed blinded study of whether QSRE) show
+/Times-Roman findfont 10 scalefont setfont
+54 139 moveto (improves research question formation without increasing source-versus-model confusion.) show
+/Times-Roman findfont 10 scalefont setfont
+54 118 moveto (One fixed-input illustration clarifies the distinction between sensitivity and validity. Increasing the assumed barrier width) show
+/Times-Roman findfont 10 scalefont setfont
+54 104 moveto (from 1 to 3 nm changes the implemented transmission proxy from approximately 6.33  x  10-6 to 2.65  x  10-16; neither) show
+/Times-Roman findfont 10 scalefont setfont
+54 90 moveto (width nor barrier height is measured in an EMIDEC case. Changing an input of a hand-built stochastic grid from 0 to 2 mA) show
+/Times-Roman findfont 10 scalefont setfont
+54 76 moveto (changes its constructed scenario index from 0.4075 to 0.7075; the implementation is not a solved Fokker-Planck equation or) show
+/Helvetica findfont 8 scalefont setfont
+54 28 moveto (BD-CMR research manuscript | Not peer reviewed) show
+548 28 moveto (3) show
+showpage
+%%Page: 4 4
+/Times-Roman findfont 10 scalefont setfont
+54 730 moveto (observed tissue regeneration. Enabling 65 edges in the fixed graph leaves its five-path sampled fidelity at 0.654 in both) show
+/Times-Roman findfont 10 scalefont setfont
+54 716 moveto (conditions. A procedural tensor diagnostic changes from 4.8 to 2.61 when its patch flag changes; that does not measure) show
+/Times-Roman findfont 10 scalefont setfont
+54 702 moveto (conductivity. These are reproducible software responses, including one negative result, and are therefore useful for rejecting) show
+/Times-Roman findfont 10 scalefont setfont
+54 688 moveto (overclaims, not evidence of patient benefit \(reproduction details\).) show
+/Times-Roman findfont 10 scalefont setfont
+54 667 moveto (Research on cardiac digital twins motivates examining multiple scales, while identifying unresolved personalization,) show
+/Times-Roman findfont 10 scalefont setfont
+54 653 moveto (reproducibility, and clinical-validation challenges \(Cluitmans et al., 2024\). A small prospective VT-ablation feasibility study) show
+/Times-Roman findfont 10 scalefont setfont
+54 639 moveto (used patient-specific 3D MRI-derived models, clinical mapping, intervention, and follow-up \(Chrispin et al., 2026\). Those) show
+/Times-Roman findfont 10 scalefont setfont
+54 625 moveto (outcomes belong to that distinct system and do not transfer to QSRE. FDA modeling guidance likewise distinguishes) show
+/Times-Roman findfont 10 scalefont setfont
+54 611 moveto (implementation verification from real-world validation for a stated context of use \(Food and Drug Administration, 2023\). The) show
+/Times-Roman findfont 10 scalefont setfont
+54 597 moveto (appropriate present QSRE claim is an inspectable, falsifiable research sandbox; additive usefulness remains a testable) show
+/Times-Roman findfont 10 scalefont setfont
+54 583 moveto (proposition.) show
+/Times-Bold findfont 13 scalefont setfont
+54 562 moveto (Implemented contributions and their evidence status) show
+/Times-Roman findfont 10 scalefont setfont
+54 532 moveto ("Contribution" here means a discernible design or engineering feature in this repository. It does not establish global novelty,) show
+/Times-Roman findfont 10 scalefont setfont
+54 518 moveto (priority, clinical effectiveness, or superiority over prior research.) show
+/Times-Roman findfont 9 scalefont setfont
+54 497 moveto (Contribution: Source-first narrative  |  Working implementation: Five visible steps with one next action and an interpretation endpoint  | ) show
+/Times-Roman findfont 9 scalefont setfont
+54 484.5 moveto (Evidence boundary: Cognitive benefit requires user testing) show
+/Times-Roman findfont 9 scalefont setfont
+54 465 moveto (Contribution: Full training-cohort discovery  |  Working implementation: 100-case compact catalog, query, filters, and sorting  |  Evidence) show
+/Times-Roman findfont 9 scalefont setfont
+54 452.5 moveto (boundary: Search speed on other devices is unmeasured) show
+/Times-Roman findfont 9 scalefont setfont
+54 433 moveto (Contribution: Curated comparison set  |  Working implementation: Ten varied examples remain a quick filter  |  Evidence boundary:) show
+/Times-Roman findfont 9 scalefont setfont
+54 420.5 moveto (Selection is illustrative, not representative sampling) show
+/Times-Roman findfont 9 scalefont setfont
+54 401 moveto (Contribution: Image-mask compatibility gate  |  Working implementation: Matching-grid check with record-only fallback  |  Evidence) show
+/Times-Roman findfont 9 scalefont setfont
+54 388.5 moveto (boundary: Not registration or independent annotation review) show
+/Times-Roman findfont 9 scalefont setfont
+54 369 moveto (Contribution: On-demand MRI exploration  |  Working implementation: Source slices, label overlay, and mask-surface rendering  | ) show
+/Times-Roman findfont 9 scalefont setfont
+54 356.5 moveto (Evidence boundary: Not a diagnostic imaging workstation) show
+/Times-Roman findfont 9 scalefont setfont
+54 337 moveto (Contribution: Source-to-schematic bridge  |  Working implementation: Mask counts projected into AHA-style regional summaries  | ) show
+/Times-Roman findfont 9 scalefont setfont
+54 324.5 moveto (Evidence boundary: Not anatomical reconstruction or calibrated scar burden) show
+/Times-Roman findfont 9 scalefont setfont
+54 305 moveto (Contribution: Dual-view heart  |  Working implementation: 2D and 3D schematic displays linked to one source case  |  Evidence boundary:) show
+/Times-Roman findfont 9 scalefont setfont
+54 292.5 moveto (Shape and motion are generic) show
+/Times-Roman findfont 9 scalefont setfont
+54 273 moveto (Contribution: Mask-informed EP sandbox  |  Working implementation: Selected mask influences substrate in a reusable EP engine  | ) show
+/Times-Roman findfont 9 scalefont setfont
+54 260.5 moveto (Evidence boundary: Propagation and electrograms are simulations) show
+/Times-Roman findfont 9 scalefont setfont
+54 241 moveto (Contribution: Stable mechanism presentation  |  Working implementation: Detector finding survives a brief transient; current count updates ) show
+/Times-Roman findfont 9 scalefont setfont
+54 228.5 moveto (|  Evidence boundary: No diagnostic validation of the heuristic) show
+/Times-Roman findfont 9 scalefont setfont
+54 209 moveto (Contribution: Reusable EP package boundary  |  Working implementation: Pinned release artifacts and compatibility exports  |  Evidence) show
+/Times-Roman findfont 9 scalefont setfont
+54 196.5 moveto (boundary: Release provenance is software provenance only) show
+/Times-Roman findfont 9 scalefont setfont
+54 177 moveto (Contribution: Generated scenario laboratory  |  Working implementation: Monitoring, therapy, regeneration, QSRE, math, review, and) show
+/Times-Roman findfont 9 scalefont setfont
+54 164.5 moveto (integration screens  |  Evidence boundary: Outputs are illustrative and may rely on arbitrary scaling) show
+/Times-Roman findfont 9 scalefont setfont
+54 145 moveto (Contribution: Provenance and limitation copy  |  Working implementation: Source/model language appears before detailed exploration  | ) show
+/Times-Roman findfont 9 scalefont setfont
+54 132.5 moveto (Evidence boundary: Comprehension is untested) show
+/Times-Roman findfont 9 scalefont setfont
+54 113 moveto (Contribution: Performance-oriented composition  |  Working implementation: Compact catalog, browser cache, lazy-loaded heavy) show
+/Times-Roman findfont 9 scalefont setfont
+54 100.5 moveto (workspaces  |  Evidence boundary: No representative-device performance study) show
+/Times-Roman findfont 9 scalefont setfont
+54 81 moveto (Contribution: Reproducible software checks  |  Working implementation: TypeScript, automated tests, production build, bundle validation  | ) show
+/Times-Roman findfont 9 scalefont setfont
+54 68.5 moveto (Evidence boundary: Passing tests do not prove scientific or clinical correctness) show
+/Helvetica findfont 8 scalefont setfont
+54 28 moveto (BD-CMR research manuscript | Not peer reviewed) show
+548 28 moveto (4) show
+showpage
+%%Page: 5 5
+/Times-Roman findfont 9 scalefont setfont
+54 730 moveto (Contribution: MI phenotype and scenario vocabulary  |  Working implementation: Typed infarct phenotypes, coverage manifest, scenario) show
+/Times-Roman findfont 9 scalefont setfont
+54 717.5 moveto (packs, and validation functions \(MI configuration\)  |  Evidence boundary: Representation framework, not a validated disease classifier) show
+/Times-Roman findfont 9 scalefont setfont
+54 698 moveto (Contribution: Regeneration hypothesis sandbox  |  Working implementation: Applicability checks and generated recovery projections) show
+/Times-Roman findfont 9 scalefont setfont
+54 685.5 moveto (\(projection service\)  |  Evidence boundary: No observed tissue regeneration or treatment efficacy) show
+/Times-Roman findfont 9 scalefont setfont
+54 666 moveto (Contribution: QSRE mathematical exploration  |  Working implementation: Quantum, stochastic, tensor, topology, and entropy modules) show
+/Times-Roman findfont 9 scalefont setfont
+54 653.5 moveto (\(QSRE services\)  |  Evidence boundary: Exploratory equations, not established myocardial mechanisms) show
+/Times-Roman findfont 9 scalefont setfont
+54 634 moveto (Contribution: Role-oriented presentation  |  Working implementation: Persona contracts, component bundles, and workspace rules \(persona) show
+/Times-Roman findfont 9 scalefont setfont
+54 621.5 moveto (configuration\)  |  Evidence boundary: Client presentation is not clinical access control) show
+/Times-Roman findfont 9 scalefont setfont
+54 602 moveto (Contribution: Research-content governance  |  Working implementation: Typed registry, validation, draft and publication lifecycle \(content) show
+/Times-Roman findfont 9 scalefont setfont
+54 589.5 moveto (model\)  |  Evidence boundary: Editorial workflow is not scientific peer review) show
+/Times-Roman findfont 9 scalefont setfont
+54 570 moveto (Contribution: Artifact and review tools  |  Working implementation: Simulation exports, review screens, snapshot and report concepts) show
+/Times-Roman findfont 9 scalefont setfont
+54 557.5 moveto (\(export service\)  |  Evidence boundary: Artifacts require explicit simulation labels and independent interpretation) show
+/Times-Roman findfont 9 scalefont setfont
+54 538 moveto (Contribution: Integration seams  |  Working implementation: Adapter contracts and disabled or guarded clinical connection pathways) show
+/Times-Roman findfont 9 scalefont setfont
+54 525.5 moveto (\(research foundation\)  |  Evidence boundary: No active hospital connection or authenticated clinical policy) show
+/Times-Roman findfont 10 scalefont setfont
+54 506 moveto (The repository also contains persona-oriented components, capability presentation, export/review flows, MI scenario) show
+/Times-Roman findfont 10 scalefont setfont
+54 492 moveto (taxonomy, and mathematical hypotheses \(architecture, implementation guide\). They are research software ideas or guarded) show
+/Times-Roman findfont 10 scalefont setfont
+54 478 moveto (prototypes, not separate validated clinical innovations. A future novelty review should compare each claim against existing) show
+/Times-Roman findfont 10 scalefont setfont
+54 464 moveto (cardiac modeling and image-visualization systems before any priority assertion.) show
+/Times-Bold findfont 11 scalefont setfont
+54 443 moveto (Credit, provenance, and priority) show
+/Times-Roman findfont 9 scalefont setfont
+54 418 moveto (Element used in this manuscript: Clinical examinations, challenge design, case fields, MRI, and supplied masks  |  Credit due: EMIDEC) show
+/Times-Roman findfont 9 scalefont setfont
+54 405.5 moveto (investigators and contributing clinical/imaging teams; cite Lalande et al. \(2020\) and follow the dataset's attribution and use terms  |  Claim) show
+/Times-Roman findfont 9 scalefont setfont
+54 393 moveto (retained by BD-CMR: Parsing, display, and explicit separation of source from modeled output) show
+/Times-Roman findfont 9 scalefont setfont
+54 373.5 moveto (Element used in this manuscript: Established infarct and ventricular-arrhythmia knowledge  |  Credit due: Clinical consensus and prior) show
+/Times-Roman findfont 9 scalefont setfont
+54 361 moveto (modelers \(Cronin et al., 2020; Lopez-Perez et al., 2019; Clayton et al., 2020\)  |  Claim retained by BD-CMR: A question-led presentation of) show
+/Times-Roman findfont 9 scalefont setfont
+54 348.5 moveto (this literature's limits in the interface) show
+/Times-Roman findfont 9 scalefont setfont
+54 329 moveto (Element used in this manuscript: Cardiac digital-twin research and clinical feasibility reports  |  Credit due: Cluitmans et al. \(2024\) and) show
+/Times-Roman findfont 9 scalefont setfont
+54 316.5 moveto (Chrispin et al. \(2026\), among others  |  Claim retained by BD-CMR: No claim to their validation, patient-specific geometry, intervention) show
+/Times-Roman findfont 9 scalefont setfont
+54 304 moveto (results, or priority) show
+/Times-Roman findfont 9 scalefont setfont
+54 284.5 moveto (Element used in this manuscript: Electrophysiology engine and its API  |  Credit due: The independently released @aartisr/ep-core and) show
+/Times-Roman findfont 9 scalefont setfont
+54 272 moveto (@aartisr/ep-react packages and their release manifest  |  Claim retained by BD-CMR: Host integration, substrate adapter, provenance copy,) show
+/Times-Roman findfont 9 scalefont setfont
+54 259.5 moveto (and presentation stabilization) show
+/Times-Roman findfont 9 scalefont setfont
+54 240 moveto (Element used in this manuscript: Generic mathematical constructs used by QSRE  |  Credit due: Prior mathematical and physical literature;) show
+/Times-Roman findfont 9 scalefont setfont
+54 227.5 moveto (see QSRE's implementation and model-specific sourcing before a disciplinary submission  |  Claim retained by BD-CMR: A transparent) show
+/Times-Roman findfont 9 scalefont setfont
+54 215 moveto (exploratory interface and explicit tests of its assumptions, with no claim to a new physical law) show
+/Times-Roman findfont 9 scalefont setfont
+54 195.5 moveto (Element used in this manuscript: Stepwise and progressive interface patterns  |  Credit due: W3C \(2021\), Kaplan \(2020\), Whitenton \(2021\),) show
+/Times-Roman findfont 9 scalefont setfont
+54 183 moveto (and Boukarim et al. \(2023\) as design influences  |  Claim retained by BD-CMR: This particular source-to-simulation workflow; no claim) show
+/Times-Roman findfont 9 scalefont setfont
+54 170.5 moveto (that its usability is proven) show
+/Times-Roman findfont 9 scalefont setfont
+54 151 moveto (Element used in this manuscript: BD-CMR conception and software work  |  Credit due: Repository credits Aarti S Ravikumar as creator;) show
+/Times-Roman findfont 9 scalefont setfont
+54 138.5 moveto (individual code, data-processing, design, and manuscript contributions require a verified contributor statement  |  Claim retained by) show
+/Times-Roman findfont 9 scalefont setfont
+54 126 moveto (BD-CMR: Only implementation and observations documented in this checkout) show
+/Times-Roman findfont 10 scalefont setfont
+54 106.5 moveto (This table is an attribution map, not a substitute for contributor approval or a complete prior-art search. The EMIDEC cases) show
+/Times-Roman findfont 10 scalefont setfont
+54 92.5 moveto (remain credited to their creators even when displayed in a BD-CMR figure or derived catalog. The repository's) show
+/Times-Roman findfont 10 scalefont setfont
+54 78.5 moveto (source-attribution audit records unresolved asset provenance; it should be closed before asserting that every asset and) show
+/Helvetica findfont 8 scalefont setfont
+54 28 moveto (BD-CMR research manuscript | Not peer reviewed) show
+548 28 moveto (5) show
+showpage
+%%Page: 6 6
+/Times-Roman findfont 10 scalefont setfont
+54 730 moveto (dependency is fully cleared or credited. Any publication should include dataset access/permission details, software versions,) show
+/Times-Roman findfont 10 scalefont setfont
+54 716 moveto (funding, conflicts of interest, and the actual author contribution statement. Independent published outcomes are background) show
+/Times-Roman findfont 10 scalefont setfont
+54 702 moveto (evidence and must not be described as outcomes of this software.) show
+/Times-Bold findfont 13 scalefont setfont
+54 681 moveto (Worked example: A case as a question, not a conclusion) show
+/Times-Roman findfont 10 scalefont setfont
+54 651 moveto (A reader may choose P069 because its source mask contains infarct and no-reflow labels and its image-mask pair passes this) show
+/Times-Roman findfont 10 scalefont setfont
+54 637 moveto (app's grid check \(curated-case configuration\). The generated catalog records 4,263 myocardium voxels, 1,309 infarct voxels,) show
+/Times-Roman findfont 10 scalefont setfont
+54 623 moveto (and 356 no-reflow voxels for this case. Those are counts of supplied label values in the local mask, not tissue volumes, scar) show
+/Times-Roman findfont 10 scalefont setfont
+54 609 moveto (percentages, independent annotation scores, or clinical severity measures. The first defensible statement is limited: this) show
+/Times-Roman findfont 10 scalefont setfont
+54 595 moveto (EMIDEC source case contains supplied annotation voxels in those classes. The reader then inspects the image and overlay to) show
+/Times-Roman findfont 10 scalefont setfont
+54 581 moveto (see where the supplied labels lie. On the twin-heart step, region markers summarize counts in a generic model; the markers do) show
+/Times-Roman findfont 10 scalefont setfont
+54 567 moveto (not claim that the drawn heart is P069's anatomy. At the EP step, the mask-derived substrate can alter simulated propagation) show
+/Times-Roman findfont 10 scalefont setfont
+54 553 moveto (under selected pacing and parameter settings. A visually striking rotor finding is a model result. It is not an observed P069) show
+/Times-Roman findfont 10 scalefont setfont
+54 539 moveto (arrhythmia, a treatment target, or an outcome forecast. The final step returns these distinctions to the reader.) show
+/Times-Roman findfont 10 scalefont setfont
+54 518 moveto (This sequence is the scientific story: observation  ->  explicit abstraction  ->  controlled simulation  ->  bounded) show
+/Times-Roman findfont 10 scalefont setfont
+54 504 moveto (interpretation. Each arrow is a place where assumptions can be inspected, tested, and eventually rejected. The separately) show
+/Times-Roman findfont 10 scalefont setfont
+54 490 moveto (released EP engine extends the story by making electrical hypotheses reproducible across contexts, while the host app retains) show
+/Times-Roman findfont 10 scalefont setfont
+54 476 moveto (the obligation to state what the engine did and did not measure. Clinical EP literature describes the importance of substrate) show
+/Times-Roman findfont 10 scalefont setfont
+54 462 moveto (and reentry but also the complexity of actual circuits; a simplified research sandbox must not inherit clinical authority from) show
+/Times-Roman findfont 10 scalefont setfont
+54 448 moveto (that literature \(Cronin et al., 2020; Lopez-Perez et al., 2019\).) show
+/Times-Bold findfont 13 scalefont setfont
+54 427 moveto (Results, limitations, and proposed validation) show
+/Times-Bold findfont 11 scalefont setfont
+54 397 moveto (What this checkout establishes) show
+/Times-Roman findfont 10 scalefont setfont
+54 372 moveto (A source-aware path and its component boundaries are implemented. The current catalog has 100 records, 86 pairs pass the) show
+/Times-Roman findfont 10 scalefont setfont
+54 358 moveto (app's compatibility gate, and 14 remain record only. The research shell links source, schematic, EP, and optional simulation) show
+/Times-Roman findfont 10 scalefont setfont
+54 344 moveto (views to one selected case. The December 23, 2026 verification run passed TypeScript checking, 159 automated tests, and a) show
+/Times-Roman findfont 10 scalefont setfont
+54 330 moveto (Vite production build. These are software results. No reader study, expert annotation audit, numerical EP benchmark,) show
+/Times-Roman findfont 10 scalefont setfont
+54 316 moveto (prospective study, or clinical comparison has been completed \(verification record\).) show
+/Times-Bold findfont 11 scalefont setfont
+54 295 moveto (Falsifiable next studies) show
+/Times-Roman findfont 10 scalefont setfont
+54 270 moveto (1. Source integrity. Independently inspect a stratified sample of image-mask alignments and source-field parsing, including) show
+/Times-Roman findfont 10 scalefont setfont
+54 256 moveto (all 14 excluded pairs. Publish the mismatch categories and reproducible decision rules.) show
+/Times-Roman findfont 10 scalefont setfont
+54 236 moveto (2. Projection fidelity. Compare each count-based region with an independently reviewed anatomical assignment. Report) show
+/Times-Roman findfont 10 scalefont setfont
+54 222 moveto (disagreement and uncertainty, then revise or abandon the projection if it cannot support its intended research questions.) show
+/Times-Roman findfont 10 scalefont setfont
+54 202 moveto (3. EP sensitivity. Vary pacing site, conduction parameters, mask perturbations, and random seeds. Report how often) show
+/Times-Roman findfont 10 scalefont setfont
+54 188 moveto (mechanism labels change; compare with a documented reference simulator and, only when legitimately available, measured) show
+/Times-Roman findfont 10 scalefont setfont
+54 174 moveto (EP data.) show
+/Times-Roman findfont 10 scalefont setfont
+54 154 moveto (4. Interpretation. Ask imaging, EP, and general research users to complete the five-step case journey. Measure step) show
+/Times-Roman findfont 10 scalefont setfont
+54 140 moveto (completion, wrong-turns, time, and the proportion who mistakenly identify simulated outputs as measurements. Predefine the) show
+/Times-Roman findfont 10 scalefont setfont
+54 126 moveto (threshold for acceptable misunderstanding.) show
+/Times-Roman findfont 10 scalefont setfont
+54 106 moveto (5. QSRE additive value. Compare MRI-plus-EP with and without QSRE/Advanced Math in counterbalanced case tasks.) show
+/Times-Roman findfont 10 scalefont setfont
+54 92 moveto (Blindly grade falsifiable experimental proposals and measure whether users mistake generated values for patient) show
+/Times-Roman findfont 10 scalefont setfont
+54 78 moveto (measurements. The protocol and decision rule separate research-task benefit from biological or clinical validation.) show
+/Helvetica findfont 8 scalefont setfont
+54 28 moveto (BD-CMR research manuscript | Not peer reviewed) show
+548 28 moveto (6) show
+showpage
+%%Page: 7 7
+/Times-Roman findfont 10 scalefont setfont
+54 730 moveto (6. Performance and accessibility. Test mobile and desktop devices, keyboard and screen-reader navigation, zoom, reduced) show
+/Times-Roman findfont 10 scalefont setfont
+54 716 moveto (motion, long MRI load times, and return after interruption. Report median and tail latency, not a single best-case number.) show
+/Times-Roman findfont 10 scalefont setfont
+54 696 moveto (7. Distribution and governance. Review EMIDEC registration and noncommercial terms for the intended hosting approach.) show
+/Times-Roman findfont 10 scalefont setfont
+54 682 moveto (Evaluate authenticated, permissioned asset delivery before claiming compliant public distribution.) show
+/Times-Bold findfont 11 scalefont setfont
+54 662 moveto (Proposed comparative protocol and decision rules) show
+/Times-Roman findfont 10 scalefont setfont
+54 637 moveto (The first comparative study should enroll imaging and EP researchers plus a separate group of scientifically literate) show
+/Times-Roman findfont 10 scalefont setfont
+54 623 moveto (newcomers, with eligibility and recruitment reported. Each participant would complete matched case tasks in two) show
+/Times-Roman findfont 10 scalefont setfont
+54 609 moveto (counterbalanced conditions: \(A\) source MRI, mask, schematic heart, and EP simulation; \(B\) the same workflow with QSRE) show
+/Times-Roman findfont 10 scalefont setfont
+54 595 moveto (and Advanced Math. Case order and condition order would be randomized; no one should see the same case in both) show
+/Times-Roman findfont 10 scalefont setfont
+54 581 moveto (conditions. Both groups would receive the same explanation of source labels and model status. The protocol, sample-size) show
+/Times-Roman findfont 10 scalefont setfont
+54 567 moveto (rationale, exclusion rules, task time limit, scoring rubric, and analysis plan should be registered before data collection. This) show
+/Times-Roman findfont 10 scalefont setfont
+54 553 moveto (design tests research-task value, not therapeutic efficacy.) show
+/Times-Roman findfont 10 scalefont setfont
+54 532 moveto (The primary QSRE outcome would be the count of distinct, discriminating, falsifiable experimental proposals per participant) show
+/Times-Roman findfont 10 scalefont setfont
+54 518 moveto (per case, scored without condition labels by at least two independent reviewers. A proposal must specify a measurable) show
+/Times-Roman findfont 10 scalefont setfont
+54 504 moveto (variable, comparison or control, competing expected outcomes, and an observation that would disconfirm the mechanism.) show
+/Times-Roman findfont 10 scalefont setfont
+54 490 moveto (Report reviewer agreement, between-condition effect with an uncertainty interval, and sensitivity to scoring disagreements. A) show
+/Times-Roman findfont 10 scalefont setfont
+54 476 moveto (separate provenance task would ask participants to classify selected statements and images as source, derived summary,) show
+/Times-Roman findfont 10 scalefont setfont
+54 462 moveto (schematic, or simulation. Predefine a maximum tolerable increase in false patient-measurement attributions; if that limit is) show
+/Times-Roman findfont 10 scalefont setfont
+54 448 moveto (exceeded, the additive-value proposition fails even if proposal counts increase. Time, workload, return-to-source success, and) show
+/Times-Roman findfont 10 scalefont setfont
+54 434 moveto (accessibility are secondary outcomes. This protocol can test QSRE's additional value, but no such observations exist in this) show
+/Times-Roman findfont 10 scalefont setfont
+54 420 moveto (report.) show
+/Times-Roman findfont 10 scalefont setfont
+54 399 moveto (For any future physiological claim, use a separate validation ladder: verify numerical and software invariants; quantify) show
+/Times-Roman findfont 10 scalefont setfont
+54 385 moveto (parameter and segmentation uncertainty; compare the EP model with an established benchmark on identical substrates; test) show
+/Times-Roman findfont 10 scalefont setfont
+54 371 moveto (prespecified predictions against independently measured electrical or tissue data; then, if warranted, evaluate clinical) show
+/Times-Roman findfont 10 scalefont setfont
+54 357 moveto (outcomes under an appropriate prospective protocol. The preceding usability study cannot replace those steps \(Clayton et al.,) show
+/Times-Roman findfont 10 scalefont setfont
+54 343 moveto (2020; Food and Drug Administration, 2023\).) show
+/Times-Bold findfont 11 scalefont setfont
+54 322 moveto (Limitations) show
+/Times-Roman findfont 10 scalefont setfont
+54 297 moveto (EMIDEC provides expert-reviewed source labels, not an error-free clinical ground truth. A matching NIfTI grid is necessary) show
+/Times-Roman findfont 10 scalefont setfont
+54 283 moveto (for this implementation's paired visualization but is not sufficient to prove anatomical registration. Source masks do not) show
+/Times-Roman findfont 10 scalefont setfont
+54 269 moveto (include measured electrograms, patient-specific conductivity, pacing response, or longitudinal treatment outcomes. A generic) show
+/Times-Roman findfont 10 scalefont setfont
+54 255 moveto (rendered heart and count-based AHA-style projection cannot be described as a physiological digital twin. Legacy scenario) show
+/Times-Roman findfont 10 scalefont setfont
+54 241 moveto (fields may be arbitrarily scaled. The detector is a model heuristic and its stabilized display does not make it diagnostically) show
+/Times-Roman findfont 10 scalefont setfont
+54 227 moveto (accurate. The initial journey has automated composition tests but no representative-user validation. The present manuscript is) show
+/Times-Roman findfont 10 scalefont setfont
+54 213 moveto (a transparent software design argument, not an empirical effectiveness paper.) show
+/Times-Bold findfont 13 scalefont setfont
+54 192 moveto (Conclusion) show
+/Times-Roman findfont 10 scalefont setfont
+54 162 moveto (BD-CMR's strongest defensible claim is a design contribution: it gives a reader a continuous path from real cardiac MRI) show
+/Times-Roman findfont 10 scalefont setfont
+54 148 moveto (evidence to an explicitly modeled electrical hypothesis, and then back to the evidence boundary. QSRE adds a visible way to) show
+/Times-Roman findfont 10 scalefont setfont
+54 134 moveto (challenge alternative mathematical assumptions, with a measurable research-task hypothesis rather than a claimed) show
+/Times-Roman findfont 10 scalefont setfont
+54 120 moveto (tissue-repair effect. The central experiment is whether that extra layer improves the quality of questions without increasing) show
+/Times-Roman findfont 10 scalefont setfont
+54 106 moveto (confusion between observation, annotation, abstraction, and simulation. Until that experiment and separate physiological) show
+/Times-Roman findfont 10 scalefont setfont
+54 92 moveto (validation are done, the appropriate use is noncommercial research and education under the dataset's terms, not clinical) show
+/Times-Roman findfont 10 scalefont setfont
+54 78 moveto (decision-making.) show
+/Helvetica findfont 8 scalefont setfont
+54 28 moveto (BD-CMR research manuscript | Not peer reviewed) show
+548 28 moveto (7) show
+showpage
+%%Page: 8 8
+/Times-Bold findfont 13 scalefont setfont
+54 730 moveto (References) show
+/Times-Roman findfont 10 scalefont setfont
+54 700 moveto (American Psychological Association. \(2023\). Anatomy of a journal article [Instructional aid].) show
+/Times-Roman findfont 10 scalefont setfont
+54 686 moveto (https://apastyle.apa.org/instructional-aids/anatomy-journal-article.pdf) show
+/Times-Roman findfont 10 scalefont setfont
+54 665 moveto (Boukarim, M., Swinehart, C., & Mersmann, S. \(2023, October 18\). Redesigning our interactive data visualizations. Our) show
+/Times-Roman findfont 10 scalefont setfont
+54 651 moveto (World in Data. https://ourworldindata.org/redesigning-our-interactive-data-visualizations) show
+/Times-Roman findfont 10 scalefont setfont
+54 630 moveto (Chrispin, J., Prakosa, A., Kholmovski, E., Kolandaivelu, A., Barcelon, A., Aronis, K. N., Berger, R. D., Calkins, H., &) show
+/Times-Roman findfont 10 scalefont setfont
+54 616 moveto (Trayanova, N. \(2026\). Digital twin-guided ablation for ventricular tachycardia. New England Journal of Medicine, 394\(13\),) show
+/Times-Roman findfont 10 scalefont setfont
+54 602 moveto (1345-1347. https://doi.org/10.1056/NEJMc2517822) show
+/Times-Roman findfont 10 scalefont setfont
+54 581 moveto (Clayton, R. H., Aboelkassem, Y., Cantwell, C. D., Corrado, C., Delhaas, T., Huberts, W., Lei, C. L., Ni, H., Panfilov, A. V.,) show
+/Times-Roman findfont 10 scalefont setfont
+54 567 moveto (Roney, C., & Dos Santos, R. W. \(2020\). An audit of uncertainty in multi-scale cardiac electrophysiology models.) show
+/Times-Roman findfont 10 scalefont setfont
+54 553 moveto (Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences, 378\(2173\), 20190335.) show
+/Times-Roman findfont 10 scalefont setfont
+54 539 moveto (https://doi.org/10.1098/rsta.2019.0335) show
+/Times-Roman findfont 10 scalefont setfont
+54 518 moveto (Cluitmans, M. J. M., Plank, G., & Heijman, J. \(2024\). Digital twins for cardiac electrophysiology: State of the art and future) show
+/Times-Roman findfont 10 scalefont setfont
+54 504 moveto (challenges. Herzschrittmachertherapie + Elektrophysiologie, 35, 118-123. https://doi.org/10.1007/s00399-024-01014-0) show
+/Times-Roman findfont 10 scalefont setfont
+54 483 moveto (Cronin, E. M., Bogun, F. M., Maury, P., Peichl, P., Chen, M., Namboodiri, N., Aguinaga, L., Leite, L. R., Al-Khatib, S. M.,) show
+/Times-Roman findfont 10 scalefont setfont
+54 469 moveto (Anter, E., Berruezo, A., Callans, D. J., Chung, M. K., Cuculich, P., d'Avila, A., Deal, B. J., Della Bella, P., Deneke, T.,) show
+/Times-Roman findfont 10 scalefont setfont
+54 455 moveto (Dickfeld, T.-M., ... Zeppenfeld, K. \(2020\). 2019 HRS/EHRA/APHRS/LAHRS expert consensus statement on catheter) show
+/Times-Roman findfont 10 scalefont setfont
+54 441 moveto (ablation of ventricular arrhythmias. Heart Rhythm, 17\(1\), e2-e154. https://doi.org/10.1016/j.hrthm.2019.03.002) show
+/Times-Roman findfont 10 scalefont setfont
+54 420 moveto (Food and Drug Administration. \(2023\). Assessing the credibility of computational modeling and simulation in medical device) show
+/Times-Roman findfont 10 scalefont setfont
+54 406 moveto (submissions: Guidance for industry and Food and Drug Administration staff. https://www.fda.gov/media/154985) show
+/Times-Roman findfont 10 scalefont setfont
+54 385 moveto (Kaplan, K. \(2020, November 8\). 8 design guidelines for complex applications. Nielsen Norman Group.) show
+/Times-Roman findfont 10 scalefont setfont
+54 371 moveto (https://www.nngroup.com/articles/complex-application-design/) show
+/Times-Roman findfont 10 scalefont setfont
+54 350 moveto (Lalande, A., Chen, Z., Decourselle, T., Qayyum, A., Pommier, T., Lorgis, L., de la Rosa, E., Cochet, A., Cottin, Y., Ginhac,) show
+/Times-Roman findfont 10 scalefont setfont
+54 336 moveto (D., Salomon, M., Couturier, R., & Meriaudeau, F. \(2020\). Emidec: A database usable for the automatic evaluation of) show
+/Times-Roman findfont 10 scalefont setfont
+54 322 moveto (myocardial infarction from delayed-enhancement cardiac MRI. Data, 5\(4\), Article 89. https://doi.org/10.3390/data5040089) show
+/Times-Roman findfont 10 scalefont setfont
+54 301 moveto (Lopez-Perez, A., Sebastian, R., Izquierdo, M., Ruiz, R., Bishop, M., & Ferrero, J. M. \(2019\). Personalized cardiac) show
+/Times-Roman findfont 10 scalefont setfont
+54 287 moveto (computational models: From clinical data to simulation of infarct-related ventricular tachycardia. Frontiers in Physiology, 10,) show
+/Times-Roman findfont 10 scalefont setfont
+54 273 moveto (Article 580. https://doi.org/10.3389/fphys.2019.00580) show
+/Times-Roman findfont 10 scalefont setfont
+54 252 moveto (Whitenton, K. \(2021, July 4\). Feature checklists are not enough: How to avoid making bad software. Nielsen Norman Group.) show
+/Times-Roman findfont 10 scalefont setfont
+54 238 moveto (https://www.nngroup.com/articles/feature-checklists-are-not-enough/) show
+/Times-Roman findfont 10 scalefont setfont
+54 217 moveto (World Wide Web Consortium. \(2021\). Make each step clear. Web Accessibility Initiative.) show
+/Times-Roman findfont 10 scalefont setfont
+54 203 moveto (https://www.w3.org/WAI/WCAG2/supplemental/patterns/o1p04-clear-steps/) show
+/Times-Bold findfont 13 scalefont setfont
+54 182 moveto (Repository and reporting note) show
+/Times-Roman findfont 10 scalefont setfont
+54 152 moveto (This Markdown manuscript follows APA-style title, abstract, keywords, author-date citations, sections, and reference list.) show
+/Times-Roman findfont 10 scalefont setfont
+54 138 moveto (Pagination, double spacing, journal-specific tables, contributor statements, and formal author approval are outside) show
+/Times-Roman findfont 10 scalefont setfont
+54 124 moveto (Markdown. The APA article-anatomy guide was consulted for structure \(American Psychological Association, 2023\). The) show
+/Times-Roman findfont 10 scalefont setfont
+54 110 moveto (working example is this checkout, not an independently deployed or peer-reviewed system.) show
+/Helvetica findfont 8 scalefont setfont
+54 28 moveto (BD-CMR research manuscript | Not peer reviewed) show
+548 28 moveto (8) show
+showpage
+%%EOF

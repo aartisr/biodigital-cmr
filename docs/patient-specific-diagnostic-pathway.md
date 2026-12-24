@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-This repository currently provides a **research-only, simulated visualization**. It does not ingest DICOM, create a patient-derived segmentation, calculate validated measurements, or have regulatory authorization for diagnostic use. No current screen, report, model, or treatment recommendation may be used for diagnosis or patient management.
+This repository currently combines **real, anonymized EMIDEC research MRI and masks** with schematic and simulated visualizations. It does not ingest DICOM, create a new patient-derived segmentation, calculate validated clinical measurements, or have regulatory authorization for diagnostic use. The generic twin heart is not a reconstruction from the selected MRI. No current screen, report, model, or treatment recommendation may be used for diagnosis or patient management. See [current implementation](./current-implementation.md).
 
 The application now includes a visible imaging-readiness gate. It deliberately blocks diagnostic status until every release criterion below is fulfilled and evidenced.
 

@@ -25,7 +25,7 @@ import type { WorkspaceId } from '../../types/workspace';
 import type { SyncEngineStatus } from '../../services/offlineSyncEngine';
 import type { DashboardOverlayId } from './dashboardOverlayState';
 import { AssessmentWorkspaceHost } from '../assessment/AssessmentWorkspaceHost';
-import { toEpPatientInput } from './epPatientAdapter';
+import { EpMappingWorkspace } from './EpMappingWorkspace';
 
 // Lazy plug-and-play feature modules (loaded on demand only when the workspace opens)
 const VitalsMonitor = lazy(() => import('../../components/VitalsMonitor').then(({ VitalsMonitor }) => ({ default: VitalsMonitor })));
@@ -38,7 +38,6 @@ const MultiPeriodTrendComparison = lazy(() => import('../../components/dashboard
 const PredictiveCellularRecoveryModel = lazy(() => import('../../components/qsre/PredictiveCellularRecoveryModel').then(({ PredictiveCellularRecoveryModel }) => ({ default: PredictiveCellularRecoveryModel })));
 const RigorousMathDefense = lazy(() => import('../../components/math-defense/RigorousMathDefense').then(({ RigorousMathDefense }) => ({ default: RigorousMathDefense })));
 const ResearchWorkspace = lazy(() => import('../../components/research/ResearchWorkspace').then(({ ResearchWorkspace }) => ({ default: ResearchWorkspace })));
-const EpLabWorkspace = lazy(() => Promise.all([import('@aartisr/ep-react'), import('@aartisr/ep-react/styles.css')]).then(([{ EpLabWorkspace }]) => ({ default: EpLabWorkspace })));
 const QsreEngineWorkspace = lazy(() => import('./QsreEngineWorkspace').then(({ QsreEngineWorkspace }) => ({ default: QsreEngineWorkspace })));
 const IntegrationHubWorkspace = lazy(() => import('./IntegrationHubWorkspace').then(({ IntegrationHubWorkspace }) => ({ default: IntegrationHubWorkspace })));
 
@@ -150,14 +149,7 @@ export const workspaceRegistry: Record<WorkspaceId, WorkspaceModuleDefinition> =
   EP_MAPPING: {
     id: 'EP_MAPPING',
     boundaryLabel: 'Electrophysiology mapping workspace',
-    render: (ctx) => (
-      <EpLabWorkspace
-        patient={toEpPatientInput(ctx.patient)}
-        initialBioMeshActive={ctx.pacing.activePacingEnabled}
-        noticeSlot={<SimulationBoundaryNotice kind="EP_MAPPING" />}
-        theme="night"
-      />
-    ),
+    render: () => <EpMappingWorkspace />,
   },
   MI_SPECTRUM: {
     id: 'MI_SPECTRUM',

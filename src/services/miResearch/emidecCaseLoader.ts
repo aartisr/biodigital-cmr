@@ -106,3 +106,27 @@ export const loadEmidecCase = async (
     metadata: details.metadata,
   };
 };
+
+// Keep a small browser-session cache so moving among views does not download and
+// decode the same source volume repeatedly. Failed loads are never retained.
+const recentLoads = new Map<string, Promise<LoadedEmidecCase>>();
+export const loadEmidecCaseCached = (
+  datasetCase: EmidecCaseCatalogEntry,
+  options: EmidecCaseLoaderOptions,
+): Promise<LoadedEmidecCase> => {
+  if (options.fetchImpl) return loadEmidecCase(datasetCase, options);
+  const key = `${options.isLocalDatasetBuild ? 'local' : 'hosted'}:${datasetCase.caseId}`;
+  const existing = recentLoads.get(key);
+  if (existing) {
+    recentLoads.delete(key);
+    recentLoads.set(key, existing);
+    return existing;
+  }
+  const pending = loadEmidecCase(datasetCase, options).catch((error: unknown) => {
+    recentLoads.delete(key);
+    throw error;
+  });
+  recentLoads.set(key, pending);
+  if (recentLoads.size > 3) recentLoads.delete(recentLoads.keys().next().value!);
+  return pending;
+};

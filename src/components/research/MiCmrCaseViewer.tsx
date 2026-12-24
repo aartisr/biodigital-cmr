@@ -83,7 +83,7 @@ const drawSlice = (
   overlayContext.putImageData(overlayImage, 0, 0);
 };
 
-export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => void }) => {
+export const MiCmrCaseViewer = ({ onBackToLibrary, caseId, allowedCaseIds, onCaseSelect, showSchematicHandoff = true }: { onBackToLibrary?: () => void; caseId?: string; allowedCaseIds?: readonly string[]; onCaseSelect?: (caseId: string) => void; showSchematicHandoff?: boolean }) => {
   const {
     datasetCases,
     selectedCaseId,
@@ -96,6 +96,11 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
     datasetWarnings,
     selectCase,
   } = useEmidecCaseCatalog({ isLocalDatasetBuild });
+  useEffect(() => {
+    if (caseId && caseId !== selectedCaseId && datasetCases.some((entry) => entry.caseId === caseId && entry.hasImage && entry.hasMask && entry.maskSummary?.imageMaskAligned !== false)) {
+      selectCase(caseId);
+    }
+  }, [caseId, datasetCases, selectedCaseId, selectCase]);
   const [handoffError, setHandoffError] = useState('');
   const [sliceIndex, setSliceIndex] = useState(0);
   const [visibility, setVisibility] = useState<Record<number, boolean>>({ 3: true, 4: true });
@@ -222,6 +227,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
             onChange={(event) => {
               const nextCaseId = event.currentTarget.value;
               selectCase(nextCaseId);
+              onCaseSelect?.(nextCaseId);
             }}
             disabled={datasetCases.length === 0 || isScanningDataset || isLoading}
             className="min-h-12 w-full rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-base text-slate-100 disabled:bg-slate-800"
@@ -233,12 +239,12 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
                   ? 'No cases are available'
                   : 'Select a case to load its MRI, mask, and patient details'}
             </option>
-            {datasetCases.map((datasetCase) => {
-              const hasVolumes = datasetCase.hasImage && datasetCase.hasMask;
+            {datasetCases.filter((datasetCase) => !allowedCaseIds || allowedCaseIds.includes(datasetCase.caseId)).map((datasetCase) => {
+              const hasVolumes = datasetCase.hasImage && datasetCase.hasMask && datasetCase.maskSummary?.imageMaskAligned !== false;
               return (
                 <option key={datasetCase.caseId} value={datasetCase.caseId} disabled={!hasVolumes}>
                   Case {datasetCase.caseId}
-                  {!hasVolumes ? ' — MRI/mask unavailable' : !datasetCase.hasMetadata ? ' — details unavailable' : ''}
+                  {!hasVolumes ? ' — MRI/mask unavailable or misaligned' : !datasetCase.hasMetadata ? ' — details unavailable' : ''}
                 </option>
               );
             })}
@@ -268,7 +274,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
         <div ref={journeyRef} className="scroll-mt-6">
           <GuidedEvidenceJourney
             key={loadedCase.id}
-            steps={evidenceJourneySteps}
+            steps={showSchematicHandoff ? evidenceJourneySteps : evidenceJourneySteps.filter((step) => step.id !== 'schematic')}
             resetKey={loadedCase.id}
             onStepChange={handleJourneyStepChange}
           />
@@ -289,7 +295,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
               emptyMessage={`No case text record was found for ${loadedCase.id} in the repository dataset.`}
             />
             <h2 id="case-view-heading" className="sr-only">Two-dimensional and three-dimensional infarct views</h2>
-            <section ref={(element) => { journeyTargetRefs.current.schematic = element; }} aria-labelledby="schematic-projection-heading" className={`scroll-mt-6 rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-4 transition-shadow ${activeJourneyStep === 'schematic' ? 'ring-2 ring-amber-300/50 shadow-[0_0_35px_rgba(252,211,77,.12)]' : ''}`}>
+            {showSchematicHandoff && <section ref={(element) => { journeyTargetRefs.current.schematic = element; }} aria-labelledby="schematic-projection-heading" className={`scroll-mt-6 rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-4 transition-shadow ${activeJourneyStep === 'schematic' ? 'ring-2 ring-amber-300/50 shadow-[0_0_35px_rgba(252,211,77,.12)]' : ''}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="max-w-3xl space-y-1">
                   <h4 id="schematic-projection-heading" className="font-semibold text-amber-100">Optional app-heart schematic</h4>
@@ -321,7 +327,7 @@ export const MiCmrCaseViewer = ({ onBackToLibrary }: { onBackToLibrary?: () => v
                   Show on app heart
                 </button>
               </div>
-            </section>
+            </section>}
 
             <div className="grid gap-5 xl:grid-cols-2">
               <section ref={(element) => { journeyTargetRefs.current.source = element; journeyTargetRefs.current.mask = element; }} aria-labelledby="slice-view-heading" className={`scroll-mt-6 space-y-4 rounded-xl border border-white/10 bg-slate-900/55 p-4 transition-shadow sm:p-5 ${activeJourneyStep === 'source' || activeJourneyStep === 'mask' ? 'ring-2 ring-cyan-300/40 shadow-[0_0_35px_rgba(34,211,238,.1)]' : ''}`}>

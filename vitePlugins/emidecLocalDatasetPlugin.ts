@@ -7,6 +7,7 @@ import {
   type EmidecCaseCatalog,
   type EmidecCaseMetadata,
 } from '../src/services/miResearch/emidecCaseMetadata';
+import { assertSameNiftiGrid, readNiftiFile, summarizeEmidecMask } from '../src/services/miResearch/niftiVolume';
 
 const API_PREFIX = '/__local/emidec';
 const MAX_CASE_RECORD_BYTES = 64 * 1024;
@@ -151,8 +152,20 @@ const isLoopbackAddress = (address: string | undefined): boolean =>
   || address === '::1'
   || address?.startsWith('::ffff:127.') === true;
 
-const catalogResponse = (dataset: ScannedEmidecDataset): EmidecCaseCatalog => ({
-  cases: dataset.cases.map((entry) => ({
+const mapFourAtATime = async <T, U>(items: readonly T[], map: (item: T) => Promise<U>): Promise<U[]> => {
+  const results = new Array<U>(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(4, items.length) }, async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await map(items[index]);
+    }
+  }));
+  return results;
+};
+
+export const buildEmidecCaseCatalog = async (dataset: ScannedEmidecDataset): Promise<EmidecCaseCatalog> => ({
+  cases: await mapFourAtATime(dataset.cases, async (entry) => ({
     caseId: entry.caseId,
     hasMetadata: entry.metadata !== null,
     hasImage: entry.imagePath !== null,
@@ -162,13 +175,35 @@ const catalogResponse = (dataset: ScannedEmidecDataset): EmidecCaseCatalog => ({
     maskName: entry.maskName,
     imageUrl: entry.imageName ? `/emidec/cases/${entry.caseId}/image/${entry.imageName}` : null,
     maskUrl: entry.maskName ? `/emidec/cases/${entry.caseId}/mask/${entry.maskName}` : null,
+    maskSummary: await (async () => {
+      if (!entry.imagePath || !entry.maskPath || !entry.imageName || !entry.maskName) return null;
+      try {
+        const [imageBytes, maskBytes] = await Promise.all([readFile(entry.imagePath), readFile(entry.maskPath)]);
+        const [image, mask] = await Promise.all([
+          readNiftiFile(new File([imageBytes], entry.imageName)),
+          readNiftiFile(new File([maskBytes], entry.maskName)),
+        ]);
+        const counts = summarizeEmidecMask(mask);
+        let issue: string | undefined;
+        try { assertSameNiftiGrid(image, mask); } catch (error) { issue = getErrorMessage(error); }
+        return {
+          myocardiumVoxels: (counts[2] ?? 0) + (counts[3] ?? 0) + (counts[4] ?? 0),
+          infarctVoxels: counts[3] ?? 0,
+          noReflowVoxels: counts[4] ?? 0,
+          imageMaskAligned: !issue,
+          ...(issue ? { issue } : {}),
+        };
+      } catch (error) {
+        return { myocardiumVoxels: 0, infarctVoxels: 0, noReflowVoxels: 0, imageMaskAligned: false, issue: getErrorMessage(error) };
+      }
+    })(),
   })),
   warnings: dataset.warnings,
 });
 
 const hostedCatalog = async (datasetRoot: string): Promise<EmidecCaseCatalog> => {
   try {
-    return catalogResponse(await scanEmidecDataset(datasetRoot));
+    return buildEmidecCaseCatalog(await scanEmidecDataset(datasetRoot));
   } catch (error) {
     return {
       cases: [],
@@ -177,7 +212,10 @@ const hostedCatalog = async (datasetRoot: string): Promise<EmidecCaseCatalog> =>
   }
 };
 
-const createMiddleware = (datasetRoot: string): Connect.NextHandleFunction => (request, response, next) => {
+const createMiddleware = (datasetRoot: string): Connect.NextHandleFunction => {
+  let catalogPromise: Promise<EmidecCaseCatalog> | null = null;
+  const getCatalog = () => catalogPromise ??= hostedCatalog(datasetRoot);
+  return (request, response, next) => {
   const requestUrl = new URL(request.url ?? '/', 'http://localhost');
   if (!requestUrl.pathname.startsWith(API_PREFIX)) {
     next();
@@ -201,8 +239,7 @@ const createMiddleware = (datasetRoot: string): Connect.NextHandleFunction => (r
 
   void (async () => {
     if (requestUrl.pathname === `${API_PREFIX}/cases`) {
-      const dataset = await scanEmidecDataset(datasetRoot);
-      sendJson(response, 200, catalogResponse(dataset));
+      sendJson(response, 200, await getCatalog());
       return;
     }
 
@@ -260,18 +297,19 @@ const createMiddleware = (datasetRoot: string): Connect.NextHandleFunction => (r
       response.destroy(error instanceof Error ? error : undefined);
     }
   });
+  };
 };
 
 export const emidecLocalDatasetPlugin = (datasetRoot: string): Plugin => ({
   name: 'local-emidec-dataset',
   async generateBundle() {
-    const catalog = await hostedCatalog(datasetRoot);
+    const dataset = await scanEmidecDataset(datasetRoot);
+    const catalog = await buildEmidecCaseCatalog(dataset);
     this.emitFile({
       type: 'asset',
       fileName: 'emidec-cases.json',
       source: JSON.stringify(catalog),
     });
-    const dataset = await scanEmidecDataset(datasetRoot);
     for (const entry of dataset.cases) {
       if (entry.imagePath && entry.imageName) {
         this.emitFile({

@@ -540,11 +540,17 @@ export const Real3DHeartCanvas: React.FC<Real3DHeartCanvasProps> = ({
       clippingPlanes: [clipPlane],
     });
     const cardiacMesh = new THREE.Mesh(cardiacGeo, cardiacMat);
-    cardiacMesh.userData = {
-      name: 'Left & Right Ventricular Myocardium',
-      details: `Septal thickness: ${septalThickness.toFixed(1)} mm · LVEDD: ${lvedd.toFixed(1)} mm`,
-      value: `EF: ${patient.currentLVEF}% · Harmonious living cardiac organ`,
-    };
+    cardiacMesh.userData = researchProjection
+      ? {
+        name: 'Schematic heart surface',
+        details: 'Generic animated anatomy. EMIDEC mask labels are shown as approximate segment markers; this is not a reconstruction of the selected MRI.',
+        value: 'Research visualization only',
+      }
+      : {
+        name: 'Left & Right Ventricular Myocardium',
+        details: `Septal thickness: ${septalThickness.toFixed(1)} mm · LVEDD: ${lvedd.toFixed(1)} mm`,
+        value: `EF: ${patient.currentLVEF}% · Harmonious living cardiac organ`,
+      };
     cardiacMeshRef.current = cardiacMesh;
     contractileVentricleGroup.add(cardiacMesh);
 

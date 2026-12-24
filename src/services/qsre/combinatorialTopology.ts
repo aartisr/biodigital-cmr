@@ -2,11 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Combinatorial Graph & Topological Syncytium Engine
- * Mathematical Model: Electrical Percolation & Optimal Conductive Mesh Routing
- * 
- * Objective: max_{S \subseteq E} F(S) = sum_{u,v} w_uv * prod_{e \in path(u,v)} P_conduction(e)
- * Subject to: Total Power Dissipation <= P_max, Mechanical Strain Compatibility
+ * Illustrative graph comparison. Bridge edges are selected by a fixed rule;
+ * no power-constrained optimization or cardiac percolation validation is run.
  */
 
 import {
@@ -165,12 +162,13 @@ export function buildMyocardialSyncytiumGraph(
   }
 
   const conductionFidelity = Number((totalFidelitySum / totalPathsSampled).toFixed(3));
-  const syncytialPercolationThreshold = 0.65; // Critical percolation for uninterrupted wavefront
+  const syncytialPercolationThreshold = 0.65; // Chosen display threshold, not a tissue constant.
   const isPercolationAchieved = conductionFidelity >= syncytialPercolationThreshold;
   
-  // Reentry risk is high when conduction is non-zero but slow and heterogeneous (p between 0.2 and 0.55)
+  // Illustrative graph index. A bridge toggle cannot improve this index unless
+  // the sampled path fidelity actually changes; it is not a VT risk estimate.
   const maxReentryCycleRisk = Number(
-    Math.max(0.05, Math.min(0.95, (1.0 - conductionFidelity) * 1.2 - (enableBioMeshBridges ? 0.35 : 0))).toFixed(3)
+    Math.max(0.05, Math.min(0.95, (1.0 - conductionFidelity) * 1.2)).toFixed(3)
   );
 
   return {

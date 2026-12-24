@@ -8,9 +8,11 @@
     "npm": ">=10.8.2"
   },
   "scripts": {
+    "postinstall": "node scripts/stabilize-ep-detector.mjs",
     "dev": "vite --port=3000 --host=0.0.0.0",
     "verify:ep-release": "node scripts/verify-ep-release.mjs",
-    "prebuild": "npm run verify:ep-release",
+    "generate:manuscript": "node scripts/generate-manuscript-downloads.mjs",
+    "prebuild": "npm run generate:manuscript && npm run verify:ep-release",
     "build": "npm run validate:mi-research && vite build && npm run validate:mi-research:bundle",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

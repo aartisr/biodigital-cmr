@@ -3,7 +3,7 @@ import {
   isEmidecCaseCatalog,
   type EmidecCaseCatalogEntry,
 } from '../services/miResearch/emidecCaseMetadata';
-import { loadEmidecCase, type LoadedEmidecCase } from '../services/miResearch/emidecCaseLoader';
+import { loadEmidecCaseCached, type LoadedEmidecCase } from '../services/miResearch/emidecCaseLoader';
 
 interface UseEmidecCaseCatalogOptions {
   readonly isLocalDatasetBuild: boolean;
@@ -87,11 +87,18 @@ export const useEmidecCaseCatalog = ({ isLocalDatasetBuild }: UseEmidecCaseCatal
     }
     const datasetCase = datasetCases.find((entry) => entry.caseId === caseId);
     if (!datasetCase) return;
+    if (datasetCase.maskSummary && !datasetCase.maskSummary.imageMaskAligned) {
+      setLoadedCase(null);
+      setIsLoading(false);
+      setError('');
+      setStatus(`Case ${caseId} source record is available. MRI/model views are unavailable: ${datasetCase.maskSummary.issue ?? 'the source volumes did not pass validation.'}`);
+      return;
+    }
     setIsLoading(true);
     setError('');
     setLoadedCase(null);
     setStatus(`Reading Case ${datasetCase.caseId} in this browser…`);
-    void loadEmidecCase(datasetCase, { isLocalDatasetBuild })
+    void loadEmidecCaseCached(datasetCase, { isLocalDatasetBuild })
       .then((nextCase) => {
         if (loadRequestRef.current !== requestId) return;
         setLoadedCase(nextCase);

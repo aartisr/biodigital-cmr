@@ -16,8 +16,10 @@ import { FeatureErrorBoundary } from './components/ui/FeatureErrorBoundary';
 import { getPersonaExperience } from './config/personaExperiences';
 import { usePersonaSession } from './hooks/usePersonaSession';
 import { createResearchImagingCase } from './services/clinicalImagingCaseService';
-import { isWorkspaceId, WorkspaceId } from './types/workspace';
+import { isWorkspaceId, workspaceIds, WorkspaceId } from './types/workspace';
 import { ClinicalRole, ClinicalSnapshot, NetworkLatencyProfile, PatientProfile } from './types/bdcmr';
+import { EmidecResearchApp } from './components/EmidecResearchApp';
+import { telemetryStreamService } from './services/telemetryStreamService';
 import { DashboardOverlays } from './features/dashboard/DashboardOverlays';
 import { DashboardWorkspace } from './features/dashboard/DashboardWorkspace';
 import { useDashboardOverlays } from './features/dashboard/dashboardOverlayState';
@@ -87,7 +89,14 @@ const getInitialResearchHeartProjection = (): ResearchHeartProjectionHandoff => 
   return handoff;
 };
 
-function BdcmrDashboard() {
+export function BdcmrDashboard({ researchProfiles, selectedResearchCaseId, onSelectResearchCase, onOpenResearchView, initialWorkspace, embedded = false }: {
+  researchProfiles?: readonly PatientProfile[];
+  selectedResearchCaseId?: string;
+  onSelectResearchCase?: (caseId: string) => void;
+  onOpenResearchView?: (view: 'EP' | 'MRI') => void;
+  initialWorkspace?: WorkspaceId;
+  embedded?: boolean;
+}) {
   const {
     telemetryState,
     syncStatus,
@@ -104,7 +113,7 @@ function BdcmrDashboard() {
   const [currentRole, setCurrentRole] = useState<ClinicalRole>('ATTENDING_CARDIOLOGIST');
   const [isDeIdentified, setIsDeIdentified] = useState<boolean>(true);
   const overlays = useDashboardOverlays();
-  const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceId>(getInitialWorkspace);
+  const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceId>(() => initialWorkspace ?? getInitialWorkspace());
   const [snapshots, setSnapshots] = useState<ClinicalSnapshot[]>([]);
   const [snapshotToast, setSnapshotToast] = useState<string | null>(null);
   const snapshotToastTimerRef = useRef<number | null>(null);
@@ -116,7 +125,12 @@ function BdcmrDashboard() {
     }
   }, []);
 
-  const { currentPatient, operatingMode, dosing, pacing, vitals, cellular } = telemetryState;
+  const { operatingMode, dosing, pacing, vitals, cellular } = telemetryState;
+  const researchProfile = researchProfiles?.find((profile) => profile.id === selectedResearchCaseId);
+  const currentPatient = researchProfile ?? telemetryState.currentPatient;
+  useEffect(() => {
+    if (researchProfile) telemetryStreamService.setPatient(researchProfile);
+  }, [researchProfile]);
   const isEmergencyRest = operatingMode === 'EMERGENCY_REST_MODE';
   const configuredPersonaExperience = getPersonaExperience(currentRole);
   const {
@@ -125,7 +139,9 @@ function BdcmrDashboard() {
     failure: personaSessionFailure,
     retry: retryPersonaSession,
   } = usePersonaSession(currentRole);
-  const personaExperience = personaSession
+  const personaExperience = embedded
+    ? { ...configuredPersonaExperience, availableWorkspaces: workspaceIds.filter((id) => id !== 'EP_MAPPING' && id !== 'RESEARCH') }
+    : personaSession
     ? {
         ...configuredPersonaExperience,
         capabilities: personaSession.capabilities,
@@ -133,7 +149,12 @@ function BdcmrDashboard() {
         defaultWorkspace: personaSession.defaultWorkspace,
       }
     : configuredPersonaExperience;
-  const personaSessionIsActive = personaSessionState === 'ACTIVE' && Boolean(personaSession);
+  const personaSessionIsActive = embedded || (personaSessionState === 'ACTIVE' && Boolean(personaSession));
+  const changeWorkspace = (next: WorkspaceId) => {
+    if (embedded && next === 'EP_MAPPING') return onOpenResearchView?.('EP');
+    if (embedded && next === 'RESEARCH') return onOpenResearchView?.('MRI');
+    setActiveWorkspace(next);
+  };
   const imagingCase = useMemo(() => createResearchImagingCase(currentPatient.id), [currentPatient.id]);
   const alertInteractionMode = personaExperience.capabilities.includes('RUN_SANDBOX_SIMULATION')
     ? 'SANDBOX' as const
@@ -294,11 +315,12 @@ function BdcmrDashboard() {
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
       <a href="#workspace-panel" className="sr-only z-[80] rounded-md bg-teal-400 px-4 py-2 text-sm font-semibold text-slate-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to active workspace</a>
       {/* Clinical Header */}
-      <Header
+      {!embedded && <Header
         onGoHome={() => { overlays.closeAll(); setActiveWorkspace('OVERVIEW'); }}
+        epResearchMode={activeWorkspace === 'EP_MAPPING'}
         currentPatient={currentPatient}
-        patientList={patientList}
-        onSelectPatient={switchPatient}
+        patientList={researchProfiles ?? patientList}
+        onSelectPatient={onSelectResearchCase ?? switchPatient}
         syncStatus={syncStatus}
         currentRole={currentRole}
         capabilities={personaSessionIsActive ? personaExperience.capabilities : []}
@@ -327,7 +349,9 @@ function BdcmrDashboard() {
         onOpenMathWorkspace={() => setActiveWorkspace('MATH_DEFENSE')}
         onOpenQsreWorkspace={() => setActiveWorkspace('QSRE_ENGINE')}
         onOpenIntegrationWorkspace={() => setActiveWorkspace('INTEGRATION_HUB')}
-      />
+      />}
+
+      {embedded && <div className="mx-auto mt-3 w-full max-w-[1600px] rounded-xl border border-amber-400/40 bg-amber-950/25 p-4 text-sm text-amber-100"><strong>Simulation workspace for EMIDEC {selectedResearchCaseId}.</strong> Age, sex, and one recorded EF come from the source case; mask labels inform a schematic starting point. Scar area and stiffness are scenario parameters derived with arbitrary scaling, not clinical measurements. Telemetry, treatment, regeneration, alerts, trends, and generated metrics on these screens are demonstrations, not patient observations or treatment results.</div>}
 
       {researchProjectionHandoff.requested && researchProjectionHandoff.error && (
         <div role="alert" className="mx-auto mt-3 max-w-5xl rounded-lg border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950">
@@ -335,7 +359,7 @@ function BdcmrDashboard() {
         </div>
       )}
 
-      {personaSessionIsActive && <WorkspaceNavigation activeWorkspace={activeWorkspace} onChange={setActiveWorkspace} workspaces={personaExperience.availableWorkspaces} />}
+      {personaSessionIsActive && <WorkspaceNavigation activeWorkspace={activeWorkspace} onChange={changeWorkspace} workspaces={personaExperience.availableWorkspaces} />}
 
       {/* Floating Snapshot Captured Toast Notification */}
       {snapshotToast && (
@@ -347,11 +371,11 @@ function BdcmrDashboard() {
 
       {/* Main Operational Cockpit */}
       <main id="workspace-panel" role="tabpanel" aria-labelledby={`workspace-tab-${activeWorkspace}`} tabIndex={-1} className="mx-auto flex-1 w-full max-w-[1600px] scroll-mt-4 space-y-4 px-4 py-4 sm:px-6">
-        {personaSessionIsActive ? <DashboardWorkspace activeWorkspace={activeWorkspace} currentRole={currentRole} experience={personaExperience} patient={currentPatient} operatingMode={operatingMode} dosing={dosing} pacing={pacing} vitals={vitals} cellular={cellular} syncStatus={syncStatus} imagingCase={imagingCase} alerts={activeAlerts} snapshots={snapshots} alertControls={{ isSilenced, silenceCountdown, soundEnabled, volume, onToggleMute: toggleMute, onChangeVolume: changeVolume, onSilence: silenceAlarm, onCancelSilence: cancelSilence, onAcknowledge: acknowledgeAlert, onTriggerSimulation: triggerSimulatedBreach }} onChangeWorkspace={setActiveWorkspace} onOpenOverlay={overlays.open} onUpdateOperatingMode={updateOperatingMode} onAdjustDosing={adjustDosing} onAdjustPacing={adjustPacing} /> : <PersonaAccessState state={personaSessionState} failure={personaSessionFailure} onRetry={retryPersonaSession} />}
+        {personaSessionIsActive ? <DashboardWorkspace activeWorkspace={activeWorkspace} currentRole={currentRole} experience={personaExperience} patient={currentPatient} operatingMode={operatingMode} dosing={dosing} pacing={pacing} vitals={vitals} cellular={cellular} syncStatus={syncStatus} imagingCase={imagingCase} alerts={activeAlerts} snapshots={snapshots} alertControls={{ isSilenced, silenceCountdown, soundEnabled, volume, onToggleMute: toggleMute, onChangeVolume: changeVolume, onSilence: silenceAlarm, onCancelSilence: cancelSilence, onAcknowledge: acknowledgeAlert, onTriggerSimulation: triggerSimulatedBreach }} onChangeWorkspace={changeWorkspace} onOpenOverlay={overlays.open} onUpdateOperatingMode={updateOperatingMode} onAdjustDosing={adjustDosing} onAdjustPacing={adjustPacing} /> : <PersonaAccessState state={personaSessionState} failure={personaSessionFailure} onRetry={retryPersonaSession} />}
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950 px-6 py-3 text-xs text-slate-500">
+      {!embedded && <footer className="border-t border-slate-900 bg-slate-950 px-6 py-3 text-xs text-slate-500">
         <div className="flex flex-wrap items-center justify-between gap-3 max-w-[1600px] mx-auto">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-2"><img src="/bdcmr-logo-32.png" alt="" className="h-5 w-5 object-contain" />BD-CMR — Transparent Cardiovascular Simulation &amp; Myocardial Repair Research</span>
@@ -375,7 +399,7 @@ function BdcmrDashboard() {
             <a href="https://saugus.pioneercss.org" className="text-slate-400 underline decoration-slate-700 underline-offset-2 hover:text-slate-200">Pioneer Charter School of Science II (PCSS II)</a>
           </p>
         </div>
-      </footer>
+      </footer>}
 
       <DashboardOverlays
         overlay={overlays.overlay}
@@ -412,11 +436,23 @@ function BdcmrDashboard() {
   );
 }
 
+export function EmidecSimulationWorkspaces({ researchProfiles, selectedResearchCaseId, onSelectResearchCase, onOpenResearchView, initialWorkspace }: {
+  researchProfiles: readonly PatientProfile[];
+  selectedResearchCaseId: string;
+  onSelectResearchCase: (caseId: string) => void;
+  onOpenResearchView: (view: 'EP' | 'MRI') => void;
+  initialWorkspace?: WorkspaceId;
+}) {
+  return <QueryClientProvider client={queryClient}>
+    <BdcmrDashboard researchProfiles={researchProfiles} selectedResearchCaseId={selectedResearchCaseId} onSelectResearchCase={onSelectResearchCase} onOpenResearchView={onOpenResearchView} initialWorkspace={initialWorkspace} embedded />
+  </QueryClientProvider>;
+}
+
 export default function App() {
   return (
     <FeatureErrorBoundary featureName="BD-CMR" variant="app">
       <QueryClientProvider client={queryClient}>
-        <BdcmrDashboard />
+        <EmidecResearchApp />
       </QueryClientProvider>
     </FeatureErrorBoundary>
   );

@@ -1,6 +1,6 @@
 # Research Prototype Release Checklist
 
-This checklist is for the public synthetic-data demo only. Passing it does not establish clinical readiness.
+This checklist is for the public research prototype, which combines EMIDEC source files with explicitly simulated views. Passing it does not establish clinical readiness. See [current implementation](./current-implementation.md).
 
 ## Before every release
 
@@ -10,6 +10,7 @@ This checklist is for the public synthetic-data demo only. Passing it does not e
 - [ ] Review the CI-generated CycloneDX production SBOM with release evidence.
 - [ ] Confirm the simulation-only disclosure remains visible in the initial experience and all export flows.
 - [ ] Confirm clinical-data import remains blocked and no browser configuration enables it.
+- [ ] Inspect the production asset list: the current build emits all 100 EMIDEC training MRI/mask pairs. Review the intended public distribution against EMIDEC's registration, citation, CC BY-NC-SA, and noncommercial scientific-research terms.
 - [ ] Test keyboard navigation, dialogs, reduced motion, and narrow viewport behavior.
 - [ ] Review the bundle report and investigate material size regressions.
 - [ ] Verify Vercel security headers after deployment.

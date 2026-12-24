@@ -4,11 +4,13 @@
 
 BD-CMR is ready to mature into a governed research product, but it is not yet ready for patient-facing or clinical use. Its best first real-world use is a narrow, clinician-reviewed cardiac-MR research workflow—not automated diagnosis, treatment, or closed-loop control.
 
+The current public research prototype combines anonymized EMIDEC source MRI with labeled simulations in one browser app. The separation below is a **future product requirement**, not a description of the present implementation. See [current implementation](./current-implementation.md).
+
 The repository already has valuable foundations: simulation disclosures, fail-closed anatomy gates, typed contracts, and provenance-oriented exports. These do not by themselves establish clinical safety, security authorization, privacy compliance, or regulatory clearance.
 
 ## 1. Establish two separate product tracks
 
-The project must not combine a synthetic demonstration with a real-data application in the same runtime, URL, export type, or access model.
+A future governed clinical-research application must be separate from the current simulation demo in runtime, URL, export type, and access model.
 
 | Track | First deliverable | Data allowed | Claims |
 | --- | --- | --- | --- |

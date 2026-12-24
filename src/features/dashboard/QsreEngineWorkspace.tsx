@@ -6,6 +6,7 @@ import { HighResolutionECGWaveformCanvas } from '../../components/qsre/HighResol
 import { PredictiveCellularRecoveryModel } from '../../components/qsre/PredictiveCellularRecoveryModel';
 import { TissueSimulationViewport } from '../../components/dashboard/TissueSimulationViewport';
 import { ModelCouplingSummary } from '../../components/dashboard/ModelCouplingSummary';
+import { QsreResearchStory } from '../../components/qsre/QsreResearchStory';
 import { SimulationBoundaryNotice } from '../../components/ui/SimulationBoundaryNotice';
 import type {
   CellularSensorMetrics,
@@ -65,6 +66,7 @@ export const QsreEngineWorkspace = ({
 
   return (
     <div className="flex flex-col gap-6">
+      <QsreResearchStory patient={patient} onReviewAssumptions={() => onChangeWorkspace('MATH_DEFENSE')} onReturnToEp={() => onChangeWorkspace('EP_MAPPING')} />
       <SimulationBoundaryNotice kind="MATHEMATICAL_MODEL" />
       <QSREResponseVisualizer
         quantumParams={DEFAULT_QUANTUM_PARAMS}

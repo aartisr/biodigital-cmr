@@ -30,6 +30,14 @@ export interface EmidecCaseCatalogEntry {
   readonly maskName?: string | null;
   readonly imageUrl?: string | null;
   readonly maskUrl?: string | null;
+  /** Precomputed from source files; counts are voxels, not clinical measurements. */
+  readonly maskSummary?: {
+    readonly myocardiumVoxels: number;
+    readonly infarctVoxels: number;
+    readonly noReflowVoxels: number;
+    readonly imageMaskAligned: boolean;
+    readonly issue?: string;
+  } | null;
 }
 
 export interface EmidecCaseCatalog {
@@ -105,7 +113,15 @@ export const isEmidecCaseCatalog = (value: unknown): value is EmidecCaseCatalog 
       && /^([NP]\d{3})$/.test(entry.caseId)
       && typeof entry.hasMetadata === 'boolean'
       && typeof entry.hasImage === 'boolean'
-      && typeof entry.hasMask === 'boolean',
+      && typeof entry.hasMask === 'boolean'
+      && (entry.maskSummary == null || (
+        typeof entry.maskSummary === 'object'
+        && Number.isInteger(entry.maskSummary.myocardiumVoxels)
+        && Number.isInteger(entry.maskSummary.infarctVoxels)
+        && Number.isInteger(entry.maskSummary.noReflowVoxels)
+        && typeof entry.maskSummary.imageMaskAligned === 'boolean'
+        && (entry.maskSummary.issue === undefined || typeof entry.maskSummary.issue === 'string')
+      ))
     ))
     && Array.isArray(candidate.warnings)
     && candidate.warnings.every((warning) => typeof warning === 'string');

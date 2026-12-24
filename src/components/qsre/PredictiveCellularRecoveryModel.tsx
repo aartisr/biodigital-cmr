@@ -77,28 +77,28 @@ const HORIZON_CONFIGS: Record<ProjectionHorizon, HorizonConfig> = {
     stepHours: 1,
     label: '24 Hours',
     badge: 'Acute Mechanotransduction',
-    description: 'Initial electrical synchronization & early transcription activation',
+    description: 'Illustrative short-horizon trajectory',
   },
   '48H': {
     hours: 48,
     stepHours: 2,
     label: '48 Hours',
     badge: 'Sarcomeric Reorganization',
-    description: 'Accelerated iCM reprogramming & non-equilibrium compliance shift',
+    description: 'Illustrative intermediate trajectory',
   },
   '7D': {
     hours: 168,
     stepHours: 6,
     label: '7 Days',
     badge: 'Syncytial Bridging',
-    description: 'Intercellular gap junction (Cx43) assembly and scar contraction',
+    description: 'Illustrative seven-day trajectory',
   },
   '14D': {
     hours: 336,
     stepHours: 12,
     label: '14 Days',
     badge: 'Functional Consolidation',
-    description: 'Long-term hemodynamic restoration and ventricular reverse-remodeling',
+    description: 'Illustrative fourteen-day trajectory',
   },
 };
 
@@ -119,7 +119,7 @@ interface MetricConfig {
 
 const METRIC_CONFIGS: Record<PredictiveMetric, MetricConfig> = {
   ICM_CONVERSION: {
-    label: 'iCM Transdifferentiation Rate',
+    label: 'Scenario iCM Conversion Index',
     unit: '%',
     domain: [0, 100],
     color: '#06b6d4', // cyan-500
@@ -127,10 +127,10 @@ const METRIC_CONFIGS: Record<PredictiveMetric, MetricConfig> = {
     areaColor: '#06b6d4',
     baselineKey: 'iCMConversionRate',
     thresholdValue: 75,
-    thresholdLabel: 'Therapeutic Transdifferentiation Target (75%)',
+    thresholdLabel: 'Illustrative reference (75%)',
     thresholdDirection: 'ABOVE',
     formatValue: (v) => `${v.toFixed(1)}%`,
-    description: 'Percentage of non-functional fibrotic fibroblasts reprogrammed into induced cardiomyocytes.',
+    description: 'Generated conversion index; no fibroblast reprogramming was measured.',
   },
   STIFFNESS_KPA: {
     label: 'Tissue Compliance (Young\'s Modulus)',
@@ -141,10 +141,10 @@ const METRIC_CONFIGS: Record<PredictiveMetric, MetricConfig> = {
     areaColor: '#f59e0b',
     baselineKey: 'tissueStiffnessKPa',
     thresholdValue: 15.0,
-    thresholdLabel: 'Physiological Compliance Threshold (< 15.0 kPa)',
+    thresholdLabel: 'Illustrative reference (< 15.0 kPa)',
     thresholdDirection: 'BELOW',
     formatValue: (v) => `${v.toFixed(2)} kPa`,
-    description: 'Substrate mechanical stiffness; lower values denote compliant, regenerative myocardium.',
+    description: 'Generated stiffness trajectory; no myocardial stiffness was measured.',
   },
   LVEF: {
     label: 'Left Ventricular Ejection Fraction',
@@ -155,13 +155,13 @@ const METRIC_CONFIGS: Record<PredictiveMetric, MetricConfig> = {
     areaColor: '#10b981',
     baselineKey: 'currentLVEF',
     thresholdValue: 50.0,
-    thresholdLabel: 'Normal Ventricular Systolic Target (> 50%)',
+    thresholdLabel: 'Illustrative reference (> 50%)',
     thresholdDirection: 'ABOVE',
     formatValue: (v) => `${v.toFixed(1)}%`,
-    description: 'Global LV pump function restoring stroke volume and forward cardiac output.',
+    description: 'Scenario EF trajectory, not a measured change in pump function.',
   },
   SCAR_AREA: {
-    label: 'Active Infarct Scar Volume',
+    label: 'Scenario Scar Area',
     unit: 'cm²',
     domain: [0, 30],
     color: '#ec4899', // pink-500
@@ -169,10 +169,10 @@ const METRIC_CONFIGS: Record<PredictiveMetric, MetricConfig> = {
     areaColor: '#ec4899',
     baselineKey: 'currentScarAreaCm2',
     thresholdValue: 10.0,
-    thresholdLabel: 'Minimal Residual Scar Target (< 10.0 cm²)',
+    thresholdLabel: 'Illustrative reference (< 10.0 cm²)',
     thresholdDirection: 'BELOW',
     formatValue: (v) => `${v.toFixed(1)} cm²`,
-    description: '4D MRI calibrated late-gadolinium infarct burden undergoing cellular replacement.',
+    description: 'Arbitrarily scaled scenario area; not calibrated to MRI or cellular replacement.',
   },
   CONDUCTION_VELOCITY: {
     label: 'Syncytial Conduction Velocity',
@@ -183,10 +183,10 @@ const METRIC_CONFIGS: Record<PredictiveMetric, MetricConfig> = {
     areaColor: '#8b5cf6',
     baselineKey: 'conductionVelocityMs',
     thresholdValue: 0.70,
-    thresholdLabel: 'Arrhythmia-Resistant Syncytial Boundary (0.70 m/s)',
+    thresholdLabel: 'Illustrative reference (0.70 m/s)',
     thresholdDirection: 'ABOVE',
     formatValue: (v) => `${v.toFixed(2)} m/s`,
-    description: 'Action potential propagation speed across nanogrid-bridged border zone.',
+    description: 'Generated conduction trajectory; not a measured border-zone velocity.',
   },
   METABOLIC_ATP: {
     label: 'Metabolic & ATP Flux Rate',
@@ -197,10 +197,10 @@ const METRIC_CONFIGS: Record<PredictiveMetric, MetricConfig> = {
     areaColor: '#14b8a6',
     baselineKey: 'atpFlux',
     thresholdValue: 120.0,
-    thresholdLabel: 'Optimal Cardiomyocyte Bioenergetic Flux (120 nmol/mg/h)',
+    thresholdLabel: 'Illustrative reference (120 nmol/mg/h)',
     thresholdDirection: 'ABOVE',
     formatValue: (v) => `${v.toFixed(1)} nmol/mg/h`,
-    description: 'Mitochondrial oxidative phosphorylation rate supporting electromechanical contraction.',
+    description: 'Generated ATP-flux trajectory; no mitochondrial assay was performed.',
   },
 };
 
@@ -524,8 +524,8 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
       'Lower95_Sensitivity',
       'Upper95_Sensitivity',
       'Uncoupled_NoPacing',
-      'Counterfactual_NoTherapy',
-      'Normalized_Recovery_Percent',
+      'Scenario_No_Input',
+      'Normalized_Scenario_Percent',
     ];
     const rows = dataPoints.map((pt) => [
       pt.hour,
@@ -542,7 +542,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `BDCMR_Predictive_${metric}_${horizon}_${patient.mrnTokenized}.csv`);
+    link.setAttribute('download', `BDCMR_IllustrativeScenario_${metric}_${horizon}_${patient.mrnTokenized}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -646,7 +646,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
         <div className="bg-slate-950/60 border border-slate-800/80 rounded-lg p-3 flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-400 text-xs">
             <span className="flex items-center gap-1">
-              <Zap className="w-3.5 h-3.5 text-teal-400" /> Pacing Efficacy (η<sub>pace</sub>)
+              <Zap className="w-3.5 h-3.5 text-teal-400" /> Pacing scenario factor (η<sub>pace</sub>)
             </span>
             <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${activePacing ? 'bg-teal-950 text-teal-300' : 'bg-rose-950 text-rose-300'}`}>
               {activePacing ? 'ACTIVE' : 'UNPACED'}
@@ -668,7 +668,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
         <div className="bg-slate-950/60 border border-slate-800/80 rounded-lg p-3 flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-400 text-xs">
             <span className="flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-sky-400" /> Dosing Efficacy (η<sub>dose</sub>)
+              <Sparkles className="w-3.5 h-3.5 text-sky-400" /> Dosing scenario factor (η<sub>dose</sub>)
             </span>
             <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-sky-950 text-sky-300">
               {activeFormulation}
@@ -690,15 +690,15 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
         <div className="bg-slate-950/60 border border-slate-800/80 rounded-lg p-3 flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-400 text-xs">
             <span className="flex items-center gap-1">
-              <Layers className="w-3.5 h-3.5 text-emerald-400" /> Coupled Synergy (χ<sub>syn</sub>)
+              <Layers className="w-3.5 h-3.5 text-emerald-400" /> Assumed coupling factor (χ<sub>syn</sub>)
             </span>
             <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300">
-              +{((efficacySummary.synergyMultiplier - 1) * 100).toFixed(0)}% BOOST
+              +{((efficacySummary.synergyMultiplier - 1) * 100).toFixed(0)}% IN FORMULA
             </span>
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-xl font-bold font-mono text-emerald-400">{efficacySummary.synergyMultiplier.toFixed(2)}×</span>
-            <span className="text-[11px] text-slate-400">vs isolated mono-delivery</span>
+            <span className="text-[11px] text-slate-400">relative to the uncoupled formula</span>
           </div>
           <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
             <div
@@ -712,7 +712,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
         <div className="bg-slate-950/60 border border-slate-800/80 rounded-lg p-3 flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-400 text-xs">
             <span className="flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-amber-400" /> Compliance Milestone
+              <Clock className="w-3.5 h-3.5 text-amber-400" /> Scenario threshold time
             </span>
             <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-950 text-amber-300">
               {'< 15.0 kPa'}
@@ -727,7 +727,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
             </span>
           </div>
           <p className="text-[10px] text-slate-500 mt-1 truncate">
-            Target LV wall stress normalization
+            Chosen stiffness reference in this scenario
           </p>
         </div>
       </div>
@@ -765,7 +765,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
           <div>
             <span className="text-slate-300 font-medium">
-              {viewMode === 'SINGLE_METRIC' ? metricConfig.label : 'Normalized Multi-Track Recovery Timelines (0-100%)'}
+              {viewMode === 'SINGLE_METRIC' ? metricConfig.label : 'Normalized Scenario Timelines (0-100%)'}
             </span>
             <span className="text-slate-500 ml-2">
               Horizon: <strong className="text-white">{horizonConfig.label}</strong> ({horizonConfig.badge})
@@ -783,7 +783,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
                     onChange={(e) => setShowSensitivityEnvelope(e.target.checked)}
                     className="rounded border-slate-700 text-teal-600 focus:ring-0"
                   />
-                  <span>95% Credible Envelope</span>
+                  <span>Illustrative sensitivity band</span>
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer hover:text-slate-200">
                   <input
@@ -811,11 +811,11 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
           <div className="mb-4 p-3 bg-slate-900 border border-teal-500/30 rounded-lg text-xs text-slate-300 animate-fadeIn">
             <div className="font-semibold text-teal-300 mb-1.5 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Closed-Loop Pacing & Epigenetic Recovery Formulation</span>
+              <span>Illustrative pacing and dosing formula</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] font-mono text-slate-400">
               <div className="p-2 bg-slate-950 rounded border border-slate-800">
-                <span className="text-teal-400 font-bold block mb-1">1. Coupled Synergy Formulation:</span>
+                <span className="text-teal-400 font-bold block mb-1">1. Assumed coupling formulation:</span>
                 <p className="leading-relaxed">
                   χ<sub>syn</sub> = 1.0 + 0.65 · η<sub>pace</sub>(I<sub>sub</sub>, v<sub>c</sub>) · η<sub>dose</sub>(R<sub>inf</sub>, Φ<sub>form</sub>)
                 </p>
@@ -875,7 +875,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
                     dataKey="projectedUpper95"
                     stroke="none"
                     fill={`url(#${metricConfig.areaGradientId})`}
-                    name="95% Bayesian Confidence Envelope"
+                    name="Illustrative sensitivity band"
                   />
                 )}
 
@@ -888,7 +888,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
                     strokeWidth={1.5}
                     strokeDasharray="4 4"
                     dot={false}
-                    name="Counterfactual (No Therapy / Drift)"
+                    name="No-input scenario curve"
                   />
                 )}
 
@@ -957,7 +957,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
                           </div>
                           {showSensitivityEnvelope && (
                             <div className="flex items-center justify-between text-slate-400 text-[10px]">
-                              <span>95% Credible Bounds:</span>
+                              <span>Chosen sensitivity bounds:</span>
                               <span>[{data.projectedLower95} - {data.projectedUpper95}] {metricConfig.unit}</span>
                             </div>
                           )}
@@ -974,7 +974,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
                             </>
                           )}
                           <div className="pt-1.5 mt-1 border-t border-slate-800 flex items-center justify-between text-[10px] text-emerald-400">
-                            <span>Coupled Synergy Gain:</span>
+                            <span>Assumed coupling term:</span>
                             <span>+{(data.projectedMedian - data.uncoupledNoPacing).toFixed(2)} {metricConfig.unit}</span>
                           </div>
                         </div>
@@ -1047,7 +1047,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
                   y={100}
                   stroke="#64748b"
                   strokeDasharray="4 4"
-                  label={{ value: '100% Functional Recovery Target', fill: '#94a3b8', fontSize: 10 }}
+                  label={{ value: '100% of chosen scenario range', fill: '#94a3b8', fontSize: 10 }}
                 />
                 <Tooltip
                   content={({ active, payload, label }) => {
@@ -1069,7 +1069,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
                             <span>{data.stiffnessNorm}%</span>
                           </div>
                           <div className="flex justify-between text-emerald-300">
-                            <span>LVEF Pump Recovery:</span>
+                            <span>Scenario EF change:</span>
                             <span>{data.lvefNorm}%</span>
                           </div>
                           <div className="flex justify-between text-pink-300">
@@ -1125,7 +1125,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
               <Heart className="w-4 h-4" />
             </span>
             <div>
-              <span className="text-slate-400 block text-[11px]">Target Infarct Substrate</span>
+              <span className="text-slate-400 block text-[11px]">Scenario substrate reference</span>
               <span className="text-slate-200 font-mono text-[11px] truncate">
                 {patient.infarctLocation} ({patient.mrnTokenized})
               </span>
@@ -1140,7 +1140,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
           <div className="flex items-center gap-2">
             <Sliders className="w-4 h-4 text-teal-400" />
             <h4 className="text-xs font-semibold uppercase tracking-wider text-white">
-              Interactive Efficacy Sensitivity & What-If Sandbox
+              Scenario sensitivity and what-if sandbox
             </h4>
             <span className="text-[10px] text-slate-500">
               (Adjust parameters to evaluate timeline impact)
@@ -1160,7 +1160,7 @@ export const PredictiveCellularRecoveryModel: React.FC<PredictiveCellularRecover
               onClick={() => handleApplyPreset('HIGH_SYNERGY')}
               className="px-2 py-0.5 rounded bg-teal-950 hover:bg-teal-900 text-teal-300 border border-teal-800/80 transition"
             >
-              High Synergy
+              High formula coupling
             </button>
             <button
               onClick={() => handleApplyPreset('ENERGY_SAVER')}

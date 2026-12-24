@@ -4,6 +4,8 @@
 
 This document describes the implementation boundary that makes BD-CMR inspectable and extensible without allowing prototype behavior to be mistaken for clinical capability. The architecture protects research clarity: contracts make assumptions reviewable, deterministic services make simulations testable, and composition boundaries prevent role-specific or domain-specific logic from leaking through the application shell.
 
+**Current entry point:** `src/main.tsx` mounts `EmidecResearchApp` with a guided five-step path and a 100-case EMIDEC browser. `src/App.tsx` supplies the older dashboard through a lazy-loaded, labeled optional simulation view. The heart and EP model use source mask summaries, while telemetry and treatment remain simulations. See [current implementation](./current-implementation.md) for the data boundary.
+
 ## Design rules
 
 - **Feature components own presentation; services own deterministic domain work; hooks coordinate state and side effects.** Components must not call transport APIs directly.
@@ -21,7 +23,9 @@ src/
   services/         Pure domain logic, adapters, and transport boundaries
   types/            Explicit cross-feature contracts
   features/         Workspace and overlay composition boundaries
-  App.tsx           Application assembly and session coordination only
+  main.tsx          Current EMIDEC app entry
+  components/EmidecResearchApp.tsx  Shared case selection and top-level views
+  App.tsx           Embedded legacy simulation dashboard
 ```
 
 ## Extension recipe

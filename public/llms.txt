@@ -1,17 +1,17 @@
 # BD-CMR — Transparent Cardiovascular Simulation & Myocardial Repair Research
 
-> An open, browser-based research prototype for transparent cardiovascular simulation, uncertainty, provenance, and role-aware research workflows.
+> Explore anonymized cardiac MRI source cases, then compare them with clearly labeled schematic heart and electrical models.
 
 ## Project summary
 
-BD-CMR is research and education software. It demonstrates how simulated evidence, limitations, provenance, and safety boundaries can be made visible in a cardiovascular research interface. It includes synthetic myocardial-infarction learning scenarios, procedural anatomy, and illustrative regeneration projections.
+BD-CMR is research and education software. The current app browses 100 anonymized EMIDEC training cases. Users can inspect source case text, MRI, and mask labels, then explore a generic 2D/3D twin heart, EP simulation, and labeled legacy simulation workspaces. The source files and modeled outputs have different evidence status.
 
 ## Safety and scope
 
 - BD-CMR is not a medical device, clinical system, diagnostic classifier, or source of treatment advice.
 - It does not ingest or retain EHR, FHIR, DICOM, PHI, or production clinical data.
-- Anatomy is schematic and procedural, not patient-specific.
-- Outputs are illustrative simulations and must not be used for diagnosis, prognosis, treatment selection, or patient management.
+- The case text, MRI, and mask labels are source data; the twin heart is schematic, not a patient-specific reconstruction.
+- EP waves, telemetry, treatment, and regeneration outputs are illustrative simulations and must not be used for diagnosis, prognosis, treatment selection, or patient management.
 
 ## Creator and citation
 

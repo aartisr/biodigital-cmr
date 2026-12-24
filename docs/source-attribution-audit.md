@@ -18,13 +18,12 @@ items below are resolved.
 
 ## Dataset and publication sources
 
-The application catalogue links to sources; it does not host, ingest, analyze,
-benchmark, or validate the datasets.
+The application catalogue links to several external sources. Separately, this repository contains EMIDEC training files and the current Vite production build emits a hosted catalog plus MRI/mask assets for all 100 training cases. The app reads selected EMIDEC images and masks in the browser and derives count-based schematic inputs. It does not benchmark or clinically validate the dataset. See [current implementation](./current-implementation.md).
 
 | Resource | Source and citation | Verified scope and reuse boundary |
 | --- | --- | --- |
 | PTB-XL | [PhysioNet, version 1.0.3](https://physionet.org/content/ptb-xl/1.0.3/); Wagner P, et al. *PTB-XL: A Large Publicly Available ECG Dataset*. Scientific Data. 2020. [doi:10.1038/s41597-020-0495-6](https://doi.org/10.1038/s41597-020-0495-6). | A public 12-lead ECG dataset with MI-related statements; not an MI-only cohort. Follow current PhysioNet terms and citation requirements. |
-| EMIDEC | [Official dataset page](https://emidec.com/dataset); Lalande A, et al. *Emidec: A Database Usable for the Automatic Evaluation of Myocardial Infarction from Delayed-Enhancement Cardiac MRI*. Data. 2020;5(4):89. [doi:10.3390/data5040089](https://doi.org/10.3390/data5040089). | Registration is required. The source specifies CC BY-NC-SA 4.0 plus additional non-commercial scientific-research terms. Verify the current terms before access or reuse. BD-CMR does not host or redistribute EMIDEC. |
+| EMIDEC | [Official dataset page](https://emidec.com/dataset); Lalande A, et al. *Emidec: A Database Usable for the Automatic Evaluation of Myocardial Infarction from Delayed-Enhancement Cardiac MRI*. Data. 2020;5(4):89. [doi:10.3390/data5040089](https://doi.org/10.3390/data5040089). | The source describes personal registration, CC BY-NC-SA 4.0, mandatory citation, and noncommercial scientific-research use. BD-CMR's checkout includes training files; its production build packages all 100 case MRI/mask pairs. Public deployment can serve them. Confirm the intended distribution complies with current terms before publishing. |
 | ACDC | [Official challenge page](https://www.creatis.insa-lyon.fr/Challenge/acdc/); Bernard O, et al. *Deep Learning Techniques for Automatic MRI Cardiac Multi-Structures Segmentation and Diagnosis: Is the Problem Solved?* IEEE Transactions on Medical Imaging. 2018;37(11):2514–2525. [doi:10.1109/TMI.2018.2837502](https://doi.org/10.1109/TMI.2018.2837502). | Includes five diagnostic groups, including heart failure with infarction; it is not a dedicated infarct-segmentation dataset. Check the current challenge/database terms and citation requirements. |
 
 ## Other research citation currently surfaced in the interface

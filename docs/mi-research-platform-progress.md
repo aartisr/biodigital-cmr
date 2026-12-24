@@ -1,5 +1,7 @@
 # MI Research Knowledge Platform - Progress
 
+> Historical implementation record, last updated 2026-12-15. Statements below that EMIDEC is local-only or absent from the production bundle no longer describe this checkout. The [current implementation guide](./current-implementation.md) supersedes them: the app exposes ten selected EMIDEC cases and the Vite build emits all 100 training MRI/mask pairs.
+
 ## Status
 
 **Current phase:** Phase 3 - reproducibility and public experience  

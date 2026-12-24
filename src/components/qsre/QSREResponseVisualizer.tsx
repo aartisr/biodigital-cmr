@@ -6,7 +6,7 @@
  * Interactive visualization of illustrative mathematical models.
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   Atom,
   TrendingUp,
@@ -79,6 +79,13 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
   vitals,
 }) => {
   const [activeTab, setActiveTab] = useState<'quantum' | 'fokker' | 'tensor' | 'topology' | 'correlation' | 'ecg1000hz' | 'predictive'>('quantum');
+  const tensorDiagnostics = useMemo(() => {
+    const points = generateTissueTensorField(9, isBioMeshActive);
+    return {
+      curvatureIndex: points.reduce((sum, point) => sum + point.metric.ricciScalar, 0) / points.length,
+      anisotropyRatio: points.reduce((sum, point) => sum + point.anisotropicConductivityRatio, 0) / points.length,
+    };
+  }, [isBioMeshActive]);
 
   // Canvas refs for the 4 models
   const quantumCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -667,23 +674,23 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
             </div>
 
             <div className="flex flex-col gap-3 p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono">
-              <span className="font-semibold text-slate-900">Curvature & Metric Diagnostics</span>
+              <span className="font-semibold text-slate-900">Generated field diagnostics</span>
               <div className="flex justify-between">
-                <span className="text-slate-600">Ricci Curvature (R):</span>
+                <span className="text-slate-600">Average curvature index:</span>
                 <span className="font-bold text-slate-900 tabular-nums">
-                  {isBioMeshActive ? '0.32 (Smooth)' : '1.85 (Distorted)'}
+                  {tensorDiagnostics.curvatureIndex.toFixed(3)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Metric Anisotropy (g₂₂/g₁₁):</span>
+                <span className="text-slate-600">Average metric ratio (g₂₂/g₁₁):</span>
                 <span className="font-bold text-slate-900 tabular-nums">
-                  {isBioMeshActive ? '1.18' : '2.35'}
+                  {tensorDiagnostics.anisotropyRatio.toFixed(3)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Christoffel Singularity:</span>
-                <span className={`font-bold tabular-nums ${isBioMeshActive ? 'text-emerald-700' : 'text-rose-700'}`}>
-                  {isBioMeshActive ? 'Eliminated' : 'Active Reentry Risk'}
+                <span className="text-slate-600">Patch scenario:</span>
+                <span className="font-bold text-slate-900 tabular-nums">
+                  {isBioMeshActive ? 'Enabled in model' : 'Disabled in model'}
                 </span>
               </div>
             </div>
@@ -704,7 +711,7 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
               tone="inherit"
             />
             <p className="mt-1 text-emerald-800">
-              Optimizes soft conductive nanofiber placement across the tissue graph to maximize electrical wave transmission fidelity across surviving cardiomyocyte islands.
+              Compares a fixed 7 × 7 synthetic graph with or without preselected bridge edges. It does not optimize placement, model measured tissue, or predict a patient's conduction.
             </p>
           </div>
 
@@ -722,15 +729,15 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Percolation Threshold:</span>
+                <span className="text-slate-600">Chosen comparison threshold:</span>
                 <span className="font-bold text-slate-900 tabular-nums">
                   {topologyMetrics.syncytialPercolationThreshold.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Electrical Percolation:</span>
+                <span className="text-slate-600">Above chosen threshold:</span>
                 <span className={`font-bold tabular-nums ${topologyMetrics.isPercolationAchieved ? 'text-emerald-700' : 'text-amber-700'}`}>
-                  {topologyMetrics.isPercolationAchieved ? 'ACHIEVED' : 'SUB-CRITICAL'}
+                  {topologyMetrics.isPercolationAchieved ? 'Yes' : 'No'}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -740,9 +747,9 @@ export const QSREResponseVisualizer: React.FC<QSREResponseVisualizerProps> = ({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Reentry Cycle Risk:</span>
+                <span className="text-slate-600">Graph re-entry proxy (0–1):</span>
                 <span className="font-bold text-slate-900 tabular-nums">
-                  {(topologyMetrics.maxReentryCycleRisk * 100).toFixed(1)}%
+                  {topologyMetrics.maxReentryCycleRisk.toFixed(3)}
                 </span>
               </div>
             </div>
