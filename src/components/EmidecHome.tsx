@@ -74,5 +74,15 @@ export function EmidecHome({ onStartExample, onBrowse }: {
       </div>
       <p className="mt-5 border-t border-slate-700 pt-4 text-xs leading-relaxed text-slate-400">For noncommercial scientific research only · Not a medical device · <a className="underline underline-offset-2 hover:text-teal-200" href="https://emidec.com/dataset" target="_blank" rel="noreferrer">EMIDEC dataset, citation, and access terms</a></p>
     </section>
+    <nav className="mx-auto max-w-[1450px] rounded-2xl border border-slate-800 bg-slate-900/40 p-5 sm:p-7" aria-label="Research guides">
+      <h2 className="text-xl font-semibold text-white">Read the evidence behind the journey</h2>
+      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-teal-200">
+        <a className="underline underline-offset-2" href="/learn/index.html">Five-step research guide</a>
+        <a className="underline underline-offset-2" href="/learn/source-vs-model.html">Source data versus simulation</a>
+        <a className="underline underline-offset-2" href="/learn/qsre.html">QSRE: scope and validation</a>
+        <a className="underline underline-offset-2" href="/bd-cmr-research-manuscript.pdf">Research manuscript</a>
+      </div>
+      <p className="mt-4 text-xs text-slate-400">BD-CMR was created by <a className="underline underline-offset-2" href="https://ai-aarti.com">Aarti S Ravikumar</a>. EMIDEC source data retain their own attribution and access terms.</p>
+    </nav>
   </div>;
 }

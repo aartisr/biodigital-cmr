@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Aarti S Ravikumar">
+  <meta name="description" content="Meet BD-CMR: a source-first cardiac MRI research prototype by Aarti S Ravikumar. Follow EMIDEC evidence into clearly labeled schematic and electrical models.">
+  <title>BD-CMR research guide · Aarti S Ravikumar</title>
+  <link rel="canonical" href="https://aartisr.github.io/biodigital-cmr/">
+  <link rel="icon" href="https://bdcmr.ai-aarti.com/bdcmr-logo-32.png" type="image/png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BD-CMR research guide">
+  <meta property="og:title" content="BD-CMR: from cardiac MRI evidence to testable electrical questions">
+  <meta property="og:description" content="A concise, source-first guide to the BD-CMR research prototype. Explore the full experience at bdcmr.ai-aarti.com.">
+  <meta property="og:url" content="https://aartisr.github.io/biodigital-cmr/">
+  <meta property="og:image" content="https://bdcmr.ai-aarti.com/bdcmr-logo-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"BD-CMR research guide","url":"https://aartisr.github.io/biodigital-cmr/","description":"A source-first introduction to the BD-CMR cardiac MRI research prototype.","author":{"@type":"Person","name":"Aarti S Ravikumar","url":"https://ai-aarti.com"},"about":{"@type":"SoftwareApplication","name":"BD-CMR","url":"https://bdcmr.ai-aarti.com/"}}</script>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#020617;color:#e2e8f0}*{box-sizing:border-box}body{margin:0;line-height:1.65}a{color:#5eead4}a:hover,a:focus{text-decoration-thickness:2px}header,main,footer{max-width:68rem;margin:auto;padding:1.25rem}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}main{padding-top:3rem;padding-bottom:4rem}.eyebrow{text-transform:uppercase;letter-spacing:.15em;color:#5eead4;font-weight:700;font-size:.8rem}h1{font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.07;letter-spacing:-.04em;max-width:14ch;margin:.7rem 0 1.5rem}h2{color:white;margin:2.5rem 0 .8rem}p{max-width:48rem}.lead{font-size:clamp(1.1rem,2vw,1.4rem);color:#cbd5e1}.button{display:inline-block;background:#5eead4;color:#042f2e;text-decoration:none;font-weight:800;padding:.85rem 1.2rem;border-radius:.8rem;margin:1rem 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}.card{border:1px solid #334155;background:#0f172a;padding:1.3rem;border-radius:1rem}.card h3{margin:.1rem 0 .6rem;color:white}.card p{margin:0;font-size:.95rem}.note{border-left:3px solid #fbbf24;padding:.3rem 1rem;background:#1e293b}footer{border-top:1px solid #334155;color:#94a3b8;font-size:.9rem}
+  </style>
+</head>
+<body>
+  <header><strong>BD-CMR · research guide</strong><a href="https://bdcmr.ai-aarti.com/">Open the live site →</a></header>
+  <main>
+    <p class="eyebrow">Cardiac MRI research prototype</p>
+    <h1>A real MRI. A clearly labeled model.</h1>
+    <p class="lead">BD-CMR starts with 100 anonymized EMIDEC training records and asks what can responsibly be explored from their cardiac MRI and supplied annotations. It shows where source evidence ends and a schematic heart or electrical simulation begins.</p>
+    <a class="button" href="https://bdcmr.ai-aarti.com/">Explore BD-CMR at the main site →</a>
+    <h2>Follow one case</h2>
+    <div class="grid">
+      <section class="card"><h3>1. Choose</h3><p>Search all 100 case records. A case may be record only when the app cannot pair its image and mask grids.</p></section>
+      <section class="card"><h3>2. Inspect</h3><p>View the source MRI, case text, and supplied expert-reviewed mask labels.</p></section>
+      <section class="card"><h3>3. Translate</h3><p>See a generic 2D and 3D heart informed by mask counts. It is not a reconstruction of that person's anatomy.</p></section>
+      <section class="card"><h3>4. Explore</h3><p>Try a mask-derived electrical scenario. Pacing, wavefronts, and virtual signals are simulated.</p></section>
+      <section class="card"><h3>5. Interpret</h3><p>Separate observations from model assumptions and identify what still needs validation.</p></section>
+    </div>
+    <h2>What QSRE adds</h2>
+    <p>Optional QSRE demonstrations expose sensitivity to idealized mathematical assumptions. They do not use measured tissue parameters, feed the EP solver, or prove clinical benefit. The <a href="https://bdcmr.ai-aarti.com/learn/qsre.html">QSRE guide</a> explains what would need to be tested.</p>
+    <h2>Start with the evidence</h2>
+    <p>Read the <a href="https://bdcmr.ai-aarti.com/learn/index.html">guided workflow</a>, the <a href="https://bdcmr.ai-aarti.com/learn/source-vs-model.html">source-versus-model explanation</a>, and the <a href="https://bdcmr.ai-aarti.com/bd-cmr-research-manuscript.pdf">research manuscript</a>. The <a href="https://www.emidec.com/dataset">EMIDEC investigators</a> supply the dataset; cite <a href="https://doi.org/10.3390/data5040089">Lalande et al. (2020)</a> and follow the dataset's access terms.</p>
+    <p class="note">Research and education only. Not a medical device, diagnosis, treatment guide, patient-specific digital twin, or measured electrophysiology result.</p>
+  </main>
+  <footer>Created by <a href="https://ai-aarti.com">Aarti S Ravikumar</a> · <a href="https://bdcmr.ai-aarti.com/">Main BD-CMR website</a></footer>
+</body>
+</html>

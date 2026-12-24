@@ -6,9 +6,9 @@ The only public project destination is [https://bdcmr.ai-aarti.com](https://bdcm
 
 ## Publication boundary
 
-The local development repository is not a public source of truth and must not be referenced by public artifacts, deployment configuration, package metadata, sitemap, robots file, AI-readable file, or public documentation.
+The main BD-CMR site is the canonical source for product use and public explanations. The repository can publish source code, a GitHub Wiki, and a small GitHub Pages orientation guide; those pages must send readers to the main site for the current interactive experience.
 
-The source Markdown in `/wiki` is a local knowledge-base draft set. If it is published through any documentation service, preserve its links to the canonical public site and do not expose the local repository URL.
+The Markdown in `/wiki` is the intended GitHub Wiki source. `/pages` is the GitHub Pages orientation source. Both link to `https://bdcmr.ai-aarti.com/`; neither should imply that a GitHub mirror is the clinical or canonical app. GitHub Wiki publication requires its separate Wiki Git repository to be initialized and updated. GitHub Pages requires repository Pages configuration and a successful deployment workflow.
 
 ## Editorial standard
 

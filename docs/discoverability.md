@@ -1,32 +1,38 @@
-# Discoverability and Attribution
+# Discoverability and attribution
 
-## What is implemented
+## What this repository publishes
 
-The public application includes accurate metadata, social cards, `robots` directives, Schema.org JSON-LD, a web manifest, and an AI-readable `llms.txt`. These assets identify **Aarti S Ravikumar** as the creator, link to [ai-aarti.com](https://ai-aarti.com), and identify [Pioneer Charter School of Science II (PCSS II)](https://saugus.pioneercss.org) as her school. A quiet footer credits the ACA program context.
+The homepage includes a readable initial-HTML summary and links to three standalone, crawlable research guides. The browser app replaces that summary when JavaScript loads. These guides explain the five-step case journey, distinguish EMIDEC source data from schematic and simulated output, and define QSRE's current scope and validation gap. They link to the app, the research manuscript, the EMIDEC dataset and paper, and each other.
 
-The structured data intentionally describes BD-CMR as research and education software, not as a validated medical product. Discoverability must never depend on overstating safety, efficacy, patient specificity, or clinical readiness.
+`scripts/generate-discoverability.mjs` generates the guides, `public/sitemap.xml`, `public/robots.txt`, and `public/llms.txt` from one configuration in `scripts/discoverability.config.mjs`. The build runs it automatically. Each guide has its own title, description, canonical URL, social metadata, and factual Article JSON-LD. The homepage has WebSite, SoftwareApplication, and Person JSON-LD and a share image. Aarti S Ravikumar is credited as creator with a link to <https://ai-aarti.com>. EMIDEC's investigators remain credited for the dataset; project authorship is not dataset authorship.
 
-## Production-domain activation
+Vercel marks the raw `/emidec/` data files `noindex, nofollow` through an HTTP header. The useful public entry points are the case browser and explanatory pages, not standalone NIfTI downloads. This header is an indexing instruction, not access control or a substitute for dataset-use review.
 
-The canonical origin is `https://bdcmr.ai-aarti.com`. Its absolute canonical URL, Open Graph URL, `robots.txt`, and `sitemap.xml` are committed with this repository.
+The structured data describes research and education software. Do not add clinical efficacy claims, ratings, review stars, fake FAQ markup, or patient-specific claims without evidence. The guide text is intentionally useful to a reader without visiting the app.
 
-If the canonical production origin ever changes, regenerate crawl artifacts with the new exact HTTPS origin:
+The repository also contains a short GitHub Pages orientation guide in `/pages` and GitHub Wiki source in `/wiki`. Each page links prominently to `https://bdcmr.ai-aarti.com/`. The Pages guide has its own canonical URL because it is a distinct orientation page; the main site remains the destination for the interactive experience and current manuscript. The Pages workflow deploys `/pages` after a push to `main` once GitHub Pages is configured for Actions. Wiki publication uses GitHub's separate Wiki Git repository and is not accomplished by copying Markdown into `/wiki` alone.
+
+## Reuse and deployment
+
+The default canonical origin is `https://bdcmr.ai-aarti.com`. To build for a different verified HTTPS origin:
 
 ```bash
-SITE_ORIGIN=https://your-production-domain.example npm run generate:sitemap
+SITE_ORIGIN=https://your-domain.example npm run build
 ```
 
-This writes `public/sitemap.xml` and updates `public/robots.txt` with its absolute sitemap URL. Do not publish a sitemap that points to an unverified hostname.
+The same origin is used for the generated guides and sitemap and substituted into the built homepage metadata. `SITE_ORIGIN` must be an HTTPS origin without a path. When adapting the generator for another research site, edit the config **and the guide content**; verify every dataset, feature, creator, and safety claim. The generated files are committed for the default origin so a static deployment can serve them without a build-time content service.
 
-After deployment:
+After deployment, verify that `/`, `/learn/index.html`, `/learn/source-vs-model.html`, `/learn/qsre.html`, `/robots.txt`, `/sitemap.xml`, and `/llms.txt` return the intended content and canonical host over HTTPS. Check the generated HTML source, not only the JavaScript-rendered screen. The public hostname could not be reached from the development environment during this implementation, so live indexing and hosting behavior still need a deployment check.
 
-1. Verify that `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and `/site.webmanifest` return `200` over HTTPS.
-2. Add and verify the canonical domain in Google Search Console and Bing Webmaster Tools.
-3. Submit the sitemap in each webmaster tool and request indexing for the home page.
-4. Validate Schema.org JSON-LD with a structured-data validator; correct only factual errors.
-5. Link the public site from the repository, [Aarti S Ravikumar’s site](https://ai-aarti.com), and credible relevant pages.
-6. Monitor crawl/index reports and fix genuine availability, robots, canonical, or content issues.
+## Search and answer-engine operations
 
-## Limits
+1. Verify the property in Google Search Console and Bing Webmaster Tools. Submit the sitemap and inspect the canonical URLs. This requires site-owner access; the repository cannot complete verification itself.
+2. Check indexing, crawl errors, snippets, and queries after deployment. Fix real access and content issues. Do not fabricate `lastmod` timestamps or bulk-submit unchanged URLs.
+3. Link to the guides from the public project site, the author's site, and relevant genuine research references where appropriate. The homepage already links to them.
+4. Validate the JSON-LD against the rendered page and use rich-result tests only for supported types. No rich display is guaranteed.
+5. Revisit the guides whenever the software, dataset access terms, or evidence changes. Keep the manuscript and public summary aligned.
+6. IndexNow can be added after proving control of the host and creating a host-specific key. Do not publish a fake key or submit URLs to an unverified host.
 
-No technical configuration can require every search engine, answer engine, AI system, or crawler to index, cite, rank, or summarize a website. Crawlers choose what and when to index. A sitemap is a discovery signal, not a guarantee; useful original content, stable public URLs, correct technical configuration, and reputable links remain the durable inputs.
+Google's [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says foundational search practices and original, helpful content matter for AI search; it does not require `llms.txt` or special AI markup. Bing's [webmaster guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) emphasize crawlable links, canonical sitemaps, accurate metadata, and content quality for search and grounding. `llms.txt` is a convenience navigation file for systems that choose to read it, not an indexing guarantee.
+
+No repository change can guarantee rankings, citations, virality, or a particular AI answer. The goal here is accurate, accessible, citable public material and a measurable way to improve it.

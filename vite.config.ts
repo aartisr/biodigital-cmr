@@ -3,12 +3,19 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 import { emidecLocalDatasetPlugin } from './vitePlugins/emidecLocalDatasetPlugin';
+import { discovery } from './scripts/discoverability.config.mjs';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'discovery-origin',
+        transformIndexHtml(html: string) {
+          return html.replaceAll('https://bdcmr.ai-aarti.com/', `${new URL(discovery.origin).origin}/`);
+        },
+      },
       emidecLocalDatasetPlugin(path.resolve(__dirname, 'examples/mi-research/emidec-dataset-1.0.1')),
     ],
     resolve: {

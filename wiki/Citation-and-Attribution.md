@@ -18,9 +18,7 @@ For release-specific reference, cite the release date and the public project URL
 
 ## Dataset and research-source citations
 
-The public dataset catalogue is a link-and-citation index only; it does not host
-or analyze these datasets. Follow each source's current access terms and cite
-the dataset and publication when using the data:
+The main case browser displays locally packaged EMIDEC training-case records, MRI, and masks. A separate research catalogue links to other public datasets. Follow each source's current access terms and cite the dataset and publication when using the data:
 
 | Resource | Dataset/source page | Publication |
 | --- | --- | --- |
@@ -31,5 +29,7 @@ the dataset and publication when using the data:
 
 EMIDEC requires registration and is subject to CC BY-NC-SA 4.0 plus additional
 non-commercial scientific-research terms stated by its source. Verify the
-current terms before use. The [source and attribution audit](../docs/source-attribution-audit.md)
-records scope and unresolved rights questions.
+current terms before use. The repository's source and attribution audit records
+scope and unresolved rights questions; use the public [research manuscript](https://bdcmr.ai-aarti.com/bd-cmr-research-manuscript.pdf) for reader-facing methods and limitations.
+
+The [main site's evidence guide](https://bdcmr.ai-aarti.com/learn/source-vs-model.html) explains why source annotations, generic heart drawings, EP behavior, and QSRE scenarios must be cited and described differently. The [research manuscript](https://bdcmr.ai-aarti.com/bd-cmr-research-manuscript.pdf) gives the fuller attribution map and limitations.

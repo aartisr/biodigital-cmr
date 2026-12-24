@@ -2,6 +2,8 @@
 
 - [[Home]]
 - [[Research Integrity and Scope]]
+- [[Guided Case Journey]]
+- [[EP and QSRE Research]]
 - [[Architecture and Engineering]]
 - [[Validation, Safety, and Quality]]
 - [[Clinical-Research Pathway]]

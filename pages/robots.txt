@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aartisr.github.io/biodigital-cmr/sitemap.xml

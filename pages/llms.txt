@@ -1,0 +1,12 @@
+# BD-CMR public research guide
+
+> A concise orientation to an EMIDEC cardiac MRI research prototype. The live product and current research material are at https://bdcmr.ai-aarti.com/.
+
+- [Open the live BD-CMR site](https://bdcmr.ai-aarti.com/)
+- [Five-step research guide](https://bdcmr.ai-aarti.com/learn/index.html)
+- [Source data versus simulation](https://bdcmr.ai-aarti.com/learn/source-vs-model.html)
+- [QSRE scope and validation](https://bdcmr.ai-aarti.com/learn/qsre.html)
+- [Creator: Aarti S Ravikumar](https://ai-aarti.com)
+- [EMIDEC dataset and terms](https://www.emidec.com/dataset)
+
+BD-CMR is not a medical device. EMIDEC images, labels, and case records are source data; the twin heart, EP behavior, and QSRE scenarios are modeled. The GitHub Pages guide is an orientation page, not the canonical app.

@@ -4,13 +4,13 @@
 
 ## What is verified in code
 
-The automated suite protects deterministic scenario behavior, evidence/provenance contracts, review gates, safety boundaries, role and workspace limitations, accessible component structure, and simulation-export watermarking.
+The automated suite protects catalog and mask parsing, the case journey, MRI/mask compatibility checks, model adapters, deterministic scenario behavior, provenance contracts, safety boundaries, and simulation-export labeling. Passing tests establishes implementation behavior, not biological accuracy.
 
 The public CI pipeline runs type checking, the test suite, a production build, a production dependency audit, and creates a CycloneDX SBOM artifact.
 
 ## What remains to be validated
 
-Automated tests cannot establish clinical accuracy, usability in representative care settings, biological plausibility, therapeutic efficacy, equity, privacy compliance, or regulatory authorization.
+Automated tests cannot establish that supplied labels are error-free, MRI/mask grids are anatomically registered, EP outputs match a person's physiology, QSRE improves research decisions, or that the app has clinical accuracy, therapeutic efficacy, privacy compliance, or regulatory authorization.
 
 Before a governed clinical-research release, BD-CMR requires representative-user research, multi-site technical validation, independent reference standards, security review, privacy/data-governance approval, and a defined intended-use assessment.
 

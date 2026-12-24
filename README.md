@@ -28,7 +28,7 @@ The repository includes the 100 EMIDEC training cases under `examples/mi-researc
 
 ## What is and is not verified
 
-The code validates MRI/mask grid compatibility before showing a selected case. Automated tests check the 100-case catalog, ten highlighted examples, mask-derived EP model path, UI composition, and detector stability. On 2026-12-23, TypeScript checking, 157 tests, and the Vite production build passed. A visual browser check was unavailable in that session. These are **software checks**, not independent scientific, clinical, usability, security, or regulatory validation. No defensible claim of 100% accuracy or superiority to a researcher, clinical team, or award-winning work follows from them.
+The code validates MRI/mask grid compatibility before showing a selected case. Automated tests check the 100-case catalog, ten highlighted examples, mask-derived EP model path, UI composition, and detector stability. TypeScript checking, the automated suite, and the Vite production build have passed locally; visual testing on real devices remains incomplete. These are **software checks**, not independent scientific, clinical, usability, security, or regulatory validation. No defensible claim of 100% accuracy or superiority to a researcher, clinical team, or award-winning work follows from them.
 
 The app has no hospital identity service, EHR/PACS integration, live monitoring feed, or validated diagnostic and treatment pathway. The role selector changes presentation; it is not server-enforced authorization. Clinical-looking alerts, therapy controls, regeneration plots, and exports in Other workspaces are research simulations. Do not use them for patient management.
 
@@ -62,6 +62,10 @@ npm run build
 - [Deployment](./docs/vercel-deployment.md)
 - [Real-world readiness plan](./docs/real-world-readiness-plan.md)
 - [Research integrity and scope](./wiki/Research-Integrity-and-Scope.md)
+- [GitHub Pages research guide](./pages/index.html)
+- [GitHub Wiki source](./wiki/Home.md)
+
+The Pages guide is a concise entry point with prominent links to the [main BD-CMR website](https://bdcmr.ai-aarti.com/). The wiki source in this repository describes the current EMIDEC journey and its limits. GitHub Pages and the GitHub Wiki are separate publication targets; their source files do not become public pages until those targets are configured and published. See [discoverability and publication notes](./docs/discoverability.md).
 
 Older progress and planning documents preserve implementation history. Use the current implementation guide when an older document describes the viewer as local-only or says EMIDEC is absent from production assets.
 

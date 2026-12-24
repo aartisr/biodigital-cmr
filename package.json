@@ -12,7 +12,7 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "verify:ep-release": "node scripts/verify-ep-release.mjs",
     "generate:manuscript": "node scripts/generate-manuscript-downloads.mjs",
-    "prebuild": "npm run generate:manuscript && npm run verify:ep-release",
+    "prebuild": "npm run generate:manuscript && npm run generate:discoverability && npm run verify:ep-release",
     "build": "npm run validate:mi-research && vite build && npm run validate:mi-research:bundle",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
@@ -24,7 +24,8 @@
     "reproduce:mi-research-demo": "tsx examples/mi-research/synthetic-demo/generate.ts",
     "verify:mi-research-demo": "tsx examples/mi-research/synthetic-demo/generate.ts --verify",
     "audit:production": "npm audit --omit=dev --audit-level=high",
-    "generate:sitemap": "node scripts/generate-sitemap.mjs"
+    "generate:sitemap": "node scripts/generate-discoverability.mjs",
+    "generate:discoverability": "node scripts/generate-discoverability.mjs"
   },
   "dependencies": {
     "@aartisr/ep-core": "https://github.com/aartisr/electro-physiology/releases/download/v0.1.0/aartisr-ep-core-0.1.0.tgz",

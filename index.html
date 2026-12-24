@@ -19,9 +19,12 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="BD-CMR" />
     <meta property="og:url" content="https://bdcmr.ai-aarti.com/" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content="https://bdcmr.ai-aarti.com/bdcmr-logo-512.png" />
+    <meta property="og:image:alt" content="BD-CMR research prototype logo" />
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="BD-CMR — Explore Cardiac MRI and Schematic Heart Models" />
     <meta name="twitter:description" content="Inspect real anonymized MRI source data, then explore clearly labeled heart and electrical simulations." />
+    <meta name="twitter:image" content="https://bdcmr.ai-aarti.com/bdcmr-logo-512.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="author" href="https://ai-aarti.com" />
     <script type="application/ld+json">
@@ -65,8 +68,15 @@
       }
     </script>
   </head>
-  <body>
-    <div id="root"></div>
+  <body style="margin:0;background:#020617">
+    <div id="root">
+      <main style="max-width:60rem;margin:3rem auto;padding:1rem;color:#e2e8f0;font:1.1rem/1.6 system-ui,sans-serif">
+        <h1 style="color:#fff">A real heart MRI. An electrical question.</h1>
+        <p>Explore 100 anonymized EMIDEC research cases. Inspect supplied MRI and mask annotations, then see how a schematic heart and electrical simulation use those labels. The model outputs are not patient measurements or treatment advice.</p>
+        <p><a href="/learn/index.html" style="color:#5eead4">Read the five-step research guide</a> · <a href="/learn/source-vs-model.html" style="color:#5eead4">Understand source versus model</a> · <a href="/learn/qsre.html" style="color:#5eead4">See QSRE scope and limits</a></p>
+        <p>Created by <a href="https://ai-aarti.com" style="color:#5eead4">Aarti S Ravikumar</a>. EMIDEC source images and annotations are credited to their investigators.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

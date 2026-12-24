@@ -1,24 +1,28 @@
 # BD-CMR Wiki
 
-> **BD-CMR is an open research prototype for making cardiovascular simulations, uncertainty, provenance, and safety boundaries easier to inspect.**
+> **BD-CMR is a cardiac MRI research prototype that keeps real source evidence distinct from schematic and simulated results.**
 
 [Open the live research prototype](https://bdcmr.ai-aarti.com) · [Meet the creator, Aarti S Ravikumar](https://ai-aarti.com)
 
-## Why this project exists
+## Begin with a real research case
 
-Biomedical interfaces can look more certain than the evidence behind them. BD-CMR explores a different premise: sophisticated visualizations should reveal assumptions, evidence gaps, provenance, and limits instead of concealing them.
+The [main BD-CMR site](https://bdcmr.ai-aarti.com/) lets readers search 100 anonymized EMIDEC training records, inspect supplied MRI and mask labels when compatible, and follow a guided five-step path: choose, inspect, translate, explore, interpret. The 2D/3D twin heart is generic anatomy informed by mask summaries. Electrical activity and QSRE scenarios are models, not patient measurements.
 
-The project is designed for research, education, and critical discussion—not clinical decision-making.
+Some image–mask pairs cannot be combined by this app and remain record only. The current checkout's compatibility gate marks 86 cases ready for paired viewing and 14 record only; this is a software check, not a clinical quality score. The project is for research, education, and critical discussion, not clinical decision-making.
 
 ## Start here
 
 | If you want to understand… | Read… |
 | --- | --- |
 | What BD-CMR is and is not | [[Research Integrity and Scope]] |
+| The case journey and source labels | [[Guided Case Journey]] |
+| What EP and QSRE add | [[EP and QSRE Research]] |
 | How the prototype is organized | [[Architecture and Engineering]] |
 | What has been verified | [[Validation, Safety, and Quality]] |
 | The route from simulation to a governed study | [[Clinical-Research Pathway]] |
 | How to cite or attribute the work | [[Citation and Attribution]] |
+
+For current public explanations, use the main site's [research guide](https://bdcmr.ai-aarti.com/learn/index.html), [source-versus-model guide](https://bdcmr.ai-aarti.com/learn/source-vs-model.html), and [QSRE guide](https://bdcmr.ai-aarti.com/learn/qsre.html).
 
 ## Core principles
 

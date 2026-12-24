@@ -15,6 +15,6 @@ The responsible route to real-world usefulness begins with a narrow, clinician-r
 
 ## Current implementation boundary
 
-The browser application intentionally has no clinical transport. Its clinical-research gateway fails closed; it cannot authorize access, retrieve a study manifest, or create an immutable audit trail. That behavior is a safety feature, not a missing demo interaction.
+The browser application uses registered, anonymized EMIDEC research files, not a live hospital feed. It has no clinical transport. Its clinical-research gateway fails closed; it cannot authorize access, retrieve a study manifest, or create an immutable audit trail. The EP and therapy screens remain simulations even when opened for a selected EMIDEC case.
 
-Visit the [live research prototype](https://bdcmr.ai-aarti.com) for the current, simulation-only experience.
+Visit the [main BD-CMR site](https://bdcmr.ai-aarti.com) to inspect the source-backed journey and clearly labeled simulation steps.

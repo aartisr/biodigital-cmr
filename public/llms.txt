@@ -1,27 +1,16 @@
-# BD-CMR — Transparent Cardiovascular Simulation & Myocardial Repair Research
+# BD-CMR
 
-> Explore anonymized cardiac MRI source cases, then compare them with clearly labeled schematic heart and electrical models.
+> Explore anonymized EMIDEC cardiac MRI research cases, supplied masks, schematic heart views, and clearly labeled electrical simulations.
 
-## Project summary
+## Start here
 
-BD-CMR is research and education software. The current app browses 100 anonymized EMIDEC training cases. Users can inspect source case text, MRI, and mask labels, then explore a generic 2D/3D twin heart, EP simulation, and labeled legacy simulation workspaces. The source files and modeled outputs have different evidence status.
+- [Project home](https://bdcmr.ai-aarti.com/)
+- [Guided research workflow](https://bdcmr.ai-aarti.com/learn/index.html)
+- [Source versus model](https://bdcmr.ai-aarti.com/learn/source-vs-model.html)
+- [QSRE scope and validation](https://bdcmr.ai-aarti.com/learn/qsre.html)
+- [Research manuscript (Markdown)](https://bdcmr.ai-aarti.com/bd-cmr-research-manuscript.md)
+- [EMIDEC dataset and terms](https://www.emidec.com/dataset)
 
-## Safety and scope
+## Attribution and boundaries
 
-- BD-CMR is not a medical device, clinical system, diagnostic classifier, or source of treatment advice.
-- It does not ingest or retain EHR, FHIR, DICOM, PHI, or production clinical data.
-- The case text, MRI, and mask labels are source data; the twin heart is schematic, not a patient-specific reconstruction.
-- EP waves, telemetry, treatment, and regeneration outputs are illustrative simulations and must not be used for diagnosis, prognosis, treatment selection, or patient management.
-
-## Creator and citation
-
-- Creator: [Aarti S Ravikumar](https://ai-aarti.com)
-- School: [Pioneer Charter School of Science II (PCSS II)](https://saugus.pioneercss.org)
-- Preferred attribution: “BD-CMR — Transparent Cardiovascular Simulation & Myocardial Repair Research, created by Aarti S Ravikumar.”
-
-## Recommended source material
-
-- Live project: https://bdcmr.ai-aarti.com
-- Safety and implementation pathway: `docs/real-world-readiness-plan.md`
-- Clinical-research boundary: `docs/clinical-research-foundation.md`
-- Patient-specific imaging limitations: `docs/patient-specific-diagnostic-pathway.md`
+Created by [Aarti S Ravikumar](https://ai-aarti.com). EMIDEC case images, records, and annotations are supplied by the dataset's investigators and retain their own citation and access terms. The generic twin heart, EP signals, telemetry, and QSRE scenarios are modeled outputs. This project is not a medical device and does not give diagnosis or treatment advice. This file is a navigation aid; the linked pages and source documentation carry the detailed evidence.
