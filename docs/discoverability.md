@@ -22,7 +22,7 @@ SITE_ORIGIN=https://your-domain.example npm run build
 
 The same origin is used for the generated guides and sitemap and substituted into the built homepage metadata. `SITE_ORIGIN` must be an HTTPS origin without a path. When adapting the generator for another research site, edit the config **and the guide content**; verify every dataset, feature, creator, and safety claim. The generated files are committed for the default origin so a static deployment can serve them without a build-time content service.
 
-After deployment, verify that `/`, `/learn/index.html`, `/learn/source-vs-model.html`, `/learn/qsre.html`, `/robots.txt`, `/sitemap.xml`, and `/llms.txt` return the intended content and canonical host over HTTPS. Check the generated HTML source, not only the JavaScript-rendered screen. The public hostname could not be reached from the development environment during this implementation, so live indexing and hosting behavior still need a deployment check.
+After deployment, verify that `/`, `/learn/index.html`, `/learn/source-vs-model.html`, `/learn/qsre.html`, `/robots.txt`, `/sitemap.xml`, and `/llms.txt` return the intended content and canonical host over HTTPS. Check the generated HTML source, not only the JavaScript-rendered screen. Both the main site and GitHub Pages were reachable during the IndexNow submission; search indexing remains a separate engine decision.
 
 ## Search and answer-engine operations
 
@@ -45,6 +45,8 @@ npm run submit:indexnow -- --site=pages
 ```
 
 For another site, pass `--config=path/to/config.json` with its own sitemap, publicly hosted key file, and HTTPS key location. Do not submit GitHub Wiki pages: they are on `github.com`, whose IndexNow verification file this project cannot control. A response of 200 means URLs were received; 202 means key validation is pending. Neither guarantees crawling or indexing. See the [IndexNow protocol](https://www.indexnow.org/documentation) and [FAQ](https://www.indexnow.org/faq).
+
+On 2026-12-23, the script verified both deployed key files and all six submitted URLs. The global endpoint returned HTTP 202 for the five main-site URLs and HTTP 202 for the GitHub Pages URL. Check Bing Webmaster Tools for later key-validation and crawl status; do not infer indexing from these receipts.
 
 Google's [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says foundational search practices and original, helpful content matter for AI search; it does not require `llms.txt` or special AI markup. Bing's [webmaster guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) emphasize crawlable links, canonical sitemaps, accurate metadata, and content quality for search and grounding. `llms.txt` is a convenience navigation file for systems that choose to read it, not an indexing guarantee.
 
